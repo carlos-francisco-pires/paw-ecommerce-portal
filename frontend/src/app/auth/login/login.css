@@ -53,3 +53,11 @@ button[type="submit"] {
   color: #c62828;
   font-size: 14px;
 }
+.aviso {
+  margin: 4px 0 12px;
+  padding: 10px 12px;
+  border-radius: 6px;
+  background: #e3f2fd;
+  color: #0d47a1;
+  font-size: 14px;
+}

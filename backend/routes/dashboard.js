@@ -4,6 +4,7 @@ const Order = require("../models/Order");
 const User = require("../models/User");
 const auth = require("../middleware/auth");
 const checkRole = require("../middleware/CheckRole");
+const requireApproved = require("../middleware/requireApproved");
 
 /**
  * @swagger
@@ -152,11 +153,14 @@ router.get("/cliente", auth, async (req, res, next) => {
  *     responses:
  *       200:
  *         description: Estatísticas do estafeta autenticado
+ *       403:
+ *         description: Sem permissão ou conta de estafeta ainda não aprovada
  */
 router.get(
   "/estafeta",
   auth,
   checkRole(["estafeta"]),
+  requireApproved,
   async (req, res, next) => {
     try {
       const numEntregas = await Order.countDocuments({

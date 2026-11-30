@@ -26,6 +26,11 @@
           </mat-error>
         </mat-form-field>
 
+        <p class="aviso" *ngIf="aguardaAprovacao" role="status">
+          Conta de estafeta criada. Um administrador tem de aprovar a tua conta
+          antes de poderes iniciar sessão.
+        </p>
+
         <p class="erro" *ngIf="erro">{{ erro }}</p>
 
         <button mat-raised-button color="primary" type="submit" class="full-width">
