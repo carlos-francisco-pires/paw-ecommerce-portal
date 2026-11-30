@@ -3,6 +3,7 @@ const router = express.Router();
 const DeliveryMethod = require("../models/DeliveryMethod");
 const auth = require("../middleware/auth");
 const checkRole = require("../middleware/CheckRole");
+const requireApproved = require("../middleware/requireApproved");
 const Order = require("../models/Order");
 
 /**
@@ -159,11 +160,14 @@ router.delete(
  *     responses:
  *       200:
  *         description: Lista de encomendas disponíveis para entrega
+ *       403:
+ *         description: Sem permissão ou conta de estafeta ainda não aprovada
  */
 router.get(
   "/disponiveis",
   auth,
   checkRole(["estafeta"]),
+  requireApproved,
   async (req, res, next) => {
     try {
       const encomendas = await Order.find({
@@ -191,11 +195,14 @@ router.get(
  *     responses:
  *       200:
  *         description: Entrega atual ou null
+ *       403:
+ *         description: Sem permissão ou conta de estafeta ainda não aprovada
  */
 router.get(
   "/minha-atual",
   auth,
   checkRole(["estafeta"]),
+  requireApproved,
   async (req, res, next) => {
     try {
       const encomenda = await Order.findOne({
@@ -231,6 +238,8 @@ router.get(
  *         description: Encomenda aceite
  *       400:
  *         description: Estafeta já tem entrega ativa, ou encomenda indisponível
+ *       403:
+ *         description: Sem permissão ou conta de estafeta ainda não aprovada
  *       404:
  *         description: Encomenda não encontrada
  */
@@ -238,6 +247,7 @@ router.patch(
   "/:id/aceitar",
   auth,
   checkRole(["estafeta"]),
+  requireApproved,
   async (req, res, next) => {
     try {
       const verificacao = await Order.findOne({
@@ -289,7 +299,9 @@ router.patch(
  *       200:
  *         description: Encomenda marcada como entregue
  *       403:
- *         description: Encomenda não atribuída a este estafeta
+ *         description: >
+ *           Encomenda não atribuída a este estafeta, sem permissão ou conta
+ *           de estafeta ainda não aprovada
  *       404:
  *         description: Encomenda não encontrada
  */
@@ -297,6 +309,7 @@ router.patch(
   "/:id/entregar",
   auth,
   checkRole(["estafeta"]),
+  requireApproved,
   async (req, res, next) => {
     try {
       const encomenda = await Order.findById(req.params.id);
