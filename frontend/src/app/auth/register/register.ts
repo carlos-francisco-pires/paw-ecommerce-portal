@@ -41,8 +41,11 @@ export class Register {
     };
 
     this.authService.register(dados).subscribe({
-      next: () => {
-        this.router.navigate(['/login']);
+      next: (resposta) => {
+        // Couriers get no token: tell the login page to explain that an
+        // administrator must approve the account first.
+        const extras = resposta?.aguardaAprovacao ? { state: { aguardaAprovacao: true } } : {};
+        this.router.navigate(['/login'], extras);
       },
       error: (err) => {
         this.erro = err.error?.message || 'Erro ao fazer registro';

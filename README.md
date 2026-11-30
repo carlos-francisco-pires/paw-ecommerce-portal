@@ -32,6 +32,7 @@ The application supports four user roles (customer, store staff, delivery courie
 - Store dashboard
 
 **Delivery couriers**
+- New courier accounts must be approved by an administrator before they can log in or use any courier endpoint
 - View assigned deliveries and update their status
 - Courier dashboard
 
