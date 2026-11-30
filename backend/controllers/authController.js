@@ -37,11 +37,23 @@ exports.register = async (req, res, next) => {
       role: roleFinal,
     });
 
+    const dadosUser = { id: user._id, nome: user.nome, email: user.email, role: user.role, aprovado: user.aprovado };
+
+    // Couriers need an administrator's approval before they can use the app,
+    // so they get no token until they log in after being approved.
+    if (user.role === 'estafeta' && !user.aprovado) {
+      return res.status(201).json({
+        message: 'Conta criada. Um administrador tem de aprovar a tua conta de estafeta antes de poderes iniciar sessão.',
+        aguardaAprovacao: true,
+        user: dadosUser,
+      });
+    }
+
     const token = gerarToken(user);
 
     res.status(201).json({
       token,
-      user: { id: user._id, nome: user.nome, email: user.email, role: user.role, aprovado: user.aprovado },
+      user: dadosUser,
     });
   } catch (err) {
     next(err);

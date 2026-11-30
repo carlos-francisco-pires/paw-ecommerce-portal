@@ -36,7 +36,10 @@ const auth = require("../middleware/auth");
  *                 example: cliente
  *     responses:
  *       201:
- *         description: Utilizador criado com sucesso, devolve o token
+ *         description: >
+ *           Utilizador criado com sucesso. Clientes recebem o token; estafetas
+ *           não recebem token e a resposta indica que a conta aguarda aprovação
+ *           (aguardaAprovacao = true).
  *       400:
  *         description: Faltam campos obrigatórios
  *       409:
