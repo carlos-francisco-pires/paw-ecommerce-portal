@@ -77,12 +77,6 @@ exports.criarEncomenda = async (req, res, next) => {
           .json({ message: `Produto ${item.produtoId} não encontrado` });
       }
 
-      if (item.quantidade > produto.stock) {
-        return res.status(400).json({
-          message: `Produto ${item.produtoId} não tem stock suficiente`,
-        });
-      }
-
       let precoUnidade = produto.preco;
 
       // A missing configuration is treated as an empty list
@@ -135,9 +129,23 @@ exports.criarEncomenda = async (req, res, next) => {
     let total = 0;
 
     for (const itemProcessado of itensProcessados) {
-      await Product.findByIdAndUpdate(itemProcessado.produto, {
-        $inc: { stock: -itemProcessado.quantidade },
-      });
+      // Check and decrement in one atomic operation: the update only matches
+      // while there is enough stock, so simultaneous orders cannot oversell
+      const reservado = await Product.findOneAndUpdate(
+        {
+          _id: itemProcessado.produto,
+          stock: { $gte: itemProcessado.quantidade },
+        },
+        { $inc: { stock: -itemProcessado.quantidade } },
+        { new: true }
+      );
+
+      if (!reservado) {
+        return res.status(400).json({
+          message: `Produto ${itemProcessado.produto} não tem stock suficiente`,
+        });
+      }
+
       total += itemProcessado.precoUnitario * itemProcessado.quantidade;
     }
 
