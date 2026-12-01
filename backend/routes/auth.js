@@ -24,7 +24,8 @@ const auth = require("../middleware/auth");
  *                 example: carlosnovo@teste.com
  *               password:
  *                 type: string
- *                 example: "123456"
+ *                 minLength: 8
+ *                 example: "Passw0rd!"
  *               morada:
  *                 type: string
  *                 example: Rua Nova, 349
@@ -41,7 +42,7 @@ const auth = require("../middleware/auth");
  *           não recebem token e a resposta indica que a conta aguarda aprovação
  *           (aguardaAprovacao = true).
  *       400:
- *         description: Faltam campos obrigatórios
+ *         description: Faltam campos obrigatórios ou a password tem menos de 8 caracteres
  *       409:
  *         description: Já existe uma conta com este email
  */
@@ -91,15 +92,16 @@ router.post("/login", authController.login);
  *             properties:
  *               passwordAtual:
  *                 type: string
- *                 example: "123456"
+ *                 example: "Passw0rd!"
  *               novaPassword:
  *                 type: string
- *                 example: "nova123"
+ *                 minLength: 8
+ *                 example: "NovaPass9"
  *     responses:
  *       200:
  *         description: Password alterada com sucesso
  *       400:
- *         description: Password atual incorreta
+ *         description: Password atual incorreta, campos em falta ou nova password com menos de 8 caracteres
  */
 router.patch("/change-password", auth, authController.changePassword);
 

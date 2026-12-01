@@ -2,6 +2,7 @@ import { Component } from '@angular/core';
 import { FormGroup, FormControl, Validators } from '@angular/forms';
 import { Router } from '@angular/router';
 import { AuthService } from '../../core/auth.service';
+import { PASSWORD_MIN_LENGTH } from '../../core/password-rules';
 
 @Component({
   selector: 'app-register',
@@ -13,13 +14,14 @@ export class Register {
   registerForm = new FormGroup({
     nome: new FormControl('', [Validators.required]),
     email: new FormControl('', [Validators.required, Validators.email]),
-    password: new FormControl('', [Validators.required]),
+    password: new FormControl('', [Validators.required, Validators.minLength(PASSWORD_MIN_LENGTH)]),
     morada: new FormControl('', [Validators.required]),
     telefone: new FormControl('', [Validators.required]),
     role: new FormControl('cliente', [Validators.required]),
   });
 
   erro = '';
+  readonly passwordMinLength = PASSWORD_MIN_LENGTH;
 
   constructor(
     private authService: AuthService,

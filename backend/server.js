@@ -35,6 +35,12 @@ app.get("/", (req, res) => {
 });
 
 app.use((err, req, res, next) => {
+  // Malformed ObjectIds (e.g. /api/products/abc) are a client error, not a crash
+  if (err.name === "CastError") {
+    const campo = err.path && err.path !== "_id" ? ` (${err.path})` : "";
+    return res.status(400).json({ message: `ID inválido${campo}` });
+  }
+
   console.error(err.stack);
   res
     .status(err.status || 500)
