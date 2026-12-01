@@ -194,12 +194,6 @@ exports.cancelarEncomenda = async (req, res, next) => {
         .json({ message: "Não podes cancelar uma encomenda que não é tua" });
     }
 
-    if (encomenda.estado === "pendente") {
-      encomenda.estado = "cancelada";
-      await encomenda.save();
-      return res.json(encomenda);
-    }
-
     if (encomenda.estado === "confirmada") {
       const dezMinutosEmMs = 10 * 60 * 1000;
       const tempoPassado =
@@ -210,14 +204,35 @@ exports.cancelarEncomenda = async (req, res, next) => {
           .status(400)
           .json({ message: "Já se passaram mais de 10 minutos" });
       }
-
-      encomenda.estado = "cancelada";
-      await encomenda.save();
-      return res.json(encomenda);
+    } else if (encomenda.estado !== "pendente") {
+      return res
+        .status(400)
+        .json({ message: "O estado da encomenda não permite cancelar" });
     }
-    return res
-      .status(400)
-      .json({ message: "O estado da encomenda não permite cancelar" });
+
+    // Change the state only if nobody changed it meanwhile, so that two
+    // simultaneous cancellations cannot restore the stock twice
+    const cancelada = await Order.findOneAndUpdate(
+      { _id: encomenda._id, estado: encomenda.estado },
+      { $set: { estado: "cancelada" } },
+      { new: true }
+    );
+
+    if (!cancelada) {
+      return res
+        .status(409)
+        .json({ message: "O estado da encomenda mudou entretanto, tenta de novo" });
+    }
+
+    // Give back the stock of every item
+    for (const item of cancelada.itens) {
+      await Product.updateOne(
+        { _id: item.produto },
+        { $inc: { stock: item.quantidade } }
+      );
+    }
+
+    return res.json(cancelada);
   } catch (err) {
     next(err);
   }
