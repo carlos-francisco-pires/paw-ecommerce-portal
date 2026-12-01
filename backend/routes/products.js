@@ -6,6 +6,12 @@ const Product = require("../models/Product");
 const auth = require("../middleware/auth");
 const checkRole = require("../middleware/CheckRole");
 
+// Escapes regex special characters so user input is matched literally
+// (prevents invalid patterns and ReDoS such as "(a+)+$")
+function escapeRegex(texto) {
+  return texto.replace(/[.*+?^${}()|[\]\\]/g, "\\$&");
+}
+
 const storage = multer.diskStorage({
   destination: (req, file, cb) =>
     cb(null, path.join(__dirname, "..", "uploads")),
@@ -26,7 +32,7 @@ const upload = multer({ storage });
  *         name: search
  *         schema:
  *           type: string
- *         description: Pesquisa por nome ou ean
+ *         description: Pesquisa por nome ou ean (texto literal; caracteres especiais como ( ou [ não são interpretados)
  *       - in: query
  *         name: categoria
  *         schema:
@@ -57,9 +63,10 @@ router.get("/", async (req, res, next) => {
 
     const filtro = {};
     if (search) {
+      const pesquisa = escapeRegex(String(search));
       filtro.$or = [
-        { nome: { $regex: search, $options: "i" } },
-        { ean: { $regex: search, $options: "i" } },
+        { nome: { $regex: pesquisa, $options: "i" } },
+        { ean: { $regex: pesquisa, $options: "i" } },
       ];
     }
     if (categoria) filtro.categoria = categoria;
