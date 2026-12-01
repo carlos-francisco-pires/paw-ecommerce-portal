@@ -127,6 +127,17 @@ exports.criarEncomenda = async (req, res, next) => {
     }
 
     let total = 0;
+    // Items whose stock was already reserved, to give it back if the order fails
+    const reservados = [];
+
+    const devolverStockReservado = async () => {
+      for (const reservado of reservados) {
+        await Product.updateOne(
+          { _id: reservado.produto },
+          { $inc: { stock: reservado.quantidade } }
+        );
+      }
+    };
 
     for (const itemProcessado of itensProcessados) {
       // Check and decrement in one atomic operation: the update only matches
@@ -141,23 +152,32 @@ exports.criarEncomenda = async (req, res, next) => {
       );
 
       if (!reservado) {
+        await devolverStockReservado();
         return res.status(400).json({
           message: `Produto ${itemProcessado.produto} não tem stock suficiente`,
         });
       }
 
+      reservados.push(itemProcessado);
       total += itemProcessado.precoUnitario * itemProcessado.quantidade;
     }
 
     total += custoEntrega;
 
-    const encomenda = await Order.create({
-      cliente: clienteId,
-      itens: itensProcessados,
-      total,
-      metodoEntrega: metodo._id,
-      custoEntrega,
-    });
+    let encomenda;
+    try {
+      encomenda = await Order.create({
+        cliente: clienteId,
+        itens: itensProcessados,
+        total,
+        metodoEntrega: metodo._id,
+        custoEntrega,
+      });
+    } catch (err) {
+      // The order was not saved, so the reserved stock must not stay taken
+      await devolverStockReservado();
+      throw err;
+    }
 
     res.status(201).json(encomenda);
   } catch (err) {
