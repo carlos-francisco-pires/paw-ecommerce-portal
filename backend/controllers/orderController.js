@@ -77,12 +77,6 @@ exports.criarEncomenda = async (req, res, next) => {
           .json({ message: `Produto ${item.produtoId} não encontrado` });
       }
 
-      if (item.quantidade > produto.stock) {
-        return res.status(400).json({
-          message: `Produto ${item.produtoId} não tem stock suficiente`,
-        });
-      }
-
       let precoUnidade = produto.preco;
 
       // A missing configuration is treated as an empty list
@@ -133,23 +127,57 @@ exports.criarEncomenda = async (req, res, next) => {
     }
 
     let total = 0;
+    // Items whose stock was already reserved, to give it back if the order fails
+    const reservados = [];
+
+    const devolverStockReservado = async () => {
+      for (const reservado of reservados) {
+        await Product.updateOne(
+          { _id: reservado.produto },
+          { $inc: { stock: reservado.quantidade } }
+        );
+      }
+    };
 
     for (const itemProcessado of itensProcessados) {
-      await Product.findByIdAndUpdate(itemProcessado.produto, {
-        $inc: { stock: -itemProcessado.quantidade },
-      });
+      // Check and decrement in one atomic operation: the update only matches
+      // while there is enough stock, so simultaneous orders cannot oversell
+      const reservado = await Product.findOneAndUpdate(
+        {
+          _id: itemProcessado.produto,
+          stock: { $gte: itemProcessado.quantidade },
+        },
+        { $inc: { stock: -itemProcessado.quantidade } },
+        { new: true }
+      );
+
+      if (!reservado) {
+        await devolverStockReservado();
+        return res.status(400).json({
+          message: `Produto ${itemProcessado.produto} não tem stock suficiente`,
+        });
+      }
+
+      reservados.push(itemProcessado);
       total += itemProcessado.precoUnitario * itemProcessado.quantidade;
     }
 
     total += custoEntrega;
 
-    const encomenda = await Order.create({
-      cliente: clienteId,
-      itens: itensProcessados,
-      total,
-      metodoEntrega: metodo._id,
-      custoEntrega,
-    });
+    let encomenda;
+    try {
+      encomenda = await Order.create({
+        cliente: clienteId,
+        itens: itensProcessados,
+        total,
+        metodoEntrega: metodo._id,
+        custoEntrega,
+      });
+    } catch (err) {
+      // The order was not saved, so the reserved stock must not stay taken
+      await devolverStockReservado();
+      throw err;
+    }
 
     res.status(201).json(encomenda);
   } catch (err) {
@@ -194,12 +222,6 @@ exports.cancelarEncomenda = async (req, res, next) => {
         .json({ message: "Não podes cancelar uma encomenda que não é tua" });
     }
 
-    if (encomenda.estado === "pendente") {
-      encomenda.estado = "cancelada";
-      await encomenda.save();
-      return res.json(encomenda);
-    }
-
     if (encomenda.estado === "confirmada") {
       const dezMinutosEmMs = 10 * 60 * 1000;
       const tempoPassado =
@@ -210,14 +232,35 @@ exports.cancelarEncomenda = async (req, res, next) => {
           .status(400)
           .json({ message: "Já se passaram mais de 10 minutos" });
       }
-
-      encomenda.estado = "cancelada";
-      await encomenda.save();
-      return res.json(encomenda);
+    } else if (encomenda.estado !== "pendente") {
+      return res
+        .status(400)
+        .json({ message: "O estado da encomenda não permite cancelar" });
     }
-    return res
-      .status(400)
-      .json({ message: "O estado da encomenda não permite cancelar" });
+
+    // Change the state only if nobody changed it meanwhile, so that two
+    // simultaneous cancellations cannot restore the stock twice
+    const cancelada = await Order.findOneAndUpdate(
+      { _id: encomenda._id, estado: encomenda.estado },
+      { $set: { estado: "cancelada" } },
+      { new: true }
+    );
+
+    if (!cancelada) {
+      return res
+        .status(409)
+        .json({ message: "O estado da encomenda mudou entretanto, tenta de novo" });
+    }
+
+    // Give back the stock of every item
+    for (const item of cancelada.itens) {
+      await Product.updateOne(
+        { _id: item.produto },
+        { $inc: { stock: item.quantidade } }
+      );
+    }
+
+    return res.json(cancelada);
   } catch (err) {
     next(err);
   }

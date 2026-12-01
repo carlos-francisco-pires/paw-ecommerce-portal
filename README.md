@@ -42,6 +42,8 @@ The application supports four user roles (customer, store staff, delivery courie
 
 **Order lifecycle:** pending → confirmed → in preparation → out for delivery → delivered (or cancelled)
 
+**Stock:** stock is reserved with an atomic conditional update, so simultaneous orders can never sell more units than exist. If any item of an order has no stock, the order fails and the stock already reserved for its other items is given back. Cancelling an order restores the stock of every item.
+
 ## Project structure
 
 ```

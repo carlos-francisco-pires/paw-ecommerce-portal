@@ -183,13 +183,15 @@ router.patch(
  *         description: ID da encomenda
  *     responses:
  *       200:
- *         description: Encomenda cancelada com sucesso
+ *         description: Encomenda cancelada com sucesso e stock de cada item reposto
  *       400:
  *         description: Já passaram mais de 10 minutos, ou estado não permite cancelar
  *       403:
  *         description: A encomenda não pertence a este cliente
  *       404:
  *         description: Encomenda não encontrada
+ *       409:
+ *         description: O estado da encomenda mudou entretanto (por exemplo, já foi cancelada noutro pedido)
  */
 router.patch("/:id/cancelar", auth, orderController.cancelarEncomenda);
 
