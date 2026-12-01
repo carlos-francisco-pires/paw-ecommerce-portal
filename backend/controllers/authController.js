@@ -2,6 +2,14 @@ const bcrypt = require('bcryptjs');
 const jwt = require('jsonwebtoken');
 const User = require('../models/User');
 
+// Single source of truth for the password rules on the backend
+const PASSWORD_MIN_LENGTH = 8;
+const MENSAGEM_PASSWORD_CURTA = `A password tem de ter pelo menos ${PASSWORD_MIN_LENGTH} caracteres`;
+
+function passwordValida(password) {
+  return typeof password === 'string' && password.length >= PASSWORD_MIN_LENGTH;
+}
+
 function gerarToken(user) {
   return jwt.sign(
     { id: user._id, role: user.role },
@@ -16,6 +24,10 @@ exports.register = async (req, res, next) => {
 
     if (!nome || !email || !password || !morada || !telefone) {
       return res.status(400).json({ message: 'Preenche todos os campos obrigatórios' });
+    }
+
+    if (!passwordValida(password)) {
+      return res.status(400).json({ message: MENSAGEM_PASSWORD_CURTA });
     }
 
     const existente = await User.findOne({ email });
@@ -92,7 +104,19 @@ exports.login = async (req, res, next) => {
 exports.changePassword = async (req, res, next) => {
   try {
     const { passwordAtual, novaPassword } = req.body;
+
+    if (!passwordAtual || !novaPassword) {
+      return res.status(400).json({ message: 'Indica a password atual e a nova password' });
+    }
+
+    if (!passwordValida(novaPassword)) {
+      return res.status(400).json({ message: MENSAGEM_PASSWORD_CURTA });
+    }
+
     const user = await User.findById(req.user.id);
+    if (!user) {
+      return res.status(404).json({ message: 'Utilizador não encontrado' });
+    }
 
     const correta = await bcrypt.compare(passwordAtual, user.password);
     if (!correta) {

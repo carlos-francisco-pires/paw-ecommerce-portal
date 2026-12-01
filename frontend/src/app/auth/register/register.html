@@ -31,6 +31,9 @@
           <mat-error *ngIf="registerForm.get('password')?.hasError('required')">
             A password é obrigatória
           </mat-error>
+          <mat-error *ngIf="registerForm.get('password')?.hasError('minlength')">
+            A password tem de ter pelo menos {{ passwordMinLength }} caracteres
+          </mat-error>
         </mat-form-field>
 
         <mat-form-field appearance="outline" class="full-width">
