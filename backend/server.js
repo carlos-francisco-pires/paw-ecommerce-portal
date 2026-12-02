@@ -5,6 +5,9 @@ const swaggerUi = require("swagger-ui-express");
 const swaggerSpec = require("./swagger");
 const mongoose = require("mongoose");
 const cors = require("cors");
+const helmet = require("helmet");
+const multer = require("multer");
+const { TAMANHO_MAXIMO_MB } = require("./middleware/upload");
 const morgan = require("morgan");
 const path = require("path");
 
@@ -12,7 +15,17 @@ const path = require("path");
 const app = express();
 
 //middlewares
-app.use(cors());
+// Security headers (X-Content-Type-Options, X-Frame-Options, HSTS, ...).
+// crossOriginResourcePolicy allows the Angular app (another origin) to load
+// product images from /uploads.
+app.use(
+  helmet({
+    crossOriginResourcePolicy: { policy: "cross-origin" },
+  })
+);
+// Only the Angular app may call the API from a browser.
+// Defaults to the local dev server when FRONTEND_URL is not set.
+app.use(cors({ origin: process.env.FRONTEND_URL || "http://localhost:4200" }));
 app.use(express.json());
 app.use(morgan("dev"));
 
@@ -41,9 +54,19 @@ app.use((err, req, res, next) => {
     return res.status(400).json({ message: `ID inválido${campo}` });
   }
 
-  console.error(err.stack);
+  // Upload errors (file too large, too many files, ...) are client errors
+  if (err instanceof multer.MulterError) {
+    const mensagem =
+      err.code === "LIMIT_FILE_SIZE"
+        ? `O ficheiro é demasiado grande (máximo ${TAMANHO_MAXIMO_MB} MB)`
+        : `Erro no upload: ${err.message}`;
+    return res.status(400).json({ message: mensagem });
+  }
+
+  const status = err.status || 500;
+  if (status >= 500) console.error(err.stack);
   res
-    .status(err.status || 500)
+    .status(status)
     .json({ message: err.message || "Erro interno do servidor" });
 });
 

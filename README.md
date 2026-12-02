@@ -14,6 +14,7 @@ The application supports four user roles (customer, store staff, delivery courie
 | Backend | Node.js, Express |
 | Database | MongoDB with Mongoose |
 | Authentication | JWT, bcrypt, role-based access control |
+| Security | helmet (security headers), express-rate-limit (login/register limits), CORS restricted to the frontend, upload size and type limits |
 | Other | Multer (image uploads), Swagger / OpenAPI (API documentation) |
 
 ## Features
@@ -78,7 +79,7 @@ npm install
 cp .env.example .env      # on Windows: copy .env.example .env
 ```
 
-Fill in the values in `.env` (MongoDB connection string and a JWT secret), then start the server:
+Fill in the values in `.env` (MongoDB connection string, a JWT secret and, if the frontend does not run on `http://localhost:4200`, `FRONTEND_URL`), then start the server:
 
 ```bash
 npm run dev

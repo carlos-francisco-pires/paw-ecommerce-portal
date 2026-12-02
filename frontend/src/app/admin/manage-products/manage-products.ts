@@ -87,6 +87,9 @@ export class ManageProducts implements OnInit {
       return;
     }
 
+    // Clear a previous upload error before trying again
+    this.erro = '';
+
     if (this.produtoEmEdicao) {
       const dadosEdicao = {
         ...this.produtoForm.value,

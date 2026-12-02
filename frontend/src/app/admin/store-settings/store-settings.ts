@@ -58,6 +58,9 @@ export class StoreSettings implements OnInit {
       return;
     }
 
+    // Clear a previous upload error before trying again
+    this.erro = '';
+
     const dados = new FormData();
     dados.append('nome', this.storeForm.value.nome!);
     dados.append('horarioFuncionamento', this.storeForm.value.horarioFuncionamento || '');
