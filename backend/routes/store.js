@@ -1,20 +1,10 @@
 const express = require("express");
 const router = express.Router();
-const multer = require("multer");
-const path = require("path");
 const Store = require("../models/Store");
 const auth = require("../middleware/auth");
 const checkRole = require("../middleware/CheckRole");
+const { upload } = require("../middleware/upload");
 
-const storage = multer.diskStorage({
-  destination: (req, file, cb) =>
-    cb(null, path.join(__dirname, "..", "uploads")),
-  filename: (req, file, cb) => {
-    const nomeUnico = `${Date.now()}-${file.originalname}`;
-    cb(null, nomeUnico);
-  },
-});
-const upload = multer({ storage });
 
 /**
  * @swagger
@@ -60,6 +50,8 @@ router.get("/", async (req, res, next) => {
  *     responses:
  *       200:
  *         description: Loja atualizada
+ *       400:
+ *         description: Logotipo com mais de 2 MB ou que não é uma imagem
  */
 router.put(
   "/",

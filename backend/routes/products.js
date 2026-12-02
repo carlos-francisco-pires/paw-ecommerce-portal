@@ -1,10 +1,9 @@
 const express = require("express");
 const router = express.Router();
-const multer = require("multer");
-const path = require("path");
 const Product = require("../models/Product");
 const auth = require("../middleware/auth");
 const checkRole = require("../middleware/CheckRole");
+const { upload } = require("../middleware/upload");
 
 // Escapes regex special characters so user input is matched literally
 // (prevents invalid patterns and ReDoS such as "(a+)+$")
@@ -12,15 +11,6 @@ function escapeRegex(texto) {
   return texto.replace(/[.*+?^${}()|[\]\\]/g, "\\$&");
 }
 
-const storage = multer.diskStorage({
-  destination: (req, file, cb) =>
-    cb(null, path.join(__dirname, "..", "uploads")),
-  filename: (req, file, cb) => {
-    const nomeUnico = `${Date.now()}-${file.originalname}`;
-    cb(null, nomeUnico);
-  },
-});
-const upload = multer({ storage });
 /**
  * @swagger
  * /api/products:
@@ -173,6 +163,8 @@ router.get("/:id", async (req, res, next) => {
  *     responses:
  *       201:
  *         description: Produto criado com sucesso
+ *       400:
+ *         description: Imagem com mais de 2 MB ou ficheiro que não é uma imagem
  *       403:
  *         description: Sem permissão não é loja ou admin
  */

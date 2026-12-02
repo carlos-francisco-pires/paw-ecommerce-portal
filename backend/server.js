@@ -6,6 +6,8 @@ const swaggerSpec = require("./swagger");
 const mongoose = require("mongoose");
 const cors = require("cors");
 const helmet = require("helmet");
+const multer = require("multer");
+const { TAMANHO_MAXIMO_MB } = require("./middleware/upload");
 const morgan = require("morgan");
 const path = require("path");
 
@@ -52,9 +54,19 @@ app.use((err, req, res, next) => {
     return res.status(400).json({ message: `ID inválido${campo}` });
   }
 
-  console.error(err.stack);
+  // Upload errors (file too large, too many files, ...) are client errors
+  if (err instanceof multer.MulterError) {
+    const mensagem =
+      err.code === "LIMIT_FILE_SIZE"
+        ? `O ficheiro é demasiado grande (máximo ${TAMANHO_MAXIMO_MB} MB)`
+        : `Erro no upload: ${err.message}`;
+    return res.status(400).json({ message: mensagem });
+  }
+
+  const status = err.status || 500;
+  if (status >= 500) console.error(err.stack);
   res
-    .status(err.status || 500)
+    .status(status)
     .json({ message: err.message || "Erro interno do servidor" });
 });
 
