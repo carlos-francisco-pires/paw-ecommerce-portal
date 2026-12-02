@@ -5,6 +5,7 @@ const swaggerUi = require("swagger-ui-express");
 const swaggerSpec = require("./swagger");
 const mongoose = require("mongoose");
 const cors = require("cors");
+const helmet = require("helmet");
 const morgan = require("morgan");
 const path = require("path");
 
@@ -12,6 +13,14 @@ const path = require("path");
 const app = express();
 
 //middlewares
+// Security headers (X-Content-Type-Options, X-Frame-Options, HSTS, ...).
+// crossOriginResourcePolicy allows the Angular app (another origin) to load
+// product images from /uploads.
+app.use(
+  helmet({
+    crossOriginResourcePolicy: { policy: "cross-origin" },
+  })
+);
 app.use(cors());
 app.use(express.json());
 app.use(morgan("dev"));
