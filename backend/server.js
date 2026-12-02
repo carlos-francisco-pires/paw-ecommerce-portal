@@ -21,7 +21,9 @@ app.use(
     crossOriginResourcePolicy: { policy: "cross-origin" },
   })
 );
-app.use(cors());
+// Only the Angular app may call the API from a browser.
+// Defaults to the local dev server when FRONTEND_URL is not set.
+app.use(cors({ origin: process.env.FRONTEND_URL || "http://localhost:4200" }));
 app.use(express.json());
 app.use(morgan("dev"));
 
