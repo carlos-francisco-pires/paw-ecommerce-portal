@@ -2,6 +2,26 @@ const express = require("express");
 const router = express.Router();
 const authController = require("../controllers/authController");
 const auth = require("../middleware/auth");
+const rateLimit = require("express-rate-limit");
+
+// Brute-force protection: at most 10 attempts per IP every 15 minutes
+// on each of login and register. The 11th attempt gets 429.
+function criarLimitador(mensagem) {
+  return rateLimit({
+    windowMs: 15 * 60 * 1000,
+    limit: 10,
+    standardHeaders: "draft-7",
+    legacyHeaders: false,
+    message: { message: mensagem },
+  });
+}
+
+const limitadorLogin = criarLimitador(
+  "Demasiadas tentativas de login. Tenta novamente daqui a 15 minutos."
+);
+const limitadorRegisto = criarLimitador(
+  "Demasiados registos a partir deste endereço. Tenta novamente daqui a 15 minutos."
+);
 
 /**
  * @swagger
@@ -45,8 +65,10 @@ const auth = require("../middleware/auth");
  *         description: Faltam campos obrigatórios ou a password tem menos de 8 caracteres
  *       409:
  *         description: Já existe uma conta com este email
+ *       429:
+ *         description: Mais de 10 registos a partir do mesmo IP em 15 minutos
  */
-router.post("/register", authController.register);
+router.post("/register", limitadorRegisto, authController.register);
 
 /**
  * @swagger
@@ -72,8 +94,10 @@ router.post("/register", authController.register);
  *         description: Login efetuado com sucesso, devolve o token
  *       401:
  *         description: Credenciais inválidas
+ *       429:
+ *         description: Mais de 10 tentativas de login a partir do mesmo IP em 15 minutos
  */
-router.post("/login", authController.login);
+router.post("/login", limitadorLogin, authController.login);
 
 /**
  * @swagger
