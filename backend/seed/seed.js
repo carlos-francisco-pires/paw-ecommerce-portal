@@ -6,12 +6,22 @@ const path = require("path");
 require("dotenv").config({ path: path.join(__dirname, "..", ".env") });
 
 const mongoose = require("mongoose");
+const bcrypt = require("bcryptjs");
 
 const Category = require("../models/Category");
 const Product = require("../models/Product");
 const DeliveryMethod = require("../models/DeliveryMethod");
 const Store = require("../models/Store");
 const Order = require("../models/Order");
+const User = require("../models/User");
+
+// Demo accounts listed in the README. These passwords are for demo data only.
+const CONTAS_DEMO = [
+  { role: "cliente", nome: "Cliente Demo", email: "cliente@example.com", password: "demo1234" },
+  { role: "loja", nome: "Loja Demo", email: "loja@example.com", password: "demo1234" },
+  { role: "estafeta", nome: "Estafeta Demo", email: "estafeta@example.com", password: "demo1234" },
+  { role: "admin", nome: "Admin Demo", email: "admin@example.com", password: "demo1234" },
+];
 
 const LOJA = {
   nome: "TechByte",
@@ -172,6 +182,24 @@ async function criarCatalogo() {
   return { categorias, produtos };
 }
 
+async function criarContasDemo() {
+  // Only the demo accounts are replaced; other accounts are kept
+  await User.deleteMany({ email: { $in: CONTAS_DEMO.map((c) => c.email) } });
+
+  const contas = await Promise.all(
+    CONTAS_DEMO.map(async ({ password, ...conta }) => ({
+      ...conta,
+      password: await bcrypt.hash(password, 10),
+      morada: "Rua do Demo, 100, 4200-000 Porto",
+      telefone: "910000000",
+      // The demo courier is ready to take deliveries straight away
+      aprovado: true,
+    }))
+  );
+
+  return User.insertMany(contas);
+}
+
 async function main() {
   if (process.env.NODE_ENV === "production") {
     console.error("O seed não corre com NODE_ENV=production. Nada foi alterado.");
@@ -190,6 +218,7 @@ async function main() {
   const { categorias, produtos } = await criarCatalogo();
   const metodos = await DeliveryMethod.insertMany(METODOS_ENTREGA);
   await Store.create(LOJA);
+  await criarContasDemo();
 
   const semStock = produtos.filter((p) => p.stock === 0).length;
   const configuraveis = produtos.filter((p) => p.configuravel).length;
@@ -199,6 +228,10 @@ async function main() {
   console.log(`  Produtos:           ${produtos.length} (${configuraveis} configuráveis, ${semStock} sem stock)`);
   console.log(`  Métodos de entrega: ${metodos.length}`);
   console.log(`  Loja:               ${LOJA.nome}`);
+  console.log("\nContas de demonstração (só para dados de demo):");
+  for (const c of CONTAS_DEMO) {
+    console.log(`  ${c.role.padEnd(9)} ${c.email.padEnd(22)} ${c.password}`);
+  }
 }
 
 main()
