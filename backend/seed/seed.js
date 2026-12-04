@@ -2,6 +2,7 @@
 // Resets the catalogue, delivery methods, store settings and orders to a
 // fixed sample set, so it can be run as many times as needed.
 // It refuses to run with NODE_ENV=production.
+const fs = require("fs");
 const path = require("path");
 require("dotenv").config({ path: path.join(__dirname, "..", ".env") });
 
@@ -23,8 +24,12 @@ const CONTAS_DEMO = [
   { role: "admin", nome: "Admin Demo", email: "admin@example.com", password: "demo1234" },
 ];
 
+const PASTA_IMAGENS = path.join(__dirname, "images");
+const PASTA_UPLOADS = path.join(__dirname, "..", "uploads");
+
 const LOJA = {
   nome: "TechByte",
+  imagem: "store-logo.png",
   horarioFuncionamento: "Seg-Sex 9h-19h, Sáb 10h-13h",
 };
 
@@ -39,6 +44,7 @@ const METODOS_ENTREGA = [
 const PRODUTOS = [
   {
     ean: "5600000000011",
+    imagem: "laptop-ultrabook.png",
     nome: "Portátil UltraBook 14",
     descricao: "Portátil leve de 14 polegadas, ideal para estudar e trabalhar em qualquer lugar.",
     categoria: "Portáteis",
@@ -52,6 +58,7 @@ const PRODUTOS = [
   },
   {
     ean: "5600000000028",
+    imagem: "laptop-gaming.png",
     nome: "Portátil Gaming 16",
     descricao: "Portátil de 16 polegadas com ecrã de 165 Hz e placa gráfica dedicada.",
     categoria: "Portáteis",
@@ -64,6 +71,7 @@ const PRODUTOS = [
   },
   {
     ean: "5600000000035",
+    imagem: "laptop-office.png",
     nome: "Portátil Escritório 15",
     descricao: "Portátil de 15,6 polegadas fiável para tarefas de escritório.",
     categoria: "Portáteis",
@@ -72,6 +80,7 @@ const PRODUTOS = [
   },
   {
     ean: "5600000000042",
+    imagem: "cpu.png",
     nome: "Processador 8 Núcleos",
     descricao: "Processador de 8 núcleos e 16 threads para jogos e criação de conteúdos.",
     categoria: "Componentes",
@@ -80,6 +89,7 @@ const PRODUTOS = [
   },
   {
     ean: "5600000000059",
+    imagem: "gpu.png",
     nome: "Placa Gráfica 8 GB",
     descricao: "Placa gráfica com 8 GB de memória, dupla ventoinha e suporte para ray tracing.",
     categoria: "Componentes",
@@ -88,6 +98,7 @@ const PRODUTOS = [
   },
   {
     ean: "5600000000066",
+    imagem: "ssd.png",
     nome: "SSD NVMe",
     descricao: "Disco SSD NVMe M.2 com leituras até 7000 MB/s.",
     categoria: "Componentes",
@@ -100,6 +111,7 @@ const PRODUTOS = [
   },
   {
     ean: "5600000000073",
+    imagem: "ram.png",
     nome: "Memória RAM DDR5 32 GB",
     descricao: "Kit de memória DDR5 de 32 GB (2x16 GB) a 6000 MHz.",
     categoria: "Componentes",
@@ -108,6 +120,7 @@ const PRODUTOS = [
   },
   {
     ean: "5600000000080",
+    imagem: "keyboard.png",
     nome: "Teclado Mecânico",
     descricao: "Teclado mecânico com retroiluminação RGB e layout PT.",
     categoria: "Periféricos",
@@ -120,6 +133,7 @@ const PRODUTOS = [
   },
   {
     ean: "5600000000097",
+    imagem: "mouse.png",
     nome: "Rato Sem Fios",
     descricao: "Rato ergonómico sem fios com sensor de 26 000 DPI.",
     categoria: "Periféricos",
@@ -128,6 +142,7 @@ const PRODUTOS = [
   },
   {
     ean: "5600000000103",
+    imagem: "headset.png",
     nome: "Headset Gaming",
     descricao: "Headset com som surround 7.1 e microfone com cancelamento de ruído.",
     categoria: "Periféricos",
@@ -136,6 +151,7 @@ const PRODUTOS = [
   },
   {
     ean: "5600000000110",
+    imagem: "webcam.png",
     nome: "Webcam Full HD",
     descricao: "Webcam 1080p a 60 fps com microfone duplo, ideal para aulas e reuniões.",
     categoria: "Periféricos",
@@ -144,6 +160,7 @@ const PRODUTOS = [
   },
   {
     ean: "5600000000127",
+    imagem: "monitor-27.png",
     nome: "Monitor 27 QHD",
     descricao: "Monitor IPS de 27 polegadas com resolução 2560x1440 e 144 Hz.",
     categoria: "Monitores",
@@ -152,6 +169,7 @@ const PRODUTOS = [
   },
   {
     ean: "5600000000134",
+    imagem: "monitor-ultrawide.png",
     nome: "Monitor Ultrawide 34",
     descricao: "Monitor curvo ultrawide de 34 polegadas para produtividade e jogos.",
     categoria: "Monitores",
@@ -159,6 +177,14 @@ const PRODUTOS = [
     stock: 3,
   },
 ];
+
+// Copies a seed image into uploads/ and returns the URL stored in the database.
+// The fixed "seed-" name means a second run overwrites the same file.
+function copiarImagem(ficheiro) {
+  const destino = `seed-${ficheiro}`;
+  fs.copyFileSync(path.join(PASTA_IMAGENS, ficheiro), path.join(PASTA_UPLOADS, destino));
+  return `/uploads/${destino}`;
+}
 
 async function limpar() {
   // Orders reference products, so they are reset together with the catalogue
@@ -176,7 +202,11 @@ async function criarCatalogo() {
   const idPorNome = Object.fromEntries(categorias.map((c) => [c.nome, c._id]));
 
   const produtos = await Product.insertMany(
-    PRODUTOS.map((p) => ({ ...p, categoria: idPorNome[p.categoria] }))
+    PRODUTOS.map(({ imagem, ...p }) => ({
+      ...p,
+      categoria: idPorNome[p.categoria],
+      imagemDestaque: copiarImagem(imagem),
+    }))
   );
 
   return { categorias, produtos };
@@ -211,13 +241,15 @@ async function main() {
     process.exit(1);
   }
 
+  fs.mkdirSync(PASTA_UPLOADS, { recursive: true });
   await mongoose.connect(process.env.MONGO_URI);
   console.log(`Ligado a ${mongoose.connection.name}. A carregar os dados de demonstração...`);
 
   await limpar();
   const { categorias, produtos } = await criarCatalogo();
   const metodos = await DeliveryMethod.insertMany(METODOS_ENTREGA);
-  await Store.create(LOJA);
+  const { imagem, ...loja } = LOJA;
+  await Store.create({ ...loja, logotipo: copiarImagem(imagem) });
   await criarContasDemo();
 
   const semStock = produtos.filter((p) => p.stock === 0).length;
