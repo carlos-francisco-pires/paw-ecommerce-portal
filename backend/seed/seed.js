@@ -1,0 +1,209 @@
+// Demo data seed: `npm run seed` in backend/.
+// Resets the catalogue, delivery methods, store settings and orders to a
+// fixed sample set, so it can be run as many times as needed.
+// It refuses to run with NODE_ENV=production.
+const path = require("path");
+require("dotenv").config({ path: path.join(__dirname, "..", ".env") });
+
+const mongoose = require("mongoose");
+
+const Category = require("../models/Category");
+const Product = require("../models/Product");
+const DeliveryMethod = require("../models/DeliveryMethod");
+const Store = require("../models/Store");
+const Order = require("../models/Order");
+
+const LOJA = {
+  nome: "TechByte",
+  horarioFuncionamento: "Seg-Sex 9h-19h, Sáb 10h-13h",
+};
+
+const CATEGORIAS = ["Portáteis", "Componentes", "Periféricos", "Monitores"];
+
+const METODOS_ENTREGA = [
+  { nome: "levantamento_loja", custo: 0, ativo: true },
+  { nome: "estafeta", custo: 4.99, ativo: true },
+  { nome: "transportadora", custo: 6.99, ativo: true },
+];
+
+const PRODUTOS = [
+  {
+    ean: "5600000000011",
+    nome: "Portátil UltraBook 14",
+    descricao: "Portátil leve de 14 polegadas, ideal para estudar e trabalhar em qualquer lugar.",
+    categoria: "Portáteis",
+    preco: 899.99,
+    stock: 8,
+    configuravel: true,
+    opcoesConfiguracao: [
+      { nome: "Memória RAM", valores: [{ nome: "16 GB", precoExtra: 0 }, { nome: "32 GB", precoExtra: 120 }] },
+      { nome: "Armazenamento", valores: [{ nome: "512 GB SSD", precoExtra: 0 }, { nome: "1 TB SSD", precoExtra: 90 }] },
+    ],
+  },
+  {
+    ean: "5600000000028",
+    nome: "Portátil Gaming 16",
+    descricao: "Portátil de 16 polegadas com ecrã de 165 Hz e placa gráfica dedicada.",
+    categoria: "Portáteis",
+    preco: 1499.0,
+    stock: 4,
+    configuravel: true,
+    opcoesConfiguracao: [
+      { nome: "Placa gráfica", valores: [{ nome: "RTX 4060", precoExtra: 0 }, { nome: "RTX 4070", precoExtra: 250 }] },
+    ],
+  },
+  {
+    ean: "5600000000035",
+    nome: "Portátil Escritório 15",
+    descricao: "Portátil de 15,6 polegadas fiável para tarefas de escritório.",
+    categoria: "Portáteis",
+    preco: 549.9,
+    stock: 0,
+  },
+  {
+    ean: "5600000000042",
+    nome: "Processador 8 Núcleos",
+    descricao: "Processador de 8 núcleos e 16 threads para jogos e criação de conteúdos.",
+    categoria: "Componentes",
+    preco: 289.9,
+    stock: 15,
+  },
+  {
+    ean: "5600000000059",
+    nome: "Placa Gráfica 8 GB",
+    descricao: "Placa gráfica com 8 GB de memória, dupla ventoinha e suporte para ray tracing.",
+    categoria: "Componentes",
+    preco: 329.0,
+    stock: 6,
+  },
+  {
+    ean: "5600000000066",
+    nome: "SSD NVMe",
+    descricao: "Disco SSD NVMe M.2 com leituras até 7000 MB/s.",
+    categoria: "Componentes",
+    preco: 79.9,
+    stock: 25,
+    configuravel: true,
+    opcoesConfiguracao: [
+      { nome: "Capacidade", valores: [{ nome: "1 TB", precoExtra: 0 }, { nome: "2 TB", precoExtra: 70 }] },
+    ],
+  },
+  {
+    ean: "5600000000073",
+    nome: "Memória RAM DDR5 32 GB",
+    descricao: "Kit de memória DDR5 de 32 GB (2x16 GB) a 6000 MHz.",
+    categoria: "Componentes",
+    preco: 119.9,
+    stock: 0,
+  },
+  {
+    ean: "5600000000080",
+    nome: "Teclado Mecânico",
+    descricao: "Teclado mecânico com retroiluminação RGB e layout PT.",
+    categoria: "Periféricos",
+    preco: 89.9,
+    stock: 20,
+    configuravel: true,
+    opcoesConfiguracao: [
+      { nome: "Switches", valores: [{ nome: "Red (lineares)", precoExtra: 0 }, { nome: "Brown (táteis)", precoExtra: 5 }] },
+    ],
+  },
+  {
+    ean: "5600000000097",
+    nome: "Rato Sem Fios",
+    descricao: "Rato ergonómico sem fios com sensor de 26 000 DPI.",
+    categoria: "Periféricos",
+    preco: 49.9,
+    stock: 30,
+  },
+  {
+    ean: "5600000000103",
+    nome: "Headset Gaming",
+    descricao: "Headset com som surround 7.1 e microfone com cancelamento de ruído.",
+    categoria: "Periféricos",
+    preco: 69.9,
+    stock: 12,
+  },
+  {
+    ean: "5600000000110",
+    nome: "Webcam Full HD",
+    descricao: "Webcam 1080p a 60 fps com microfone duplo, ideal para aulas e reuniões.",
+    categoria: "Periféricos",
+    preco: 59.9,
+    stock: 0,
+  },
+  {
+    ean: "5600000000127",
+    nome: "Monitor 27 QHD",
+    descricao: "Monitor IPS de 27 polegadas com resolução 2560x1440 e 144 Hz.",
+    categoria: "Monitores",
+    preco: 279.9,
+    stock: 10,
+  },
+  {
+    ean: "5600000000134",
+    nome: "Monitor Ultrawide 34",
+    descricao: "Monitor curvo ultrawide de 34 polegadas para produtividade e jogos.",
+    categoria: "Monitores",
+    preco: 449.0,
+    stock: 3,
+  },
+];
+
+async function limpar() {
+  // Orders reference products, so they are reset together with the catalogue
+  await Promise.all([
+    Order.deleteMany({}),
+    Product.deleteMany({}),
+    Category.deleteMany({}),
+    DeliveryMethod.deleteMany({}),
+    Store.deleteMany({}),
+  ]);
+}
+
+async function criarCatalogo() {
+  const categorias = await Category.insertMany(CATEGORIAS.map((nome) => ({ nome })));
+  const idPorNome = Object.fromEntries(categorias.map((c) => [c.nome, c._id]));
+
+  const produtos = await Product.insertMany(
+    PRODUTOS.map((p) => ({ ...p, categoria: idPorNome[p.categoria] }))
+  );
+
+  return { categorias, produtos };
+}
+
+async function main() {
+  if (process.env.NODE_ENV === "production") {
+    console.error("O seed não corre com NODE_ENV=production. Nada foi alterado.");
+    process.exit(1);
+  }
+
+  if (!process.env.MONGO_URI) {
+    console.error("Falta a variável MONGO_URI (copia .env.example para .env).");
+    process.exit(1);
+  }
+
+  await mongoose.connect(process.env.MONGO_URI);
+  console.log(`Ligado a ${mongoose.connection.name}. A carregar os dados de demonstração...`);
+
+  await limpar();
+  const { categorias, produtos } = await criarCatalogo();
+  const metodos = await DeliveryMethod.insertMany(METODOS_ENTREGA);
+  await Store.create(LOJA);
+
+  const semStock = produtos.filter((p) => p.stock === 0).length;
+  const configuraveis = produtos.filter((p) => p.configuravel).length;
+
+  console.log("\nDados de demonstração carregados:");
+  console.log(`  Categorias:         ${categorias.length}`);
+  console.log(`  Produtos:           ${produtos.length} (${configuraveis} configuráveis, ${semStock} sem stock)`);
+  console.log(`  Métodos de entrega: ${metodos.length}`);
+  console.log(`  Loja:               ${LOJA.nome}`);
+}
+
+main()
+  .catch((err) => {
+    console.error("Erro ao carregar os dados de demonstração:", err.message);
+    process.exitCode = 1;
+  })
+  .finally(() => mongoose.disconnect());
