@@ -28,7 +28,7 @@ const PASTA_IMAGENS = path.join(__dirname, "images");
 const PASTA_UPLOADS = path.join(__dirname, "..", "uploads");
 
 const LOJA = {
-  nome: "TechByte",
+  nome: "TechESTG",
   imagem: "store-logo.png",
   horarioFuncionamento: "Seg-Sex 9h-19h, Sáb 10h-13h",
 };

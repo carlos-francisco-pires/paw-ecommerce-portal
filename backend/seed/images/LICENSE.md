@@ -1,7 +1,7 @@
 # Seed images
 
 The images in this folder are simple flat illustrations created for this project
-(product drawings and the `TechByte` demo logo). They contain no third-party artwork
+(product drawings and the `TechESTG` demo logo). They contain no third-party artwork
 or trademarks.
 
 They are released under [CC0 1.0 Universal](https://creativecommons.org/publicdomain/zero/1.0/)

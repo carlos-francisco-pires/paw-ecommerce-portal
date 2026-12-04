@@ -54,6 +54,7 @@ paw-ecommerce-portal/
 │   ├── middleware/     # JWT authentication and role checks
 │   ├── models/         # Mongoose models (User, Product, Order, ...)
 │   ├── routes/         # API endpoints, documented with Swagger
+│   ├── seed/           # Demo data script and its sample images
 │   ├── uploads/        # Product images (not versioned)
 │   └── server.js
 └── frontend/           # Angular single-page application
@@ -69,7 +70,7 @@ paw-ecommerce-portal/
 
 ### Prerequisites
 - [Node.js](https://nodejs.org/) (LTS) and npm
-- A MongoDB database (local installation or MongoDB Atlas)
+- A MongoDB database (a local installation on `mongodb://127.0.0.1:27017` or MongoDB Atlas)
 
 ### 1. Backend
 
@@ -79,7 +80,20 @@ npm install
 cp .env.example .env      # on Windows: copy .env.example .env
 ```
 
-Fill in the values in `.env` (MongoDB connection string, a JWT secret and, if the frontend does not run on `http://localhost:4200`, `FRONTEND_URL`), then start the server:
+Fill in the values in `.env` (MongoDB connection string, a JWT secret and, if the frontend does not run on `http://localhost:4200`, `FRONTEND_URL`).
+
+### 2. Load the demo data
+
+```bash
+npm run seed              # still inside backend/
+```
+
+The seed uses the `MONGO_URI` from `.env` and creates 4 categories, 13 products with images (some configurable, some out of stock), the delivery methods, the store settings and one demo account per role. It prints a summary when it finishes.
+
+- It is safe to run more than once: every run **resets** the categories, products, orders, delivery methods and store settings to the same sample set and recreates the demo accounts. Other user accounts are kept.
+- It refuses to run when `NODE_ENV=production` and changes nothing.
+
+### 3. Start the backend
 
 ```bash
 npm run dev
@@ -87,7 +101,9 @@ npm run dev
 
 The API runs at `http://localhost:3000` and the interactive documentation is available at `http://localhost:3000/api-docs`.
 
-### 2. Frontend
+### 4. Frontend
+
+In a second terminal:
 
 ```bash
 cd frontend
@@ -96,6 +112,17 @@ npm start
 ```
 
 Open `http://localhost:4200` in your browser.
+
+### Demo accounts
+
+> These accounts and passwords exist **only for the demo data** created by `npm run seed`. Never use them on a real deployment.
+
+| Role | Email | Password | Where to start |
+|---|---|---|---|
+| Customer | `cliente@example.com` | `demo1234` | Browse the catalogue and place an order; *Perfil → Dashboard* |
+| Store staff | `loja@example.com` | `demo1234` | Manage products and orders; *Perfil → Dashboard Loja* |
+| Courier (already approved) | `estafeta@example.com` | `demo1234` | Deliveries assigned to you; *Perfil → Dashboard* |
+| Administrator | `admin@example.com` | `demo1234` | Users and store settings; *Perfil → Dashboard Admin* |
 
 ## Future improvements
 
