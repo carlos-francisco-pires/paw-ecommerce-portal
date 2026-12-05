@@ -10,7 +10,7 @@ The application supports four user roles (customer, store staff, delivery courie
 
 | Layer | Technologies |
 |---|---|
-| Frontend | Angular, TypeScript, Angular Material, Bootstrap |
+| Frontend | Angular, TypeScript, Angular Material |
 | Backend | Node.js, Express |
 | Database | MongoDB with Mongoose |
 | Authentication | JWT, bcrypt, role-based access control |
