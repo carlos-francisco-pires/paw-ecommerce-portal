@@ -1,6 +1,7 @@
 import { Component, OnInit, OnDestroy, ChangeDetectorRef } from '@angular/core';
 import { Subscription } from 'rxjs';
 import { Router } from '@angular/router';
+import { Title } from '@angular/platform-browser';
 import { AuthService } from '../../core/auth.service';
 import { CartService } from '../../shop/cart';
 import { StoreService } from '../../admin/store';
@@ -27,6 +28,7 @@ export class Navbar implements OnInit, OnDestroy {
     private cart: CartService,
     private storeService: StoreService,
     private router: Router,
+    private title: Title,
     private cdr: ChangeDetectorRef,
   ) {}
 
@@ -51,6 +53,8 @@ export class Navbar implements OnInit, OnDestroy {
         if (resposta) {
           this.logotipoLoja = resposta.logotipo || '';
           this.nomeLoja = resposta.nome || 'Loja PAW';
+          // Keep the browser tab in sync with the store name from the settings
+          this.title.setTitle(this.nomeLoja);
         }
         this.cdr.detectChanges();
       },
