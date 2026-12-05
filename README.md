@@ -10,7 +10,7 @@ The application supports four user roles (customer, store staff, delivery courie
 
 | Layer | Technologies |
 |---|---|
-| Frontend | Angular, TypeScript, Angular Material, Bootstrap |
+| Frontend | Angular, TypeScript, Angular Material |
 | Backend | Node.js, Express |
 | Database | MongoDB with Mongoose |
 | Authentication | JWT, bcrypt, role-based access control |
@@ -21,29 +21,45 @@ The application supports four user roles (customer, store staff, delivery courie
 
 **Customers**
 - Browse the catalogue with search (by name or EAN), category filter, price sorting and pagination
-- Product details with configurable options (extra cost per option)
+- Product details with configurable options (each option can add an extra cost to the price)
 - Compare products side by side
 - Shopping cart and checkout with a choice of delivery method
-- Track and cancel orders, edit profile and change password
-- Personal dashboard
+- Follow the status of their orders and cancel an order while it is pending, or up to 10 minutes after the store confirms it
+- View their profile and change their password
+- Personal dashboard: number of orders and most purchased products
 
 **Store staff**
-- Manage products (with image uploads), categories and delivery methods
-- Manage orders and update their status
-- Store dashboard
+- Manage products (with a featured image and up to 3 extra images, plus configurable options), categories and delivery methods
+- See all orders and confirm pending ones
+- Store dashboard: total orders and best-selling products
 
 **Delivery couriers**
 - New courier accounts must be approved by an administrator before they can log in or use any courier endpoint
-- View assigned deliveries and update their status
-- Courier dashboard
+- See the confirmed orders waiting for a courier, accept one (one delivery at a time) and mark it as delivered
+- Courier dashboard: completed deliveries and the delivery fees earned
 
 **Administrators**
-- Manage users and store settings
-- Admin dashboard, plus access to all store management features
+- See all users and approve new courier accounts
+- Edit the store settings (name, opening hours and logo), which the navbar, the Home page and the browser tab use
+- Admin dashboard (number of users and total orders), plus access to all store management features
 
-**Order lifecycle:** pending → confirmed → in preparation → out for delivery → delivered (or cancelled)
+**Order lifecycle:** pending → confirmed (by the store) → out for delivery (accepted by a courier) → delivered, or cancelled by the customer
 
 **Stock:** stock is reserved with an atomic conditional update, so simultaneous orders can never sell more units than exist. If any item of an order has no stock, the order fails and the stock already reserved for its other items is given back. Cancelling an order restores the stock of every item.
+
+## Screenshots
+
+Taken with the demo data from `npm run seed` (see [Getting started](#getting-started)).
+
+| Catalogue | Product page with options |
+|---|---|
+| ![Catalogue with search, filters and pagination](docs/screenshots/01-catalogue.png) | ![Product page with configurable options](docs/screenshots/02-product.png) |
+| **Cart** | **Checkout** |
+| ![Shopping cart](docs/screenshots/03-cart.png) | ![Checkout with the delivery method](docs/screenshots/04-checkout.png) |
+| **Customer dashboard** | **Store staff dashboard** |
+| ![Customer dashboard](docs/screenshots/05-customer-dashboard.png) | ![Store staff dashboard](docs/screenshots/06-store-dashboard.png) |
+| **Courier dashboard** | **Administrator dashboard** |
+| ![Courier dashboard](docs/screenshots/07-courier-dashboard.png) | ![Administrator dashboard](docs/screenshots/08-admin-dashboard.png) |
 
 ## Project structure
 
@@ -57,6 +73,7 @@ paw-ecommerce-portal/
 │   ├── seed/           # Demo data script and its sample images
 │   ├── uploads/        # Product images (not versioned)
 │   └── server.js
+├── docs/screenshots/   # Images used in this README
 └── frontend/           # Angular single-page application
     └── src/app/
         ├── shop/         # Catalogue, product details, cart, checkout, compare
@@ -126,9 +143,11 @@ Open `http://localhost:4200` in your browser.
 
 ## Future improvements
 
+- [ ] Edit the profile (name, address and phone)
+- [ ] An "in preparation" stage between confirmed and out for delivery, and a separate flow for store-pickup orders (today couriers also see them)
+- [ ] Readable prices and labels everywhere (two decimals, friendly names for statuses and delivery methods)
 - [ ] Automated tests for the API and the frontend
 - [ ] Online demo deployment
-- [ ] Screenshots and a short demo in this README
 
 ## Author
 

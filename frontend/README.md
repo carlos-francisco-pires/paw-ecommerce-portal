@@ -1,59 +1,72 @@
-# Frontend
+# PAW E-commerce Portal – Frontend
 
-This project was generated using [Angular CLI](https://github.com/angular/angular-cli) version 22.0.5.
+Angular single-page application of the PAW e-commerce portal: the catalogue, cart and checkout for customers, plus the areas for store staff, couriers and administrators.
 
-## Development server
+For the full project (backend, demo data, demo accounts and screenshots) see the [main README](../README.md).
 
-To start a local development server, run:
+## Tech stack
 
-```bash
-ng serve
-```
+- Angular 22 with TypeScript (NgModule-based components)
+- Angular Material for the UI components
+- Vitest (through the Angular CLI) as the unit test runner
 
-Once the server is running, open your browser and navigate to `http://localhost:4200/`. The application will automatically reload whenever you modify any of the source files.
+## Requirements
 
-## Code scaffolding
+- Node.js (LTS) and npm
+- The backend running on `http://localhost:3000` (see the [main README](../README.md#getting-started)). The API address is set in `src/app/environments/environment.ts`.
 
-Angular CLI includes powerful code scaffolding tools. To generate a new component, run:
-
-```bash
-ng generate component component-name
-```
-
-For a complete list of available schematics (such as `components`, `directives`, or `pipes`), run:
+## Install
 
 ```bash
-ng generate --help
+cd frontend
+npm install
 ```
 
-## Building
-
-To build the project run:
+## Run in development
 
 ```bash
-ng build
+npm start          # same as: npx ng serve
 ```
 
-This will compile your project and store the build artifacts in the `dist/` directory. By default, the production build optimizes your application for performance and speed.
+Open `http://localhost:4200`. The app reloads automatically when a source file changes.
 
-## Running unit tests
+The backend only accepts requests from the frontend address configured in its `FRONTEND_URL` (by default `http://localhost:4200`), so keep the default port or update that variable.
 
-To execute unit tests with the [Vitest](https://vitest.dev/) test runner, use the following command:
+## Build
 
 ```bash
-ng test
+npm run build      # production build
+npx ng build --configuration development
 ```
 
-## Running end-to-end tests
+The output goes to `dist/frontend/browser/`. It is a static site: any web server can host it, as long as unknown routes fall back to `index.html`.
 
-For end-to-end (e2e) testing, run:
+## Test
 
 ```bash
-ng e2e
+npm test           # same as: npx ng test
 ```
 
-Angular CLI does not come with an end-to-end testing framework by default. You can choose one that suits your needs.
+The test runner is configured, but the project has no unit tests yet. They are planned in the backlog (see *Future improvements* in the main README).
 
-## Additional Resources
+## Folder structure
 
-For more information on using the Angular CLI, including detailed command references, visit the [Angular CLI Overview and Command Reference](https://angular.dev/tools/cli) page.
+```
+src/app/
+├── core/          # Authentication service, HTTP interceptor and route guards
+├── environments/  # API address
+├── shared/        # Navbar
+├── shop/          # Catalogue (home), product details, cart, checkout, compare
+├── client-area/   # Customer profile, orders, dashboard, change password
+├── admin/         # Store staff and administrator pages
+├── delivery/      # Courier pages
+└── auth/          # Login and registration
+```
+
+## Code style
+
+The project uses [Prettier](https://prettier.io/) (configured in `.prettierrc`):
+
+```bash
+npx prettier --write src
+```

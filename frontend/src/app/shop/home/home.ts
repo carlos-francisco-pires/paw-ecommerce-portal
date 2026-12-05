@@ -3,6 +3,7 @@ import { AuthService } from '../../core/auth.service';
 import { ProductService } from '../product';
 import { CategoryService } from '../../admin/category';
 import { ComparisonService } from '../comparison';
+import { StoreService } from '../../admin/store';
 
 @Component({
   selector: 'app-home',
@@ -23,17 +24,34 @@ export class Home implements OnInit {
   totalPaginas = 1;
   limite = 6;
 
+  // Same default as the navbar until the store settings load
+  nomeLoja = 'Loja PAW';
+
   constructor(
     public authService: AuthService,
     private product: ProductService,
     private categoryService: CategoryService,
     public comparison: ComparisonService,
+    private storeService: StoreService,
     private cdr: ChangeDetectorRef,
   ) {}
 
   ngOnInit() {
+    this.carregarLoja();
     this.carregarCategorias();
     this.carregarProdutos();
+  }
+
+  carregarLoja() {
+    this.storeService.ver().subscribe({
+      next: (resposta) => {
+        if (resposta?.nome) {
+          this.nomeLoja = resposta.nome;
+        }
+        this.cdr.detectChanges();
+      },
+      error: (err) => console.error('Erro ao carregar dados da loja', err),
+    });
   }
 
   carregarCategorias() {
