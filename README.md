@@ -47,6 +47,20 @@ The application supports four user roles (customer, store staff, delivery courie
 
 **Stock:** stock is reserved with an atomic conditional update, so simultaneous orders can never sell more units than exist. If any item of an order has no stock, the order fails and the stock already reserved for its other items is given back. Cancelling an order restores the stock of every item.
 
+## Screenshots
+
+Taken with the demo data from `npm run seed` (see [Getting started](#getting-started)).
+
+| Catalogue | Product page with options |
+|---|---|
+| ![Catalogue with search, filters and pagination](docs/screenshots/01-catalogue.png) | ![Product page with configurable options](docs/screenshots/02-product.png) |
+| **Cart** | **Checkout** |
+| ![Shopping cart](docs/screenshots/03-cart.png) | ![Checkout with the delivery method](docs/screenshots/04-checkout.png) |
+| **Customer dashboard** | **Store staff dashboard** |
+| ![Customer dashboard](docs/screenshots/05-customer-dashboard.png) | ![Store staff dashboard](docs/screenshots/06-store-dashboard.png) |
+| **Courier dashboard** | **Administrator dashboard** |
+| ![Courier dashboard](docs/screenshots/07-courier-dashboard.png) | ![Administrator dashboard](docs/screenshots/08-admin-dashboard.png) |
+
 ## Project structure
 
 ```
@@ -59,6 +73,7 @@ paw-ecommerce-portal/
 │   ├── seed/           # Demo data script and its sample images
 │   ├── uploads/        # Product images (not versioned)
 │   └── server.js
+├── docs/screenshots/   # Images used in this README
 └── frontend/           # Angular single-page application
     └── src/app/
         ├── shop/         # Catalogue, product details, cart, checkout, compare
