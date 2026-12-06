@@ -1,8 +1,14 @@
-import { NgModule, provideBrowserGlobalErrorListeners } from '@angular/core';
+import {
+  DEFAULT_CURRENCY_CODE,
+  LOCALE_ID,
+  NgModule,
+  provideBrowserGlobalErrorListeners,
+} from '@angular/core';
 import { BrowserModule } from '@angular/platform-browser';
 import { provideHttpClient, withInterceptors, withFetch } from '@angular/common/http';
 import { ReactiveFormsModule } from '@angular/forms';
-import { CommonModule } from '@angular/common';
+import { CommonModule, registerLocaleData } from '@angular/common';
+import localePt from '@angular/common/locales/pt-PT';
 import { MatCardModule } from '@angular/material/card';
 import { MatFormFieldModule } from '@angular/material/form-field';
 import { MatInputModule } from '@angular/material/input';
@@ -38,6 +44,10 @@ import { DashboardEstafeta } from './delivery/dashboard-estafeta/dashboard-estaf
 import { DashboardCliente } from './client-area/dashboard-cliente/dashboard-cliente';
 import { CompareProducts } from './shop/compare-products/compare-products';
 import { Profile } from './client-area/profile/profile';
+
+// Register the Portuguese (Portugal) locale once, so pipes such as `currency`
+// format values as `1 299,90 €` across the whole app.
+registerLocaleData(localePt);
 
 @NgModule({
   declarations: [
@@ -83,6 +93,8 @@ import { Profile } from './client-area/profile/profile';
   providers: [
     provideBrowserGlobalErrorListeners(),
     provideHttpClient(withInterceptors([authInterceptor]), withFetch()),
+    { provide: LOCALE_ID, useValue: 'pt-PT' },
+    { provide: DEFAULT_CURRENCY_CODE, useValue: 'EUR' },
   ],
   bootstrap: [App],
 })

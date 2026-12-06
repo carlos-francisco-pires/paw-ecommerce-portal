@@ -14,11 +14,11 @@
     <mat-card-content>
       <div *ngFor="let item of encomenda.itens" class="item-linha">
         <span>{{ item.produto?.nome }} x{{ item.quantidade }}</span>
-        <span>{{ item.precoUnitario * item.quantidade }} €</span>
+        <span>{{ item.precoUnitario * item.quantidade | currency }}</span>
       </div>
 
       <div class="total-linha">
-        <strong>Total: {{ encomenda.total }} €</strong>
+        <strong>Total: {{ encomenda.total | currency }}</strong>
       </div>
     </mat-card-content>
 

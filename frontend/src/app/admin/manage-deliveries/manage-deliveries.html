@@ -52,7 +52,7 @@
 
     <ng-container matColumnDef="custo">
       <th mat-header-cell *matHeaderCellDef>Custo</th>
-      <td mat-cell *matCellDef="let metodo">{{ metodo.custo }} €</td>
+      <td mat-cell *matCellDef="let metodo">{{ metodo.custo | currency }}</td>
     </ng-container>
 
     <ng-container matColumnDef="acoes">

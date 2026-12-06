@@ -71,7 +71,7 @@
       </mat-card-header>
       <mat-card-content>
         <p>{{ produto.descricao }}</p>
-        <p class="preco">{{ produto.preco }} €</p>
+        <p class="preco">{{ produto.preco | currency }}</p>
         <p class="stock" *ngIf="produto.stock > 0">Em stock: {{ produto.stock }}</p>
         <p class="stock sem-stock" *ngIf="produto.stock === 0">Sem stock</p>
         <button mat-stroked-button (click)="aoComparar(produto, $event)">Comparar</button>

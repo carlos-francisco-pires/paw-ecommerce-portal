@@ -35,7 +35,7 @@
 
       <tr>
         <td>Preço</td>
-        <td *ngFor="let produto of produtos">{{ produto.preco }} €</td>
+        <td *ngFor="let produto of produtos">{{ produto.preco | currency }}</td>
       </tr>
 
       <tr>
