@@ -1,6 +1,7 @@
 import { Component, OnInit, ChangeDetectorRef } from '@angular/core';
 import { FormGroup, FormControl, Validators } from '@angular/forms';
 import { DeliveryService } from '../../shop/delivery';
+import { DELIVERY_METHOD_LABELS } from '../../shared/labels';
 
 @Component({
   selector: 'app-manage-deliveries',
@@ -13,6 +14,7 @@ export class ManageDeliveries implements OnInit {
   carregando = true;
   erro = '';
   metodoEmEdicao: any = null;
+  tiposMetodo = Object.keys(DELIVERY_METHOD_LABELS);
 
   metodoForm = new FormGroup({
     nome: new FormControl('', [Validators.required]),

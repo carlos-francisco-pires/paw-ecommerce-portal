@@ -43,7 +43,7 @@
             <mat-label>Escolhe o método</mat-label>
             <mat-select formControlName="metodoEntrega">
               <mat-option *ngFor="let metodo of metodosEntrega" [value]="metodo._id">
-                {{ metodo.nome }} — {{ metodo.custo | currency }}
+                {{ metodo.nome | label: 'deliveryMethod' }} — {{ metodo.custo | currency }}
               </mat-option>
             </mat-select>
           </mat-form-field>

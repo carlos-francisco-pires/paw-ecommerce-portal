@@ -44,6 +44,7 @@ import { DashboardEstafeta } from './delivery/dashboard-estafeta/dashboard-estaf
 import { DashboardCliente } from './client-area/dashboard-cliente/dashboard-cliente';
 import { CompareProducts } from './shop/compare-products/compare-products';
 import { Profile } from './client-area/profile/profile';
+import { LabelPipe } from './shared/labels';
 
 // Register the Portuguese (Portugal) locale once, so pipes such as `currency`
 // format values as `1 299,90 €` across the whole app.
@@ -74,6 +75,7 @@ registerLocaleData(localePt);
     DashboardCliente,
     CompareProducts,
     Profile,
+    LabelPipe,
   ],
   imports: [
     BrowserModule,

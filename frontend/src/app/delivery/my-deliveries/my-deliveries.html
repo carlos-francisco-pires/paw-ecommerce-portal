@@ -9,7 +9,7 @@
       </div>
       <div class="estado">
         <mat-icon>local_shipping</mat-icon>
-        Em Entrega
+        {{ entregaAtual.estado | label: 'orderStatus' }}
       </div>
     </div>
 
@@ -61,7 +61,7 @@
       </div>
       <div class="estado">
         <mat-icon>schedule</mat-icon>
-        Pendente
+        {{ encomenda.estado | label: 'orderStatus' }}
       </div>
     </div>
 

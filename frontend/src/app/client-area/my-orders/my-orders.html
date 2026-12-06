@@ -8,13 +8,18 @@
   <mat-card *ngFor="let encomenda of encomendas" class="encomenda-card">
     <mat-card-header>
       <mat-card-title>Encomenda #{{ encomenda._id.slice(-6) }}</mat-card-title>
-      <mat-card-subtitle>Estado: {{ encomenda.estado }}</mat-card-subtitle>
+      <mat-card-subtitle>Estado: {{ encomenda.estado | label: 'orderStatus' }}</mat-card-subtitle>
     </mat-card-header>
 
     <mat-card-content>
       <div *ngFor="let item of encomenda.itens" class="item-linha">
         <span>{{ item.produto?.nome }} x{{ item.quantidade }}</span>
         <span>{{ item.precoUnitario * item.quantidade | currency }}</span>
+      </div>
+
+      <div class="item-linha" *ngIf="encomenda.metodoEntrega">
+        <span>Entrega: {{ encomenda.metodoEntrega.nome | label: 'deliveryMethod' }}</span>
+        <span>{{ encomenda.custoEntrega | currency }}</span>
       </div>
 
       <div class="total-linha">

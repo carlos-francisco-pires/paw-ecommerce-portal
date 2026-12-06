@@ -24,7 +24,7 @@ The application supports four user roles (customer, store staff, delivery courie
 - Product details with configurable options (each option can add an extra cost to the price)
 - Compare products side by side
 - Shopping cart and checkout with a choice of delivery method
-- Follow the status of their orders and cancel an order while it is pending, or up to 10 minutes after the store confirms it
+- Follow the status and delivery method of their orders (prices in euros, plain-word labels such as "Em preparação") and cancel an order while it is pending, or up to 10 minutes after the store confirms it
 - View their profile and change their password
 - Personal dashboard: number of orders and most purchased products
 
@@ -145,7 +145,6 @@ Open `http://localhost:4200` in your browser.
 
 - [ ] Edit the profile (name, address and phone)
 - [ ] An "in preparation" stage between confirmed and out for delivery, and a separate flow for store-pickup orders (today couriers also see them)
-- [ ] Readable prices and labels everywhere (two decimals, friendly names for statuses and delivery methods)
 - [ ] Automated tests for the API and the frontend
 - [ ] Online demo deployment
 
