@@ -8,7 +8,7 @@
       <mat-card-content class="item-content">
         <div class="item-info">
           <h3>{{ item.nome }}</h3>
-          <p>{{ item.preco }} € / unidade</p>
+          <p>{{ item.preco | currency }} / unidade</p>
         </div>
 
         <div class="item-quantidade">
@@ -21,7 +21,7 @@
           </button>
         </div>
 
-        <div class="item-subtotal">{{ item.preco * item.quantidade }} €</div>
+        <div class="item-subtotal">{{ item.preco * item.quantidade | currency }}</div>
 
         <button mat-icon-button color="warn" (click)="remover(item.produtoId)">
           <mat-icon>delete</mat-icon>
@@ -30,7 +30,7 @@
     </mat-card>
 
     <div class="cart-total">
-      <h2>Total: {{ getTotal() }} €</h2>
+      <h2>Total: {{ getTotal() | currency }}</h2>
       <button mat-raised-button color="primary" routerLink="/checkout">Finalizar Compra</button>
     </div>
   </div>

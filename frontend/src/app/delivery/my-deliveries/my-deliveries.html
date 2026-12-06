@@ -9,7 +9,7 @@
       </div>
       <div class="estado">
         <mat-icon>local_shipping</mat-icon>
-        Em Entrega
+        {{ entregaAtual.estado | label: 'orderStatus' }}
       </div>
     </div>
 
@@ -33,7 +33,7 @@
       </div>
 
       <div class="entrega-footer">
-        <strong class="total">{{ entregaAtual.total }} €</strong>
+        <strong class="total">{{ entregaAtual.total | currency }}</strong>
 
         <button mat-raised-button color="primary" (click)="entregar(entregaAtual._id)">
           <mat-icon>check_circle</mat-icon>
@@ -61,7 +61,7 @@
       </div>
       <div class="estado">
         <mat-icon>schedule</mat-icon>
-        Pendente
+        {{ encomenda.estado | label: 'orderStatus' }}
       </div>
     </div>
 
@@ -95,7 +95,7 @@
       <div class="entrega-footer">
         <div>
           <span class="label">Total da encomenda</span>
-          <strong class="total">{{ encomenda.total }} €</strong>
+          <strong class="total">{{ encomenda.total | currency }}</strong>
         </div>
 
         <button

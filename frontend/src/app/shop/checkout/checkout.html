@@ -13,22 +13,22 @@
       <mat-card-content>
         <div *ngFor="let item of itens" class="resumo-item">
           <span>{{ item.nome }} x {{ item.quantidade }}</span>
-          <span>{{ item.preco * item.quantidade }} €</span>
+          <span>{{ item.preco * item.quantidade | currency }}</span>
         </div>
 
         <div class="resumo-linha">
           <span>Subtotal</span>
-          <span>{{ getTotalProdutos() }} €</span>
+          <span>{{ getTotalProdutos() | currency }}</span>
         </div>
 
         <div class="resumo-linha">
           <span>Entrega</span>
-          <span>{{ getCustoEntrega() }} €</span>
+          <span>{{ getCustoEntrega() | currency }}</span>
         </div>
 
         <div class="resumo-linha total">
           <span>Total</span>
-          <span>{{ getTotalProdutos() + getCustoEntrega() }} €</span>
+          <span>{{ getTotalProdutos() + getCustoEntrega() | currency }}</span>
         </div>
       </mat-card-content>
     </mat-card>
@@ -43,7 +43,7 @@
             <mat-label>Escolhe o método</mat-label>
             <mat-select formControlName="metodoEntrega">
               <mat-option *ngFor="let metodo of metodosEntrega" [value]="metodo._id">
-                {{ metodo.nome }} — {{ metodo.custo }} €
+                {{ metodo.nome | label: 'deliveryMethod' }} — {{ metodo.custo | currency }}
               </mat-option>
             </mat-select>
           </mat-form-field>

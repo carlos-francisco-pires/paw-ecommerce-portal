@@ -58,14 +58,14 @@
               <mat-select (selectionChange)="aoEscolherOpcao(opcao.nome, $event.value)">
                 <mat-option *ngFor="let valor of opcao.valores" [value]="valor.nome">
                   {{ valor.nome }}
-                  <span *ngIf="valor.precoExtra > 0"> (+{{ valor.precoExtra }} €)</span>
+                  <span *ngIf="valor.precoExtra > 0"> (+{{ valor.precoExtra | currency }})</span>
                 </mat-option>
               </mat-select>
             </mat-form-field>
           </div>
         </div>
 
-        <p class="preco">{{ precoFinal }} €</p>
+        <p class="preco">{{ precoFinal | currency }}</p>
 
         <p class="stock" *ngIf="produto.stock > 0">● Em stock — {{ produto.stock }} unidades</p>
 
