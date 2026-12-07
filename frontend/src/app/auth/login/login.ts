@@ -1,7 +1,8 @@
 import { ChangeDetectorRef, Component } from '@angular/core';
 import { FormGroup, FormControl, Validators } from '@angular/forms';
-import { Router } from '@angular/router';
+import { ActivatedRoute, Router } from '@angular/router';
 import { AuthService } from '../../core/auth.service';
+import { isInternalUrl } from '../../core/return-url';
 
 @Component({
   selector: 'app-login',
@@ -18,14 +19,24 @@ export class Login {
 
   erro = '';
   aguardaAprovacao = false;
+  // Internal route to open after login (set by the auth guard); null otherwise.
+  returnUrl: string | null = null;
 
   constructor(
     private authService: AuthService,
     private router: Router,
+    private route: ActivatedRoute,
     private cdr: ChangeDetectorRef,
   ) {
     // Set by the register page after a courier signs up.
     this.aguardaAprovacao = !!this.router.getCurrentNavigation()?.extras.state?.['aguardaAprovacao'];
+
+    const returnUrl = this.route.snapshot.queryParamMap.get('returnUrl');
+    this.returnUrl = isInternalUrl(returnUrl) ? returnUrl : null;
+  }
+
+  get vemDoCheckout(): boolean {
+    return !!this.returnUrl?.startsWith('/checkout');
   }
 
   onSubmit() {
@@ -42,7 +53,7 @@ export class Login {
 
     this.authService.login(credenciais).subscribe({
       next: () => {
-        this.router.navigate(['/']);
+        this.router.navigateByUrl(this.returnUrl ?? '/');
       },
       error: (err) => {
         this.erro = err.error?.message || 'Erro ao fazer login';

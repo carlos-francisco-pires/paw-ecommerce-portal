@@ -175,3 +175,24 @@ mat-card-content {
     position: static;
   }
 }
+/* Order confirmation */
+
+.confirmacao-card {
+  max-width: 1000px;
+  margin: 0 auto;
+  border-radius: 12px;
+  border: 1px solid #aec5d3;
+  background: #e8f1f6;
+}
+
+.confirmacao-card p {
+  font-size: 15px;
+  color: #263238;
+}
+
+.confirmacao-acoes {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 12px;
+  margin-top: 16px;
+}

@@ -1,7 +1,23 @@
 <div class="checkout-container">
   <h1>Finalizar Compra</h1>
 
-  <div *ngIf="itens.length === 0">
+  <mat-card *ngIf="numeroEncomenda" class="confirmacao-card" role="status">
+    <mat-card-header>
+      <mat-card-title>Encomenda confirmada</mat-card-title>
+    </mat-card-header>
+    <mat-card-content>
+      <p>
+        Obrigado! A tua encomenda <strong>#{{ numeroEncomenda }}</strong> foi registada.
+        Podes acompanhar o estado em As minhas Encomendas.
+      </p>
+      <div class="confirmacao-acoes">
+        <a mat-raised-button color="primary" routerLink="/minhas-encomendas">Ver as minhas encomendas</a>
+        <a mat-button routerLink="/">Continuar a comprar</a>
+      </div>
+    </mat-card-content>
+  </mat-card>
+
+  <div *ngIf="itens.length === 0 && !numeroEncomenda">
     <p>O teu carrinho está vazio.</p>
   </div>
 

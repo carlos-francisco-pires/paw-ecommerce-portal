@@ -1,7 +1,6 @@
 import { Component, OnInit, OnDestroy, ChangeDetectorRef } from '@angular/core';
 import { Subscription } from 'rxjs';
 import { FormGroup, FormControl, Validators } from '@angular/forms';
-import { Router } from '@angular/router';
 import { CartService } from '../cart';
 import { OrderService } from '../order';
 import { DeliveryService } from '../delivery';
@@ -16,6 +15,8 @@ export class Checkout implements OnInit, OnDestroy {
   itens: any[] = [];
   metodosEntrega: any[] = [];
   erro = '';
+  // Short order number shown after a successful order (same format as My Orders).
+  numeroEncomenda: string | null = null;
   private subscricao!: Subscription;
 
   checkoutForm = new FormGroup({
@@ -26,7 +27,6 @@ export class Checkout implements OnInit, OnDestroy {
     private cart: CartService,
     private order: OrderService,
     private delivery: DeliveryService,
-    private router: Router,
     private cdr: ChangeDetectorRef,
   ) {}
 
@@ -77,11 +77,16 @@ export class Checkout implements OnInit, OnDestroy {
     };
 
     this.order.criar(dados).subscribe({
-      next: () => {
+      next: (encomenda) => {
+        // Set the confirmation before emptying the cart, so the page shows it
+        // instead of the "empty cart" message.
+        this.erro = '';
+        this.numeroEncomenda = String(encomenda._id).slice(-6);
         this.cart.limpar();
-        this.router.navigate(['/']);
+        this.cdr.detectChanges();
       },
       error: (err) => {
+        // The cart is kept, so the customer can fix the problem and try again.
         this.erro = err.error?.message || 'Erro ao criar a encomenda';
         this.cdr.detectChanges();
       },

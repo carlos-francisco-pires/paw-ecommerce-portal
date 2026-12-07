@@ -23,7 +23,11 @@ export const authInterceptor: HttpInterceptorFn = (req, next) => {
     catchError((erro: HttpErrorResponse) => {
       if (erro.status === 401) {
         authService.logout();
-        router.navigate(['/login']);
+        // A failed login also returns 401: stay on the login page so its
+        // returnUrl is kept. Otherwise come back to the current page later.
+        if (!router.url.startsWith('/login')) {
+          router.navigate(['/login'], { queryParams: { returnUrl: router.url } });
+        }
       }
       return throwError(() => erro);
     }),

@@ -31,6 +31,12 @@
           antes de poderes iniciar sessão.
         </p>
 
+        <p class="aviso" *ngIf="returnUrl && !aguardaAprovacao" role="status">
+          {{ vemDoCheckout
+            ? 'Inicia sessão para finalizar a tua encomenda.'
+            : 'Inicia sessão para continuar.' }}
+        </p>
+
         <p class="erro" *ngIf="erro">{{ erro }}</p>
 
         <button mat-raised-button color="primary" type="submit" class="full-width">
