@@ -30,7 +30,7 @@ const routes: Routes = [
   { path: 'produtos/:id', component: ProductDetail },
   { path: '', component: Home },
   { path: 'carrinho', component: CartPage },
-  { path: 'checkout', component: Checkout },
+  { path: 'checkout', component: Checkout, canActivate: [authGuard] },
   { path: 'minhas-encomendas', component: MyOrders, canActivate: [authGuard] },
   {
     path: 'admin/categorias',
