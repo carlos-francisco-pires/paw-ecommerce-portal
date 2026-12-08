@@ -5,7 +5,9 @@ const DeliveryMethod = require("../models/DeliveryMethod");
 
 exports.listarEncomendas = async (req, res, next) => {
   try {
+    // Only the name and email of the customer: never the password hash
     const encomendas = await Order.find()
+      .populate("cliente", "nome email")
       .populate("itens.produto")
       .populate("metodoEntrega");
     res.json(encomendas);

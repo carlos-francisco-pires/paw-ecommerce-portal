@@ -30,7 +30,9 @@ The application supports four user roles (customer, store staff, delivery courie
 
 **Store staff**
 - Manage products (with a featured image and up to 3 extra images, plus configurable options), categories and delivery methods
-- See all orders and confirm pending ones
+- Search and page through all products; replace a product's images when editing it (the old files are deleted)
+- Categories, delivery methods and products still in use cannot be deleted (the API returns 409); delivery methods can be deactivated instead, which hides them from the checkout
+- See all orders, with the customer's name and email, and confirm pending ones
 - Store dashboard: total orders and best-selling products
 
 **Delivery couriers**
@@ -147,6 +149,7 @@ Open `http://localhost:4200` in your browser.
 - [ ] An "in preparation" stage between confirmed and out for delivery, and a separate flow for store-pickup orders (today couriers also see them)
 - [ ] Automated tests for the API and the frontend
 - [ ] Online demo deployment
+- [ ] Deactivate a product (hide it from the shop) instead of only setting its stock to 0 when it is part of orders
 
 ## Author
 

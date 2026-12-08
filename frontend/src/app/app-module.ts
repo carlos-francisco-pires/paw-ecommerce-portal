@@ -30,6 +30,7 @@ import { Checkout } from './shop/checkout/checkout';
 import { MyOrders } from './client-area/my-orders/my-orders';
 import { ManageCategories } from './admin/manage-categories/manage-categories';
 import { MatTableModule } from '@angular/material/table';
+import { MatPaginatorModule } from '@angular/material/paginator';
 import { ManageProducts } from './admin/manage-products/manage-products';
 import { ManageOrders } from './admin/manage-orders/manage-orders';
 import { MyDeliveries } from './delivery/my-deliveries/my-deliveries';
@@ -89,6 +90,7 @@ registerLocaleData(localePt);
     MatSelectModule,
     MatIconModule,
     MatTableModule,
+    MatPaginatorModule,
     MatToolbarModule,
     FormsModule,
   ],

@@ -1,9 +1,14 @@
 const express = require("express");
 const router = express.Router();
 const Product = require("../models/Product");
+const Order = require("../models/Order");
 const auth = require("../middleware/auth");
 const checkRole = require("../middleware/CheckRole");
-const { upload } = require("../middleware/upload");
+const {
+  upload,
+  apagarFicheiros,
+  ficheirosDoPedido,
+} = require("../middleware/upload");
 
 // Escapes regex special characters so user input is matched literally
 // (prevents invalid patterns and ReDoS such as "(a+)+$")
@@ -207,7 +212,12 @@ router.post(
  * @swagger
  * /api/products/{id}:
  *   put:
- *     summary: Edita um produto
+ *     summary: Edita um produto (e, opcionalmente, substitui as imagens)
+ *     description: >
+ *       Aceita JSON ou multipart/form-data. Se for enviada uma nova imagem
+ *       destaque ou novas imagens adicionais, substituem as atuais e os
+ *       ficheiros antigos são apagados de uploads/. Sem imagens novas, as
+ *       imagens atuais mantêm-se.
  *     tags: [Products]
  *     security:
  *       - bearerAuth: []
@@ -223,9 +233,40 @@ router.post(
  *         application/json:
  *           schema:
  *             type: object
+ *         multipart/form-data:
+ *           schema:
+ *             type: object
+ *             properties:
+ *               ean:
+ *                 type: string
+ *               nome:
+ *                 type: string
+ *               descricao:
+ *                 type: string
+ *               categoria:
+ *                 type: string
+ *               preco:
+ *                 type: number
+ *               stock:
+ *                 type: integer
+ *               configuravel:
+ *                 type: boolean
+ *               opcoesConfiguracao:
+ *                 type: string
+ *                 description: Lista de opções em JSON
+ *               imagemDestaque:
+ *                 type: string
+ *                 format: binary
+ *               imagensAdicionais:
+ *                 type: array
+ *                 items:
+ *                   type: string
+ *                   format: binary
  *     responses:
  *       200:
  *         description: Produto atualizado
+ *       400:
+ *         description: Imagem inválida ou com mais de 2 MB, ou opções de configuração inválidas
  *       404:
  *         description: Produto não encontrado
  */
@@ -233,15 +274,69 @@ router.put(
   "/:id",
   auth,
   checkRole(["loja", "admin"]),
+  upload.fields([
+    { name: "imagemDestaque", maxCount: 1 },
+    { name: "imagensAdicionais", maxCount: 3 },
+  ]),
   async (req, res, next) => {
+    const novosFicheiros = ficheirosDoPedido(req);
     try {
-      const produto = await Product.findByIdAndUpdate(req.params.id, req.body, {
+      const dados = { ...req.body };
+
+      // multipart/form-data sends every field as text
+      if (typeof dados.opcoesConfiguracao === "string") {
+        try {
+          dados.opcoesConfiguracao = JSON.parse(dados.opcoesConfiguracao);
+        } catch {
+          await apagarFicheiros(novosFicheiros);
+          return res
+            .status(400)
+            .json({ message: "Opções de configuração inválidas" });
+        }
+      }
+      if (typeof dados.configuravel === "string") {
+        dados.configuravel = dados.configuravel === "true";
+      }
+
+      // Image paths are only set from uploaded files, never from the body
+      delete dados.imagemDestaque;
+      delete dados.imagensAdicionais;
+
+      const atual = await Product.findById(req.params.id);
+      if (!atual) {
+        await apagarFicheiros(novosFicheiros);
+        return res.status(404).json({ message: "Produto não encontrado" });
+      }
+
+      const ficheirosAntigos = [];
+      if (req.files?.imagemDestaque) {
+        dados.imagemDestaque = `/uploads/${req.files.imagemDestaque[0].filename}`;
+        if (atual.imagemDestaque) ficheirosAntigos.push(atual.imagemDestaque);
+      }
+      if (req.files?.imagensAdicionais) {
+        dados.imagensAdicionais = req.files.imagensAdicionais.map(
+          (f) => `/uploads/${f.filename}`
+        );
+        ficheirosAntigos.push(...(atual.imagensAdicionais || []));
+      }
+
+      const produto = await Product.findByIdAndUpdate(req.params.id, dados, {
         new: true,
       });
-      if (!produto)
-        return res.status(404).json({ message: "Produto não encontrado" });
+
+      // Old files are only removed once the product points to the new ones,
+      // and only if no other product still uses the same file
+      const naoUsados = [];
+      for (const url of ficheirosAntigos) {
+        const emUso = await Product.exists({
+          $or: [{ imagemDestaque: url }, { imagensAdicionais: url }],
+        });
+        if (!emUso) naoUsados.push(url);
+      }
+      await apagarFicheiros(naoUsados);
       res.json(produto);
     } catch (err) {
+      await apagarFicheiros(novosFicheiros);
       next(err);
     }
   }
@@ -266,6 +361,8 @@ router.put(
  *         description: Produto removido
  *       404:
  *         description: Produto não encontrado
+ *       409:
+ *         description: O produto faz parte de encomendas e não foi apagado (pode ficar com stock 0)
  */
 router.delete(
   "/:id",
@@ -273,9 +370,19 @@ router.delete(
   checkRole(["loja", "admin"]),
   async (req, res, next) => {
     try {
-      const produto = await Product.findByIdAndDelete(req.params.id);
+      const produto = await Product.findById(req.params.id);
       if (!produto)
         return res.status(404).json({ message: "Produto não encontrado" });
+
+      // Order items keep a reference to the product
+      if (await Order.exists({ "itens.produto": produto._id })) {
+        return res.status(409).json({
+          message:
+            "Este produto faz parte de encomendas e não pode ser apagado. Para deixar de o vender, põe o stock a 0.",
+        });
+      }
+
+      await produto.deleteOne();
       res.json({ message: "Produto removido" });
     } catch (err) {
       next(err);

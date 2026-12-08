@@ -73,7 +73,7 @@ router.get("/minhas", auth, orderController.listarMinhasEncomendas);
  *       - bearerAuth: []
  *     responses:
  *       200:
- *         description: Lista de todas as encomendas
+ *         description: Lista de todas as encomendas, com o nome e o email do cliente
  *       403:
  *         description: Sem permissão
  */
