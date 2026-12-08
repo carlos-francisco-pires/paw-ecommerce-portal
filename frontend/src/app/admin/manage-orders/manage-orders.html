@@ -18,7 +18,10 @@
 
     <ng-container matColumnDef="cliente">
       <th mat-header-cell *matHeaderCellDef>Cliente</th>
-      <td mat-cell *matCellDef="let encomenda">{{ encomenda.cliente?.nome }}</td>
+      <td mat-cell *matCellDef="let encomenda">
+        <div class="cliente-nome">{{ encomenda.cliente?.nome || 'Cliente removido' }}</div>
+        <div class="cliente-email" *ngIf="encomenda.cliente?.email">{{ encomenda.cliente.email }}</div>
+      </td>
     </ng-container>
 
     <ng-container matColumnDef="total">
