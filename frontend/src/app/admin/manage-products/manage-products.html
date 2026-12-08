@@ -94,15 +94,41 @@
           </button>
         </div>
 
-        <div *ngIf="!produtoEmEdicao">
-          <div class="upload-linha">
-            <label>Imagem destaque:</label>
-            <input type="file" accept="image/*" (change)="aoEscolherImagem($event)" />
+        <div>
+          <div class="imagens-atuais" *ngIf="produtoEmEdicao">
+            <p>Imagens atuais (escolhe novos ficheiros para as substituir):</p>
+            <div class="miniaturas">
+              <img
+                *ngIf="produtoEmEdicao.imagemDestaque"
+                [src]="urlBase + produtoEmEdicao.imagemDestaque"
+                alt="Imagem destaque atual"
+                class="miniatura destaque"
+              />
+              <img
+                *ngFor="let imagem of produtoEmEdicao.imagensAdicionais"
+                [src]="urlBase + imagem"
+                alt="Imagem adicional atual"
+                class="miniatura"
+              />
+              <span
+                *ngIf="!produtoEmEdicao.imagemDestaque && !produtoEmEdicao.imagensAdicionais?.length"
+              >
+                Sem imagens.
+              </span>
+            </div>
           </div>
 
           <div class="upload-linha">
-            <label>Imagens adicionais (até 3):</label>
+            <label>{{ produtoEmEdicao ? 'Nova imagem destaque:' : 'Imagem destaque:' }}</label>
+            <input #inputDestaque type="file" accept="image/*" (change)="aoEscolherImagem($event)" />
+          </div>
+
+          <div class="upload-linha">
+            <label>
+              {{ produtoEmEdicao ? 'Novas imagens adicionais (até 3):' : 'Imagens adicionais (até 3):' }}
+            </label>
             <input
+              #inputAdicionais
               type="file"
               accept="image/*"
               multiple
