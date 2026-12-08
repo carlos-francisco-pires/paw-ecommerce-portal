@@ -39,7 +39,8 @@ export class Checkout implements OnInit, OnDestroy {
     this.delivery.listarMetodos().subscribe({
       next: (resposta) => {
         console.log('Métodos de entrega recebidos:', resposta);
-        this.metodosEntrega = resposta;
+        // The API refuses orders with an inactive method, so do not offer them
+        this.metodosEntrega = resposta.filter((m: any) => m.ativo !== false);
         this.cdr.detectChanges();
       },
       error: (err) => {

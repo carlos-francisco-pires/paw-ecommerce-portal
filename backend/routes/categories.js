@@ -1,6 +1,7 @@
 const express = require("express");
 const router = express.Router();
 const Category = require("../models/Category");
+const Product = require("../models/Product");
 const auth = require("../middleware/auth");
 const checkRole = require("../middleware/CheckRole");
 
@@ -154,6 +155,8 @@ router.put(
  *         description: Categoria removida
  *       404:
  *         description: Categoria não encontrada
+ *       409:
+ *         description: A categoria tem produtos ou subcategorias e não foi apagada
  */
 router.delete(
   "/:id",
@@ -161,9 +164,26 @@ router.delete(
   checkRole(["loja", "admin"]),
   async (req, res, next) => {
     try {
-      const categoria = await Category.findByIdAndDelete(req.params.id);
+      const categoria = await Category.findById(req.params.id);
       if (!categoria)
         return res.status(404).json({ message: "Categoria não encontrada" });
+
+      // Deleting a category in use would leave products or subcategories
+      // pointing to a category that no longer exists
+      if (await Product.exists({ categoria: categoria._id })) {
+        return res.status(409).json({
+          message:
+            "Esta categoria tem produtos e não pode ser apagada. Muda os produtos para outra categoria primeiro.",
+        });
+      }
+      if (await Category.exists({ categoriaPai: categoria._id })) {
+        return res.status(409).json({
+          message:
+            "Esta categoria tem subcategorias e não pode ser apagada. Apaga ou muda as subcategorias primeiro.",
+        });
+      }
+
+      await categoria.deleteOne();
       res.json({ message: "Categoria removida" });
     } catch (err) {
       next(err);

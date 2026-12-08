@@ -132,6 +132,8 @@ router.put(
  *         description: Método de entrega removido
  *       404:
  *         description: Método não encontrado
+ *       409:
+ *         description: O método é usado em encomendas e não foi apagado (pode ser desativado)
  */
 router.delete(
   "/:id",
@@ -139,9 +141,19 @@ router.delete(
   checkRole(["loja", "admin"]),
   async (req, res, next) => {
     try {
-      const metodo = await DeliveryMethod.findByIdAndDelete(req.params.id);
+      const metodo = await DeliveryMethod.findById(req.params.id);
       if (!metodo)
         return res.status(404).json({ message: "Método não encontrado" });
+
+      // Orders keep a reference to their delivery method
+      if (await Order.exists({ metodoEntrega: metodo._id })) {
+        return res.status(409).json({
+          message:
+            "Este método de entrega é usado em encomendas e não pode ser apagado. Desativa-o para deixar de o oferecer no checkout.",
+        });
+      }
+
+      await metodo.deleteOne();
       res.json({ message: "Método removido" });
     } catch (err) {
       next(err);

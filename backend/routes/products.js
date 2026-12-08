@@ -1,6 +1,7 @@
 const express = require("express");
 const router = express.Router();
 const Product = require("../models/Product");
+const Order = require("../models/Order");
 const auth = require("../middleware/auth");
 const checkRole = require("../middleware/CheckRole");
 const {
@@ -360,6 +361,8 @@ router.put(
  *         description: Produto removido
  *       404:
  *         description: Produto não encontrado
+ *       409:
+ *         description: O produto faz parte de encomendas e não foi apagado (pode ficar com stock 0)
  */
 router.delete(
   "/:id",
@@ -367,9 +370,19 @@ router.delete(
   checkRole(["loja", "admin"]),
   async (req, res, next) => {
     try {
-      const produto = await Product.findByIdAndDelete(req.params.id);
+      const produto = await Product.findById(req.params.id);
       if (!produto)
         return res.status(404).json({ message: "Produto não encontrado" });
+
+      // Order items keep a reference to the product
+      if (await Order.exists({ "itens.produto": produto._id })) {
+        return res.status(409).json({
+          message:
+            "Este produto faz parte de encomendas e não pode ser apagado. Para deixar de o vender, põe o stock a 0.",
+        });
+      }
+
+      await produto.deleteOne();
       res.json({ message: "Produto removido" });
     } catch (err) {
       next(err);

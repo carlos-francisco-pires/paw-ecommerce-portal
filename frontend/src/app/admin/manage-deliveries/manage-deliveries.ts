@@ -86,6 +86,19 @@ export class ManageDeliveries implements OnInit {
     this.metodoForm.reset();
   }
 
+  // Inactive methods are hidden from the checkout but stay linked to old orders
+  alternarAtivo(metodo: any) {
+    const ativo = metodo.ativo === false;
+    this.deliveryService.editar(metodo._id, { ativo }).subscribe({
+      next: () => {
+        this.carregar();
+      },
+      error: (err) => {
+        alert(err.error?.message || 'Erro ao alterar o estado do método de entrega');
+      },
+    });
+  }
+
   apagar(id: string) {
     const confirmado = confirm('Tens a certeza que queres apagar este método de entrega?');
 

@@ -145,3 +145,13 @@ form button[type="submit"] {
     max-width: 100%;
   }
 }
+
+/* Estado (ativo / inativo) */
+
+.inativo {
+  color: #c62828;
+}
+
+.botao-estado {
+  margin-left: 12px;
+}
