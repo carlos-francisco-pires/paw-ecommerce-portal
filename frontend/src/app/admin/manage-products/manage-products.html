@@ -126,9 +126,22 @@
 
   <h2>Produtos Existentes</h2>
 
+  <form class="pesquisa-linha" (ngSubmit)="pesquisar()">
+    <mat-form-field appearance="outline" class="pesquisa-campo">
+      <mat-label>Pesquisar por nome ou EAN</mat-label>
+      <input matInput name="pesquisa" [(ngModel)]="pesquisa" />
+    </mat-form-field>
+    <button mat-raised-button color="primary" type="submit">Pesquisar</button>
+    <button mat-stroked-button type="button" (click)="limparPesquisa()" *ngIf="pesquisa">
+      Limpar
+    </button>
+  </form>
+
   <p *ngIf="carregando">A carregar...</p>
 
-  <table mat-table [dataSource]="produtos" *ngIf="!carregando" class="tabela-produtos">
+  <p *ngIf="!carregando && total === 0">Nenhum produto encontrado.</p>
+
+  <table mat-table [dataSource]="produtos" *ngIf="!carregando && total > 0" class="tabela-produtos">
     <ng-container matColumnDef="nome">
       <th mat-header-cell *matHeaderCellDef>Nome</th>
       <td mat-cell *matCellDef="let produto">{{ produto.nome }}</td>
@@ -159,4 +172,15 @@
     <tr mat-header-row *matHeaderRowDef="['nome', 'preco', 'stock', 'acoes']"></tr>
     <tr mat-row *matRowDef="let row; columns: ['nome', 'preco', 'stock', 'acoes']"></tr>
   </table>
+
+  <mat-paginator
+    *ngIf="total > 0"
+    class="paginador"
+    [length]="total"
+    [pageIndex]="pagina - 1"
+    [pageSize]="limite"
+    [pageSizeOptions]="[10, 25, 50]"
+    [showFirstLastButtons]="true"
+    (page)="mudarPagina($event)"
+  ></mat-paginator>
 </div>

@@ -161,6 +161,33 @@ textarea {
   background: #dceaf2;
 }
 
+/* Pesquisa e paginação */
+
+.pesquisa-linha {
+  flex-direction: row;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 12px;
+  margin-bottom: 10px;
+}
+
+.pesquisa-campo {
+  flex: 1;
+  min-width: 220px;
+}
+
+.pesquisa-linha button {
+  height: 44px;
+  margin-bottom: 20px;
+}
+
+.paginador {
+  margin-top: 10px;
+  border-radius: 8px;
+  background: #e8f1f6;
+  border: 1px solid #aec5d3;
+}
+
 /* Colunas */
 
 .tabela-produtos th:nth-child(2),

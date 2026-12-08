@@ -1,13 +1,32 @@
 import { Component, OnInit, ChangeDetectorRef } from '@angular/core';
 import { FormGroup, FormControl, Validators } from '@angular/forms';
+import { MatPaginatorIntl, PageEvent } from '@angular/material/paginator';
 import { ProductService } from '../../shop/product';
 import { CategoryService } from '../category';
+
+// Portuguese labels for the paginator (the default ones are in English)
+export function paginatorPt(): MatPaginatorIntl {
+  const intl = new MatPaginatorIntl();
+  intl.itemsPerPageLabel = 'Produtos por página:';
+  intl.nextPageLabel = 'Página seguinte';
+  intl.previousPageLabel = 'Página anterior';
+  intl.firstPageLabel = 'Primeira página';
+  intl.lastPageLabel = 'Última página';
+  intl.getRangeLabel = (pagina, tamanho, total) => {
+    if (total === 0) return `0 de ${total}`;
+    const inicio = pagina * tamanho + 1;
+    const fim = Math.min((pagina + 1) * tamanho, total);
+    return `${inicio} – ${fim} de ${total}`;
+  };
+  return intl;
+}
 
 @Component({
   selector: 'app-manage-products',
   standalone: false,
   styleUrl: './manage-products.css',
   templateUrl: './manage-products.html',
+  providers: [{ provide: MatPaginatorIntl, useFactory: paginatorPt }],
 })
 export class ManageProducts implements OnInit {
   produtos: any[] = [];
@@ -18,6 +37,12 @@ export class ManageProducts implements OnInit {
   imagensAdicionaisSelecionadas: File[] = [];
   opcoesConfiguracao: { nome: string; valores: { nome: string; precoExtra: number }[] }[] = [];
   produtoEmEdicao: any = null;
+
+  // Server-side pagination and search state
+  pesquisa = '';
+  pagina = 1;
+  limite = 10;
+  total = 0;
 
   produtoForm = new FormGroup({
     ean: new FormControl('', [Validators.required]),
@@ -42,18 +67,45 @@ export class ManageProducts implements OnInit {
 
   carregarProdutos() {
     this.carregando = true;
-    this.productService.listar({}).subscribe({
-      next: (resposta) => {
-        this.produtos = resposta.produtos;
-        this.carregando = false;
-        this.cdr.detectChanges();
-      },
-      error: (err) => {
-        console.error('Erro ao carregar produtos', err);
-        this.carregando = false;
-        this.cdr.detectChanges();
-      },
-    });
+    this.productService
+      .listar({ search: this.pesquisa.trim(), page: this.pagina, limit: this.limite })
+      .subscribe({
+        next: (resposta) => {
+          // Deleting the last product of the last page leaves it empty: go back one page
+          if (resposta.produtos.length === 0 && this.pagina > 1 && resposta.total > 0) {
+            this.pagina = resposta.totalPaginas;
+            this.carregarProdutos();
+            return;
+          }
+          this.produtos = resposta.produtos;
+          this.total = resposta.total;
+          this.carregando = false;
+          this.cdr.detectChanges();
+        },
+        error: (err) => {
+          console.error('Erro ao carregar produtos', err);
+          this.carregando = false;
+          this.cdr.detectChanges();
+        },
+      });
+  }
+
+  pesquisar() {
+    // A new search always starts on the first page
+    this.pagina = 1;
+    this.carregarProdutos();
+  }
+
+  limparPesquisa() {
+    this.pesquisa = '';
+    this.pesquisar();
+  }
+
+  mudarPagina(evento: PageEvent) {
+    // mat-paginator is 0-based, the API is 1-based; the search is kept
+    this.pagina = evento.pageIndex + 1;
+    this.limite = evento.pageSize;
+    this.carregarProdutos();
   }
 
   carregarCategorias() {
