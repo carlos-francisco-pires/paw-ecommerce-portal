@@ -17,6 +17,7 @@ import { authInterceptor } from './core/auth-interceptor';
 import { MatSelectModule } from '@angular/material/select';
 import { MatIconModule } from '@angular/material/icon';
 import { MatToolbarModule } from '@angular/material/toolbar';
+import { MatDialogModule } from '@angular/material/dialog';
 import { FormsModule } from '@angular/forms';
 
 import { AppRoutingModule } from './app-routing-module';
@@ -46,6 +47,7 @@ import { DashboardCliente } from './client-area/dashboard-cliente/dashboard-clie
 import { CompareProducts } from './shop/compare-products/compare-products';
 import { Profile } from './client-area/profile/profile';
 import { LabelPipe } from './shared/labels';
+import { ConfirmDialog } from './shared/confirm-dialog/confirm-dialog';
 
 // Register the Portuguese (Portugal) locale once, so pipes such as `currency`
 // format values as `1 299,90 €` across the whole app.
@@ -77,6 +79,7 @@ registerLocaleData(localePt);
     CompareProducts,
     Profile,
     LabelPipe,
+    ConfirmDialog,
   ],
   imports: [
     BrowserModule,
@@ -92,6 +95,7 @@ registerLocaleData(localePt);
     MatTableModule,
     MatPaginatorModule,
     MatToolbarModule,
+    MatDialogModule,
     FormsModule,
   ],
   providers: [
