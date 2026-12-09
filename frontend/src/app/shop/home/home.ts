@@ -4,6 +4,7 @@ import { ProductService } from '../product';
 import { CategoryService } from '../../admin/category';
 import { ComparisonService } from '../comparison';
 import { StoreService } from '../../admin/store';
+import { NotificationService } from '../../core/notification.service';
 
 @Component({
   selector: 'app-home',
@@ -33,6 +34,7 @@ export class Home implements OnInit {
     private categoryService: CategoryService,
     public comparison: ComparisonService,
     private storeService: StoreService,
+    private notification: NotificationService,
     private cdr: ChangeDetectorRef,
   ) {}
 
@@ -106,6 +108,10 @@ export class Home implements OnInit {
     evento.stopPropagation();
 
     const resultado = this.comparison.adicionar(produto);
-    alert(resultado.mensagem);
+    if (resultado.sucesso) {
+      this.notification.success(resultado.mensagem);
+    } else {
+      this.notification.error(resultado.mensagem);
+    }
   }
 }

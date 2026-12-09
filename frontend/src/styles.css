@@ -1,1 +1,14 @@
 /* You can add global styles to this file, and also import other style files */
+/* In-app notifications (NotificationService). Global because the snack bar
+   is rendered in an overlay outside the components. */
+.snack-success {
+  --mat-snack-bar-container-color: #1b5e20;
+  --mat-snack-bar-supporting-text-color: #ffffff;
+  --mat-snack-bar-button-color: #c8e6c9;
+}
+
+.snack-error {
+  --mat-snack-bar-container-color: #b71c1c;
+  --mat-snack-bar-supporting-text-color: #ffffff;
+  --mat-snack-bar-button-color: #ffcdd2;
+}

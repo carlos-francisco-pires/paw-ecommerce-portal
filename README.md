@@ -24,7 +24,7 @@ The application supports four user roles (customer, store staff, delivery courie
 - Product details with configurable options (each option can add an extra cost to the price)
 - Compare products side by side
 - Shopping cart and checkout with a choice of delivery method (login required; after logging in you return to the checkout, and a confirmation shows the order number with a link to My Orders)
-- Follow the status and delivery method of their orders (prices in euros, plain-word labels such as "Em preparação") and cancel an order while it is pending, or up to 10 minutes after the store confirms it
+- Follow the status and delivery method of their orders (prices in euros, plain-word labels such as "Em preparação") and cancel an order (after confirming in a dialog) while it is pending, or up to 10 minutes after the store confirms it
 - View their profile and change their password
 - Personal dashboard: number of orders and most purchased products
 
@@ -44,6 +44,8 @@ The application supports four user roles (customer, store staff, delivery courie
 - See all users and approve new courier accounts
 - Edit the store settings (name, opening hours and logo), which the navbar, the Home page and the browser tab use
 - Admin dashboard (number of users and total orders), plus access to all store management features
+
+**Feedback:** every action shows a short in-app notification (green for success, red for errors) that closes by itself, and actions that cannot be undone, such as deleting a product or cancelling an order, ask for confirmation in an in-app dialog. The app never uses the browser's `alert()` or `confirm()` pop-ups.
 
 **Order lifecycle:** pending → confirmed (by the store) → out for delivery (accepted by a courier) → delivered, or cancelled by the customer
 

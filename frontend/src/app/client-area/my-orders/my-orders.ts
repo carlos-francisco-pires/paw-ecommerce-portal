@@ -1,5 +1,7 @@
 import { Component, OnInit, ChangeDetectorRef } from '@angular/core';
 import { OrderService } from '../../shop/order';
+import { NotificationService } from '../../core/notification.service';
+import { ConfirmDialogService } from '../../shared/confirm-dialog/confirm-dialog.service';
 
 @Component({
   selector: 'app-my-orders',
@@ -13,6 +15,8 @@ export class MyOrders implements OnInit {
 
   constructor(
     private order: OrderService,
+    private notification: NotificationService,
+    private confirmDialog: ConfirmDialogService,
     private cdr: ChangeDetectorRef,
   ) {}
 
@@ -51,13 +55,26 @@ export class MyOrders implements OnInit {
   }
 
   cancelar(id: string) {
-    this.order.cancelar(id).subscribe({
-      next: () => {
-        this.carregar();
-      },
-      error: (err) => {
-        alert(err.error?.message || 'Não foi possível cancelar');
-      },
-    });
+    this.confirmDialog
+      .ask({
+        title: 'Cancelar encomenda',
+        message:
+          'Tens a certeza que queres cancelar esta encomenda? Esta ação não pode ser desfeita.',
+        confirmText: 'Cancelar encomenda',
+        cancelText: 'Voltar',
+      })
+      .subscribe((confirmado) => {
+        if (!confirmado) return;
+
+        this.order.cancelar(id).subscribe({
+          next: () => {
+            this.notification.success('Encomenda cancelada');
+            this.carregar();
+          },
+          error: (err) => {
+            this.notification.error(err.error?.message || 'Não foi possível cancelar');
+          },
+        });
+      });
   }
 }
