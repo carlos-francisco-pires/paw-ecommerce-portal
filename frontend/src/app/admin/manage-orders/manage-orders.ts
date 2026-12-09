@@ -1,5 +1,6 @@
 import { Component, OnInit, ChangeDetectorRef } from '@angular/core';
 import { OrderService } from '../../shop/order';
+import { NotificationService } from '../../core/notification.service';
 
 @Component({
   selector: 'app-manage-orders',
@@ -13,6 +14,7 @@ export class ManageOrders implements OnInit {
 
   constructor(
     private order: OrderService,
+    private notification: NotificationService,
     private cdr: ChangeDetectorRef,
   ) {}
 
@@ -39,10 +41,11 @@ export class ManageOrders implements OnInit {
   confirmar(id: string) {
     this.order.confirmar(id).subscribe({
       next: () => {
+        this.notification.success('Encomenda confirmada');
         this.carregar();
       },
       error: (err) => {
-        alert(err.error?.message || 'Erro ao confirmar encomenda');
+        this.notification.error(err.error?.message || 'Erro ao confirmar encomenda');
       },
     });
   }

@@ -226,7 +226,7 @@ export class ManageProducts implements OnInit {
 
   apagar(produto: any) {
     this.confirmDialog
-      .confirm({
+      .ask({
         title: 'Apagar produto',
         message: `Tens a certeza que queres apagar "${produto.nome}"? Esta ação não pode ser desfeita.`,
         confirmText: 'Apagar',

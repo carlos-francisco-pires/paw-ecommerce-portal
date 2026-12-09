@@ -9,7 +9,7 @@ import { ConfirmDialog, ConfirmDialogData } from './confirm-dialog';
 export class ConfirmDialogService {
   constructor(private dialog: MatDialog) {}
 
-  confirm(data: ConfirmDialogData): Observable<boolean> {
+  ask(data: ConfirmDialogData): Observable<boolean> {
     return this.dialog
       .open<ConfirmDialog, ConfirmDialogData, boolean>(ConfirmDialog, {
         data,

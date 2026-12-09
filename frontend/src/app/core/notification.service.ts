@@ -1,7 +1,7 @@
 import { Injectable } from '@angular/core';
 import { MatSnackBar } from '@angular/material/snack-bar';
 
-// Shows short in-app messages (snack bars) instead of the browser alert(),
+// Shows short in-app messages (snack bars) instead of browser pop-ups,
 // so every screen gives feedback with the same look, position and duration.
 @Injectable({ providedIn: 'root' })
 export class NotificationService {

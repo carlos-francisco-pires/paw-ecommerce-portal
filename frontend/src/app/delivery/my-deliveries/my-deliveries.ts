@@ -1,5 +1,6 @@
 import { Component, OnInit, ChangeDetectorRef } from '@angular/core';
 import { DeliveryService } from '../../shop/delivery';
+import { NotificationService } from '../../core/notification.service';
 
 @Component({
   selector: 'app-my-deliveries',
@@ -14,6 +15,7 @@ export class MyDeliveries implements OnInit {
 
   constructor(
     private delivery: DeliveryService,
+    private notification: NotificationService,
     private cdr: ChangeDetectorRef,
   ) {}
 
@@ -54,10 +56,11 @@ export class MyDeliveries implements OnInit {
   aceitar(id: string) {
     this.delivery.aceitar(id).subscribe({
       next: () => {
+        this.notification.success('Entrega aceite');
         this.carregar();
       },
       error: (err) => {
-        alert(err.error?.message || 'Não foi possível aceitar a entrega');
+        this.notification.error(err.error?.message || 'Não foi possível aceitar a entrega');
       },
     });
   }
@@ -65,10 +68,11 @@ export class MyDeliveries implements OnInit {
   entregar(id: string) {
     this.delivery.entregar(id).subscribe({
       next: () => {
+        this.notification.success('Entrega marcada como entregue');
         this.carregar();
       },
       error: (err) => {
-        alert(err.error?.message || 'Não foi possível marcar como entregue');
+        this.notification.error(err.error?.message || 'Não foi possível marcar como entregue');
       },
     });
   }

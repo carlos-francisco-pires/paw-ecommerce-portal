@@ -8,7 +8,7 @@ export interface ConfirmDialogData {
   cancelText?: string;
 }
 
-// In-app replacement for the browser confirm(). It closes with `true` only
+// In-app replacement for the browser confirmation pop-up. It closes with `true` only
 // when the confirm button is pressed; Cancel, Escape or a click outside
 // close it without a value, which the helper turns into `false`.
 @Component({

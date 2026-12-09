@@ -1,6 +1,8 @@
 import { Component, OnInit, ChangeDetectorRef } from '@angular/core';
 import { FormGroup, FormControl, Validators } from '@angular/forms';
 import { CategoryService } from '../category';
+import { NotificationService } from '../../core/notification.service';
+import { ConfirmDialogService } from '../../shared/confirm-dialog/confirm-dialog.service';
 
 @Component({
   selector: 'app-manage-categories',
@@ -20,6 +22,8 @@ export class ManageCategories implements OnInit {
 
   constructor(
     private categoryService: CategoryService,
+    private notification: NotificationService,
+    private confirmDialog: ConfirmDialogService,
     private cdr: ChangeDetectorRef,
   ) {}
 
@@ -84,17 +88,25 @@ export class ManageCategories implements OnInit {
   }
 
   apagar(id: string) {
-    const confirmado = confirm('Tens a certeza que queres apagar esta categoria?');
+    this.confirmDialog
+      .ask({
+        title: 'Apagar categoria',
+        message:
+          'Tens a certeza que queres apagar esta categoria? Esta ação não pode ser desfeita.',
+        confirmText: 'Apagar',
+      })
+      .subscribe((confirmado) => {
+        if (!confirmado) return;
 
-    if (confirmado) {
-      this.categoryService.apagar(id).subscribe({
-        next: () => {
-          this.carregar();
-        },
-        error: (err) => {
-          alert(err.error?.message || 'Erro ao apagar categoria');
-        },
+        this.categoryService.apagar(id).subscribe({
+          next: () => {
+            this.notification.success('Categoria apagada');
+            this.carregar();
+          },
+          error: (err) => {
+            this.notification.error(err.error?.message || 'Erro ao apagar categoria');
+          },
+        });
       });
-    }
   }
 }

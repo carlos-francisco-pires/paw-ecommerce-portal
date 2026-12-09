@@ -1,5 +1,6 @@
 import { Component, OnInit, ChangeDetectorRef } from '@angular/core';
 import { UserService } from '../user';
+import { NotificationService } from '../../core/notification.service';
 
 @Component({
   selector: 'app-manage-users',
@@ -13,6 +14,7 @@ export class ManageUsers implements OnInit {
 
   constructor(
     private userService: UserService,
+    private notification: NotificationService,
     private cdr: ChangeDetectorRef,
   ) {}
 
@@ -39,10 +41,11 @@ export class ManageUsers implements OnInit {
   aprovar(id: string) {
     this.userService.aprovar(id).subscribe({
       next: () => {
+        this.notification.success('Estafeta aprovado');
         this.carregar();
       },
       error: (err) => {
-        alert(err.error?.message || 'Erro ao aprovar estafeta');
+        this.notification.error(err.error?.message || 'Erro ao aprovar estafeta');
       },
     });
   }

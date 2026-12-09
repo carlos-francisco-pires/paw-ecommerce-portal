@@ -2,6 +2,8 @@ import { Component, OnInit, ChangeDetectorRef } from '@angular/core';
 import { FormGroup, FormControl, Validators } from '@angular/forms';
 import { DeliveryService } from '../../shop/delivery';
 import { DELIVERY_METHOD_LABELS } from '../../shared/labels';
+import { NotificationService } from '../../core/notification.service';
+import { ConfirmDialogService } from '../../shared/confirm-dialog/confirm-dialog.service';
 
 @Component({
   selector: 'app-manage-deliveries',
@@ -23,6 +25,8 @@ export class ManageDeliveries implements OnInit {
 
   constructor(
     private deliveryService: DeliveryService,
+    private notification: NotificationService,
+    private confirmDialog: ConfirmDialogService,
     private cdr: ChangeDetectorRef,
   ) {}
 
@@ -91,26 +95,39 @@ export class ManageDeliveries implements OnInit {
     const ativo = metodo.ativo === false;
     this.deliveryService.editar(metodo._id, { ativo }).subscribe({
       next: () => {
+        this.notification.success(
+          ativo ? 'Método de entrega ativado' : 'Método de entrega desativado',
+        );
         this.carregar();
       },
       error: (err) => {
-        alert(err.error?.message || 'Erro ao alterar o estado do método de entrega');
+        this.notification.error(
+          err.error?.message || 'Erro ao alterar o estado do método de entrega',
+        );
       },
     });
   }
 
   apagar(id: string) {
-    const confirmado = confirm('Tens a certeza que queres apagar este método de entrega?');
+    this.confirmDialog
+      .ask({
+        title: 'Apagar método de entrega',
+        message:
+          'Tens a certeza que queres apagar este método de entrega? Esta ação não pode ser desfeita.',
+        confirmText: 'Apagar',
+      })
+      .subscribe((confirmado) => {
+        if (!confirmado) return;
 
-    if (confirmado) {
-      this.deliveryService.apagar(id).subscribe({
-        next: () => {
-          this.carregar();
-        },
-        error: (err) => {
-          alert(err.error?.message || 'Erro ao apagar método de entrega');
-        },
+        this.deliveryService.apagar(id).subscribe({
+          next: () => {
+            this.notification.success('Método de entrega apagado');
+            this.carregar();
+          },
+          error: (err) => {
+            this.notification.error(err.error?.message || 'Erro ao apagar método de entrega');
+          },
+        });
       });
-    }
   }
 }
