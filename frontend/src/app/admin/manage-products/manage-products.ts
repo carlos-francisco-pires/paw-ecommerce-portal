@@ -3,6 +3,7 @@ import { FormGroup, FormControl, Validators } from '@angular/forms';
 import { MatPaginatorIntl, PageEvent } from '@angular/material/paginator';
 import { ProductService } from '../../shop/product';
 import { CategoryService } from '../category';
+import { NotificationService } from '../../core/notification.service';
 
 // Portuguese labels for the paginator (the default ones are in English)
 export function paginatorPt(): MatPaginatorIntl {
@@ -61,6 +62,7 @@ export class ManageProducts implements OnInit {
   constructor(
     private productService: ProductService,
     private categoryService: CategoryService,
+    private notification: NotificationService,
     private cdr: ChangeDetectorRef,
   ) {}
 
@@ -173,9 +175,11 @@ export class ManageProducts implements OnInit {
       ? this.productService.editar(this.produtoEmEdicao._id, dados)
       : this.productService.criar(dados);
     const mensagemErro = this.produtoEmEdicao ? 'Erro ao editar produto' : 'Erro ao criar produto';
+    const mensagemSucesso = this.produtoEmEdicao ? 'Produto atualizado' : 'Produto criado';
 
     pedido.subscribe({
       next: () => {
+        this.notification.success(mensagemSucesso);
         this.cancelarEdicao();
         this.carregarProdutos();
       },
