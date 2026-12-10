@@ -8,7 +8,13 @@
       <mat-card-content class="item-content">
         <div class="item-info">
           <h3>{{ item.nome }}</h3>
+          <ul class="item-config" *ngIf="item.configuracaoEscolhida?.length">
+            <li *ngFor="let opcao of item.configuracaoEscolhida">
+              {{ opcao.nome }}: {{ opcao.valorEscolhido }}
+            </li>
+          </ul>
           <p>{{ item.preco | currency }} / unidade</p>
+          <p class="aviso-stock" *ngIf="noLimite(item)">Máximo disponível em stock</p>
         </div>
 
         <div class="item-quantidade">
@@ -23,7 +29,7 @@
 
         <div class="item-subtotal">{{ item.preco * item.quantidade | currency }}</div>
 
-        <button mat-icon-button color="warn" (click)="remover(item.produtoId)">
+        <button mat-icon-button color="warn" (click)="remover(item.chave)">
           <mat-icon>delete</mat-icon>
         </button>
       </mat-card-content>

@@ -28,7 +28,14 @@
       </mat-card-header>
       <mat-card-content>
         <div *ngFor="let item of itens" class="resumo-item">
-          <span>{{ item.nome }} x {{ item.quantidade }}</span>
+          <div>
+            <span>{{ item.nome }} x {{ item.quantidade }}</span>
+            <ul class="item-config" *ngIf="item.configuracaoEscolhida?.length">
+              <li *ngFor="let opcao of item.configuracaoEscolhida">
+                {{ opcao.nome }}: {{ opcao.valorEscolhido }}
+              </li>
+            </ul>
+          </div>
           <span>{{ item.preco * item.quantidade | currency }}</span>
         </div>
 

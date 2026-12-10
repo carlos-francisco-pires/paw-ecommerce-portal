@@ -66,6 +66,24 @@
   font-size: 13px;
 }
 
+/* Configuração escolhida */
+
+.item-config {
+  margin: 0 0 6px;
+  padding: 0;
+  list-style: none;
+  color: #455a64;
+  font-size: 13px;
+}
+
+/* Aviso de stock */
+
+.item-info p.aviso-stock {
+  margin-top: 4px;
+  color: #b26a00;
+  font-size: 12px;
+}
+
 /* Quantidade */
 
 .item-quantidade {
