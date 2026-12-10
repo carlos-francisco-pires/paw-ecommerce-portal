@@ -66,6 +66,16 @@
   font-size: 13px;
 }
 
+/* Configuração escolhida */
+
+.item-config {
+  margin: 0 0 6px;
+  padding: 0;
+  list-style: none;
+  color: #455a64;
+  font-size: 13px;
+}
+
 /* Quantidade */
 
 .item-quantidade {
