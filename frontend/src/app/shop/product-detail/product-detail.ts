@@ -1,7 +1,8 @@
 import { Component, OnInit, ChangeDetectorRef } from '@angular/core';
 import { ActivatedRoute } from '@angular/router';
 import { ProductService } from '../product';
-import { CartService } from '../cart';
+import { CartService, mensagemLimiteStock } from '../cart';
+import { NotificationService } from '../../core/notification.service';
 
 @Component({
   selector: 'app-product-detail',
@@ -24,6 +25,7 @@ export class ProductDetail implements OnInit {
     private product: ProductService,
     private cart: CartService,
     private cdr: ChangeDetectorRef,
+    private notification: NotificationService,
   ) {}
 
   ngOnInit() {
@@ -92,7 +94,7 @@ export class ProductDetail implements OnInit {
       valorEscolhido: this.configuracaoEscolhida[nomeOpcao],
     }));
 
-    this.cart.adicionar({
+    const adicionou = this.cart.adicionar({
       produtoId: this.produto._id,
 
       nome: this.produto.nome,
@@ -102,7 +104,14 @@ export class ProductDetail implements OnInit {
       quantidade: 1,
 
       configuracaoEscolhida: configuracaoParaEnviar,
+
+      stock: this.produto.stock,
     });
+
+    if (!adicionou) {
+      this.notification.error(mensagemLimiteStock(this.produto.nome, this.produto.stock));
+      return;
+    }
 
     this.adicionado = true;
 

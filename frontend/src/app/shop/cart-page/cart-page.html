@@ -14,6 +14,7 @@
             </li>
           </ul>
           <p>{{ item.preco | currency }} / unidade</p>
+          <p class="aviso-stock" *ngIf="noLimite(item)">Máximo disponível em stock</p>
         </div>
 
         <div class="item-quantidade">

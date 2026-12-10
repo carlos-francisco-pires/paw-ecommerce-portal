@@ -14,6 +14,9 @@ export interface ItemCarrinho {
   preco: number;
   quantidade: number;
   configuracaoEscolhida: OpcaoEscolhida[];
+  // Units in stock when the product was added (missing in carts saved
+  // before this field existed; the API still checks the stock at checkout)
+  stock?: number;
 }
 
 // What a component sends to add a product (the line key is built by the service)
@@ -30,6 +33,12 @@ export function chaveDaLinha(produtoId: string, configuracao: OpcaoEscolhida[] =
     .map((opcao) => `${opcao.nome}=${opcao.valorEscolhido}`)
     .join(';');
   return `${produtoId}|${opcoes}`;
+}
+
+// Message shown when the quantity cannot go up because of the stock
+export function mensagemLimiteStock(nomeProduto: string, stock: number): string {
+  const unidades = stock === 1 ? '1 unidade' : `${stock} unidades`;
+  return `Só há ${unidades} de "${nomeProduto}" em stock.`;
 }
 
 @Injectable({
@@ -90,6 +99,20 @@ export class CartService {
     }
   }
 
+  // Highest quantity a line can have. The stock belongs to the product, so
+  // the other configurations of the same product use part of it.
+  maximoDaLinha(chave: string): number {
+    const itens = this.itensSubject.value;
+    const linha = itens.find((item) => item.chave === chave);
+    if (!linha || typeof linha.stock !== 'number') {
+      return Infinity;
+    }
+    const usadoNoutrasLinhas = itens
+      .filter((item) => item.produtoId === linha.produtoId && item.chave !== chave)
+      .reduce((soma, item) => soma + item.quantidade, 0);
+    return Math.max(linha.stock - usadoNoutrasLinhas, 0);
+  }
+
   limpar() {
     this.publicar([]);
   }
@@ -98,14 +121,20 @@ export class CartService {
     this.publicar(this.itensSubject.value.filter((item) => item.chave !== chave));
   }
 
-  atualizarQuantidade(chave: string, novaQuantidade: number) {
+  // Returns false, and keeps the quantity, when it would go above the stock
+  atualizarQuantidade(chave: string, novaQuantidade: number): boolean {
+    if (novaQuantidade > this.maximoDaLinha(chave)) {
+      return false;
+    }
     const novosItens = this.itensSubject.value.map((item) =>
       item.chave === chave ? { ...item, quantidade: novaQuantidade } : item,
     );
     this.publicar(novosItens);
+    return true;
   }
 
-  adicionar(novoItem: NovoItemCarrinho) {
+  // Returns false, and changes nothing, when there is not enough stock
+  adicionar(novoItem: NovoItemCarrinho): boolean {
     const configuracao = novoItem.configuracaoEscolhida || [];
     const linha: ItemCarrinho = {
       ...novoItem,
@@ -114,8 +143,25 @@ export class CartService {
     };
 
     const novosItens = this.itensSubject.value.map((item) => ({ ...item }));
+
+    if (typeof linha.stock === 'number') {
+      const totalDoProduto = novosItens
+        .filter((item) => item.produtoId === linha.produtoId)
+        .reduce((soma, item) => soma + item.quantidade, 0);
+      if (totalDoProduto + linha.quantidade > linha.stock) {
+        return false;
+      }
+      // Keep the most recent stock on every line of this product
+      for (const item of novosItens) {
+        if (item.produtoId === linha.produtoId) {
+          item.stock = linha.stock;
+        }
+      }
+    }
+
     this.juntarLinha(novosItens, linha);
     this.publicar(novosItens);
+    return true;
   }
 
   getTotal(): number {

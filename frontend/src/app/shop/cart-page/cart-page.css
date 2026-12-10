@@ -76,6 +76,14 @@
   font-size: 13px;
 }
 
+/* Aviso de stock */
+
+.item-info p.aviso-stock {
+  margin-top: 4px;
+  color: #b26a00;
+  font-size: 12px;
+}
+
 /* Quantidade */
 
 .item-quantidade {

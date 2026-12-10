@@ -23,7 +23,8 @@ The application supports four user roles (customer, store staff, delivery courie
 - Browse the catalogue with search (by name or EAN), category filter, price sorting and pagination
 - Product details with configurable options (each option can add an extra cost to the price)
 - Compare products side by side
-- Shopping cart and checkout with a choice of delivery method (login required; after logging in you return to the checkout, and a confirmation shows the order number with a link to My Orders)
+- Shopping cart that keeps each product configuration on its own line (with its options and price) and never goes above the available stock
+- Checkout with a choice of delivery method (login required; after logging in you return to the checkout, and a confirmation shows the order number with a link to My Orders)
 - Follow the status and delivery method of their orders (prices in euros, plain-word labels such as "Em preparação") and cancel an order (after confirming in a dialog) while it is pending, or up to 10 minutes after the store confirms it
 - View their profile and change their password
 - Personal dashboard: number of orders and most purchased products
