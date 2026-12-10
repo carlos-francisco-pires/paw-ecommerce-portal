@@ -1,12 +1,35 @@
 import { Injectable } from '@angular/core';
 import { BehaviorSubject } from 'rxjs';
 
-interface ItemCarrinho {
+export interface OpcaoEscolhida {
+  nome: string;
+  valorEscolhido: string;
+}
+
+export interface ItemCarrinho {
+  // Identifies the line: the product id plus its chosen configuration
+  chave: string;
   produtoId: string;
   nome: string;
   preco: number;
   quantidade: number;
-  configuracaoEscolhida: any[];
+  configuracaoEscolhida: OpcaoEscolhida[];
+}
+
+// What a component sends to add a product (the line key is built by the service)
+export type NovoItemCarrinho = Omit<ItemCarrinho, 'chave'>;
+
+const STORAGE_KEY = 'carrinho';
+
+// Builds the line key from the product id and the options sorted by name,
+// so the same configuration always gives the same key, whatever the order
+// in which the options were chosen.
+export function chaveDaLinha(produtoId: string, configuracao: OpcaoEscolhida[] = []): string {
+  const opcoes = [...configuracao]
+    .sort((a, b) => a.nome.localeCompare(b.nome))
+    .map((opcao) => `${opcao.nome}=${opcao.valorEscolhido}`)
+    .join(';');
+  return `${produtoId}|${opcoes}`;
 }
 
 @Injectable({
@@ -16,70 +39,88 @@ export class CartService {
   private itensSubject = new BehaviorSubject<ItemCarrinho[]>(this.carregarDoStorage());
   itens$ = this.itensSubject.asObservable();
 
+  // Reads the saved cart and migrates lines saved before the line key
+  // existed. Anything unreadable is dropped instead of breaking the shop.
   private carregarDoStorage(): ItemCarrinho[] {
-    const guardado = localStorage.getItem('carrinho');
-    return guardado ? JSON.parse(guardado) : [];
+    try {
+      const guardado = JSON.parse(localStorage.getItem(STORAGE_KEY) || '[]');
+      if (!Array.isArray(guardado)) {
+        return [];
+      }
+
+      const itens: ItemCarrinho[] = [];
+      for (const item of guardado) {
+        if (!item || typeof item.produtoId !== 'string') {
+          continue;
+        }
+        const configuracao = Array.isArray(item.configuracaoEscolhida)
+          ? item.configuracaoEscolhida
+          : [];
+        const quantidade = Number.isInteger(item.quantidade) && item.quantidade > 0 ? item.quantidade : 1;
+        const linha: ItemCarrinho = {
+          ...item,
+          chave: chaveDaLinha(item.produtoId, configuracao),
+          configuracaoEscolhida: configuracao,
+          quantidade,
+        };
+        this.juntarLinha(itens, linha);
+      }
+      return itens;
+    } catch {
+      return [];
+    }
   }
 
   private guardarNoStorage(itens: ItemCarrinho[]) {
-    localStorage.setItem('carrinho', JSON.stringify(itens));
+    localStorage.setItem(STORAGE_KEY, JSON.stringify(itens));
+  }
+
+  private publicar(itens: ItemCarrinho[]) {
+    this.itensSubject.next(itens);
+    this.guardarNoStorage(itens);
+  }
+
+  // Adds a line to the list, or increases the line with the same key
+  private juntarLinha(itens: ItemCarrinho[], linha: ItemCarrinho) {
+    const existente = itens.find((item) => item.chave === linha.chave);
+    if (existente) {
+      existente.quantidade += linha.quantidade;
+    } else {
+      itens.push(linha);
+    }
   }
 
   limpar() {
-    this.itensSubject.next([]);
-    this.guardarNoStorage([]);
+    this.publicar([]);
   }
 
-  remover(produtoId: string) {
-    const itensAtuais = this.itensSubject.value;
-    const novosItens = itensAtuais.filter((item) => item.produtoId !== produtoId);
-
-    this.itensSubject.next(novosItens);
-    this.guardarNoStorage(novosItens);
+  remover(chave: string) {
+    this.publicar(this.itensSubject.value.filter((item) => item.chave !== chave));
   }
 
-  atualizarQuantidade(produtoId: string, novaQuantidade: number) {
-    const itensAtuais = this.itensSubject.value;
-    const novosItens = itensAtuais.map((item) => {
-      if (item.produtoId === produtoId) {
-        return { ...item, quantidade: novaQuantidade };
-      } else {
-        return item;
-      }
-    });
-
-    this.itensSubject.next(novosItens);
-    this.guardarNoStorage(novosItens);
+  atualizarQuantidade(chave: string, novaQuantidade: number) {
+    const novosItens = this.itensSubject.value.map((item) =>
+      item.chave === chave ? { ...item, quantidade: novaQuantidade } : item,
+    );
+    this.publicar(novosItens);
   }
 
-  adicionar(novoItem: ItemCarrinho) {
-    const itensAtuais = this.itensSubject.value;
+  adicionar(novoItem: NovoItemCarrinho) {
+    const configuracao = novoItem.configuracaoEscolhida || [];
+    const linha: ItemCarrinho = {
+      ...novoItem,
+      configuracaoEscolhida: configuracao,
+      chave: chaveDaLinha(novoItem.produtoId, configuracao),
+    };
 
-    const itemExistente = itensAtuais.find((item) => item.produtoId === novoItem.produtoId);
-
-    let novosItens;
-
-    if (itemExistente) {
-      novosItens = itensAtuais.map((item) => {
-        if (item.produtoId === novoItem.produtoId) {
-          return { ...item, quantidade: item.quantidade + novoItem.quantidade };
-        } else {
-          return item;
-        }
-      });
-    } else {
-      novosItens = [...itensAtuais, novoItem];
-    }
-
-    this.itensSubject.next(novosItens);
-    this.guardarNoStorage(novosItens);
+    const novosItens = this.itensSubject.value.map((item) => ({ ...item }));
+    this.juntarLinha(novosItens, linha);
+    this.publicar(novosItens);
   }
 
   getTotal(): number {
-    const itensAtuais = this.itensSubject.value;
     let total = 0;
-
-    for (const item of itensAtuais) {
+    for (const item of this.itensSubject.value) {
       total += item.preco * item.quantidade;
     }
     return total;

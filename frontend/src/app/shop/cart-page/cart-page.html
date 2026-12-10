@@ -23,7 +23,7 @@
 
         <div class="item-subtotal">{{ item.preco * item.quantidade | currency }}</div>
 
-        <button mat-icon-button color="warn" (click)="remover(item.produtoId)">
+        <button mat-icon-button color="warn" (click)="remover(item.chave)">
           <mat-icon>delete</mat-icon>
         </button>
       </mat-card-content>

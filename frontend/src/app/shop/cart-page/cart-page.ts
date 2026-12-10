@@ -34,17 +34,17 @@ export class CartPage implements OnInit, OnDestroy {
     return this.cart.getTotal();
   }
 
-  remover(produtoId: string) {
-    this.cart.remover(produtoId);
+  remover(chave: string) {
+    this.cart.remover(chave);
   }
 
   aumentar(item: any) {
-    this.cart.atualizarQuantidade(item.produtoId, item.quantidade + 1);
+    this.cart.atualizarQuantidade(item.chave, item.quantidade + 1);
   }
 
   diminuir(item: any) {
     if (item.quantidade > 1) {
-      this.cart.atualizarQuantidade(item.produtoId, item.quantidade - 1);
+      this.cart.atualizarQuantidade(item.chave, item.quantidade - 1);
     }
   }
 }
