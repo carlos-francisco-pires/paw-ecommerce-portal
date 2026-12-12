@@ -89,27 +89,79 @@
 }
 
 /* Botão de Destaque / Registo */
-.navbar a[routerLink="/register"] {
+.navbar a.destaque {
   background-color: var(--primary, #4f46e5) !important;
   color: #ffffff !important;
   font-weight: 600 !important;
 }
 
-.navbar a[routerLink="/register"]:hover {
+.navbar a.destaque:hover {
   background-color: var(--primary-hover, #4338ca) !important;
   color: #ffffff !important;
 }
 
 
-@media (max-width: 900px) {
+/* Desktop links */
+.links-desktop {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+}
+
+/* Mobile menu button: hidden on desktop */
+.botao-menu {
+  display: none !important;
+  position: relative;
+  color: var(--text-main, #0f172a) !important;
+}
+
+.botao-menu mat-icon {
+  font-size: 24px !important;
+  width: 24px !important;
+  height: 24px !important;
+  color: var(--text-main, #0f172a);
+}
+
+.badge-menu {
+  position: absolute;
+  top: 2px;
+  right: 0;
+  margin-left: 0;
+}
+
+/* Narrow desktops: tighter spacing so every link still fits */
+@media (max-width: 1100px) {
   .navbar {
     padding: 0 12px !important;
-    overflow-x: auto;
+  }
+
+  .links-desktop {
+    gap: 2px;
   }
 
   .navbar a[mat-button],
   .navbar button[mat-button] {
     padding: 0 8px !important;
     font-size: 13px !important;
+  }
+}
+
+/* Small screens and tablets: store name + menu button only.
+   960 px (not 768) because the store/admin toolbar has nine links that no
+   longer fit on one line below that width. */
+@media (max-width: 960px) {
+  .links-desktop {
+    display: none;
+  }
+
+  .botao-menu {
+    display: inline-flex !important;
+  }
+
+  .logo {
+    min-width: 0;
+    overflow: hidden;
+    text-overflow: ellipsis;
+    white-space: nowrap;
   }
 }

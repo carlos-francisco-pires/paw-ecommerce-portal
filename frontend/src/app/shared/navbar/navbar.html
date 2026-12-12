@@ -1,39 +1,50 @@
 <mat-toolbar color="primary" class="navbar">
   <a routerLink="/" class="logo">
-    <img *ngIf="logotipoLoja" [src]="'http://localhost:3000' + logotipoLoja" class="logo-imagem" />
+    <img *ngIf="logotipoLoja" [src]="'http://localhost:3000' + logotipoLoja" class="logo-imagem" [alt]="nomeLoja" />
     <span *ngIf="!logotipoLoja">{{ nomeLoja }}</span>
   </a>
 
   <span class="spacer"></span>
 
-  <a mat-button routerLink="/">Home</a>
+  <!-- Desktop: links in the toolbar (hidden at 960 px and below) -->
+  <nav class="links-desktop">
+    <a
+      mat-button
+      *ngFor="let link of links"
+      [routerLink]="link.rota"
+      [class.destaque]="link.destaque"
+    >
+      <mat-icon *ngIf="link.icone">{{ link.icone }}</mat-icon>
+      {{ link.texto }}
+      <span *ngIf="link.rota === '/carrinho' && totalItensCarrinho > 0" class="badge">
+        {{ totalItensCarrinho }}
+      </span>
+    </a>
+    <button mat-button (click)="logout()" *ngIf="estaLogado">Sair</button>
+  </nav>
 
-  <a mat-button routerLink="/carrinho">
-    <mat-icon>shopping_cart</mat-icon>
-    Carrinho
-    <span *ngIf="totalItensCarrinho > 0" class="badge">{{ totalItensCarrinho }}</span>
-  </a>
+  <!-- Small screens: the same links inside a menu (mat-menu closes on click) -->
+  <button
+    mat-icon-button
+    class="botao-menu"
+    [matMenuTriggerFor]="menuNavegacao"
+    aria-label="Abrir menu de navegação"
+  >
+    <mat-icon>menu</mat-icon>
+    <span *ngIf="totalItensCarrinho > 0" class="badge badge-menu">{{ totalItensCarrinho }}</span>
+  </button>
 
-  <a mat-button routerLink="/comparar">
-    <mat-icon>compare_arrows</mat-icon>
-    Comparar
-  </a>
-
-  <!-- Loja / Admin -->
-  <ng-container *ngIf="estaLogado && (roleAtual === 'loja' || roleAtual === 'admin')">
-    <a mat-button routerLink="/admin/categorias">Categorias</a>
-    <a mat-button routerLink="/admin/produtos">Produtos</a>
-    <a mat-button routerLink="/admin/encomendas">Encomendas</a>
-    <a mat-button routerLink="/admin/entregas">Entregas</a>
-  </ng-container>
-
-  <!-- Sessão -->
-  <a mat-button routerLink="/perfil" *ngIf="estaLogado">
-    <mat-icon>account_circle</mat-icon>
-    Perfil
-  </a>
-
-  <a mat-button routerLink="/login" *ngIf="!estaLogado">Entrar</a>
-  <a mat-button routerLink="/register" *ngIf="!estaLogado">Registar</a>
-  <button mat-button (click)="logout()" *ngIf="estaLogado">Sair</button>
+  <mat-menu #menuNavegacao="matMenu" xPosition="before" class="menu-navegacao">
+    <a mat-menu-item *ngFor="let link of links" [routerLink]="link.rota">
+      <mat-icon>{{ link.icone || 'chevron_right' }}</mat-icon>
+      <span>{{ link.texto }}</span>
+      <span *ngIf="link.rota === '/carrinho' && totalItensCarrinho > 0" class="badge">
+        {{ totalItensCarrinho }}
+      </span>
+    </a>
+    <button mat-menu-item (click)="logout()" *ngIf="estaLogado">
+      <mat-icon>logout</mat-icon>
+      <span>Sair</span>
+    </button>
+  </mat-menu>
 </mat-toolbar>

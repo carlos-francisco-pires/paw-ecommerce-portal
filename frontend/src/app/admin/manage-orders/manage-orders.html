@@ -5,57 +5,60 @@
 
   <p *ngIf="!carregando && encomendas.length === 0">Ainda não há encomendas.</p>
 
-  <table
-    mat-table
-    [dataSource]="encomendas"
-    *ngIf="!carregando && encomendas.length > 0"
-    class="tabela-encomendas"
-  >
-    <ng-container matColumnDef="id">
-      <th mat-header-cell *matHeaderCellDef>Encomenda</th>
-      <td mat-cell *matCellDef="let encomenda">#{{ encomenda._id.slice(-6) }}</td>
-    </ng-container>
+  <!-- Wide table: scrolls sideways inside this container on small screens -->
+  <div class="tabela-scroll">
+    <table
+      mat-table
+      [dataSource]="encomendas"
+      *ngIf="!carregando && encomendas.length > 0"
+      class="tabela-encomendas"
+    >
+      <ng-container matColumnDef="id">
+        <th mat-header-cell *matHeaderCellDef>Encomenda</th>
+        <td mat-cell *matCellDef="let encomenda">#{{ encomenda._id.slice(-6) }}</td>
+      </ng-container>
 
-    <ng-container matColumnDef="cliente">
-      <th mat-header-cell *matHeaderCellDef>Cliente</th>
-      <td mat-cell *matCellDef="let encomenda">
-        <div class="cliente-nome">{{ encomenda.cliente?.nome || 'Cliente removido' }}</div>
-        <div class="cliente-email" *ngIf="encomenda.cliente?.email">{{ encomenda.cliente.email }}</div>
-      </td>
-    </ng-container>
+      <ng-container matColumnDef="cliente">
+        <th mat-header-cell *matHeaderCellDef>Cliente</th>
+        <td mat-cell *matCellDef="let encomenda">
+          <div class="cliente-nome">{{ encomenda.cliente?.nome || 'Cliente removido' }}</div>
+          <div class="cliente-email" *ngIf="encomenda.cliente?.email">{{ encomenda.cliente.email }}</div>
+        </td>
+      </ng-container>
 
-    <ng-container matColumnDef="total">
-      <th mat-header-cell *matHeaderCellDef>Total</th>
-      <td mat-cell *matCellDef="let encomenda">{{ encomenda.total | currency }}</td>
-    </ng-container>
+      <ng-container matColumnDef="total">
+        <th mat-header-cell *matHeaderCellDef>Total</th>
+        <td mat-cell *matCellDef="let encomenda">{{ encomenda.total | currency }}</td>
+      </ng-container>
 
-    <ng-container matColumnDef="entrega">
-      <th mat-header-cell *matHeaderCellDef>Entrega</th>
-      <td mat-cell *matCellDef="let encomenda">
-        {{ encomenda.metodoEntrega?.nome | label: 'deliveryMethod' }}
-      </td>
-    </ng-container>
+      <ng-container matColumnDef="entrega">
+        <th mat-header-cell *matHeaderCellDef>Entrega</th>
+        <td mat-cell *matCellDef="let encomenda">
+          {{ encomenda.metodoEntrega?.nome | label: 'deliveryMethod' }}
+        </td>
+      </ng-container>
 
-    <ng-container matColumnDef="estado">
-      <th mat-header-cell *matHeaderCellDef>Estado</th>
-      <td mat-cell *matCellDef="let encomenda">{{ encomenda.estado | label: 'orderStatus' }}</td>
-    </ng-container>
+      <ng-container matColumnDef="estado">
+        <th mat-header-cell *matHeaderCellDef>Estado</th>
+        <td mat-cell *matCellDef="let encomenda">{{ encomenda.estado | label: 'orderStatus' }}</td>
+      </ng-container>
 
-    <ng-container matColumnDef="acoes">
-      <th mat-header-cell *matHeaderCellDef>Ações</th>
-      <td mat-cell *matCellDef="let encomenda">
-        <button
-          mat-raised-button
-          color="primary"
-          *ngIf="encomenda.estado === 'pendente'"
-          (click)="confirmar(encomenda._id)"
-        >
-          Confirmar
-        </button>
-      </td>
-    </ng-container>
+      <ng-container matColumnDef="acoes">
+        <th mat-header-cell *matHeaderCellDef>Ações</th>
+        <td mat-cell *matCellDef="let encomenda">
+          <button
+            mat-raised-button
+            color="primary"
+            *ngIf="encomenda.estado === 'pendente'"
+            (click)="confirmar(encomenda._id)"
+          >
+            Confirmar
+          </button>
+        </td>
+      </ng-container>
 
-    <tr mat-header-row *matHeaderRowDef="['id', 'cliente', 'total', 'entrega', 'estado', 'acoes']"></tr>
-    <tr mat-row *matRowDef="let row; columns: ['id', 'cliente', 'total', 'entrega', 'estado', 'acoes']"></tr>
-  </table>
+      <tr mat-header-row *matHeaderRowDef="['id', 'cliente', 'total', 'entrega', 'estado', 'acoes']"></tr>
+      <tr mat-row *matRowDef="let row; columns: ['id', 'cliente', 'total', 'entrega', 'estado', 'acoes']"></tr>
+    </table>
+  </div>
 </div>

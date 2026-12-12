@@ -12,3 +12,22 @@
   --mat-snack-bar-supporting-text-color: #ffffff;
   --mat-snack-bar-button-color: #ffcdd2;
 }
+
+/* Wide tables (management screens, dashboards): on small screens only the
+   table scrolls sideways, inside this container, never the whole page. */
+.tabela-scroll {
+  max-width: 100%;
+  overflow-x: auto;
+  -webkit-overflow-scrolling: touch;
+}
+
+@media (max-width: 768px) {
+  .tabela-scroll > table {
+    min-width: 600px;
+  }
+
+  /* Native file inputs have a fixed intrinsic width; let them shrink */
+  input[type='file'] {
+    max-width: 100%;
+  }
+}

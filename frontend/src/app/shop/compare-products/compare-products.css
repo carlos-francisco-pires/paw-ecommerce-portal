@@ -44,11 +44,6 @@
   border-color: #fca5a5 !important;
 }
 
-/* Wrapper para Scroll Horizontal em ecrãs pequenos */
-.compare-container>div {
-  overflow-x: auto;
-}
-
 /* Tabela de Comparação */
 .tabela-comparacao {
   width: 100%;

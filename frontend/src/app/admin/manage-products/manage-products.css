@@ -240,3 +240,14 @@ textarea {
 .manage-container>p {
   color: #455a64;
 }
+/* Small screens: the upload label goes above the file input */
+@media (max-width: 600px) {
+  .upload-linha {
+    flex-wrap: wrap;
+    gap: 8px;
+  }
+
+  .upload-linha label {
+    min-width: 0;
+  }
+}

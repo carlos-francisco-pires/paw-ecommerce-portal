@@ -48,6 +48,8 @@ The application supports four user roles (customer, store staff, delivery courie
 
 **Feedback:** every action shows a short in-app notification (green for success, red for errors) that closes by itself, and actions that cannot be undone, such as deleting a product or cancelling an order, ask for confirmation in an in-app dialog. The app never uses the browser's `alert()` or `confirm()` pop-ups.
 
+**Small screens:** at 960 px and below the navbar shows only the store name and a menu button that opens the same links as on desktop (the menu closes after you pick a page). No page scrolls sideways at 375 px; wide tables (comparison, management screens and dashboards) scroll inside their own container.
+
 **Order lifecycle:** pending → confirmed (by the store) → out for delivery (accepted by a courier) → delivered, or cancelled by the customer
 
 **Stock:** stock is reserved with an atomic conditional update, so simultaneous orders can never sell more units than exist. If any item of an order has no stock, the order fails and the stock already reserved for its other items is given back. Cancelling an order restores the stock of every item.

@@ -141,3 +141,14 @@ form button {
     margin-left: 10px;
   }
 }
+/* Small screens: the upload label goes above the file input */
+@media (max-width: 600px) {
+  .upload-linha {
+    flex-wrap: wrap;
+    gap: 8px;
+  }
+
+  .upload-linha label {
+    min-width: 0;
+  }
+}

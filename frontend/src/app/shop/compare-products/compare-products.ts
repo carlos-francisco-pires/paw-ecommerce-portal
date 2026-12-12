@@ -10,6 +10,15 @@ import { ComparisonService } from '../comparison';
 })
 export class CompareProducts implements OnInit, OnDestroy {
   produtos: any[] = [];
+
+  /**
+   * Keeps every product column readable (at least 150 px) next to the feature
+   * column. On small screens the table then scrolls inside its own container
+   * instead of squeezing the columns.
+   */
+  get larguraMinimaTabela(): number {
+    return 120 + this.produtos.length * 150;
+  }
   private subscricao!: Subscription;
 
   constructor(
