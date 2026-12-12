@@ -172,8 +172,4 @@
     .tabela-ranking {
         min-width: 550px;
     }
-
-    .dashboard-container {
-        overflow-x: auto;
-    }
 }

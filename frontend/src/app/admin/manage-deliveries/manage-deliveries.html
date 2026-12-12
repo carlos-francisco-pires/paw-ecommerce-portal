@@ -40,44 +40,47 @@
 
   <p *ngIf="carregando">A carregar...</p>
 
-  <table mat-table [dataSource]="metodos" *ngIf="!carregando" class="tabela-metodos">
-    <ng-container matColumnDef="nome">
-      <th mat-header-cell *matHeaderCellDef>Tipo</th>
-      <td mat-cell *matCellDef="let metodo">
-        {{ metodo.nome | label: 'deliveryMethod' }}
-      </td>
-    </ng-container>
+  <!-- Wide table: scrolls sideways inside this container on small screens -->
+  <div class="tabela-scroll">
+    <table mat-table [dataSource]="metodos" *ngIf="!carregando" class="tabela-metodos">
+      <ng-container matColumnDef="nome">
+        <th mat-header-cell *matHeaderCellDef>Tipo</th>
+        <td mat-cell *matCellDef="let metodo">
+          {{ metodo.nome | label: 'deliveryMethod' }}
+        </td>
+      </ng-container>
 
-    <ng-container matColumnDef="custo">
-      <th mat-header-cell *matHeaderCellDef>Custo</th>
-      <td mat-cell *matCellDef="let metodo">{{ metodo.custo | currency }}</td>
-    </ng-container>
+      <ng-container matColumnDef="custo">
+        <th mat-header-cell *matHeaderCellDef>Custo</th>
+        <td mat-cell *matCellDef="let metodo">{{ metodo.custo | currency }}</td>
+      </ng-container>
 
-    <ng-container matColumnDef="ativo">
-      <th mat-header-cell *matHeaderCellDef>Estado</th>
-      <td mat-cell *matCellDef="let metodo">
-        <span [class.inativo]="metodo.ativo === false">
-          {{ metodo.ativo === false ? 'Inativo' : 'Ativo' }}
-        </span>
-        <button mat-stroked-button class="botao-estado" (click)="alternarAtivo(metodo)">
-          {{ metodo.ativo === false ? 'Ativar' : 'Desativar' }}
-        </button>
-      </td>
-    </ng-container>
+      <ng-container matColumnDef="ativo">
+        <th mat-header-cell *matHeaderCellDef>Estado</th>
+        <td mat-cell *matCellDef="let metodo">
+          <span [class.inativo]="metodo.ativo === false">
+            {{ metodo.ativo === false ? 'Inativo' : 'Ativo' }}
+          </span>
+          <button mat-stroked-button class="botao-estado" (click)="alternarAtivo(metodo)">
+            {{ metodo.ativo === false ? 'Ativar' : 'Desativar' }}
+          </button>
+        </td>
+      </ng-container>
 
-    <ng-container matColumnDef="acoes">
-      <th mat-header-cell *matHeaderCellDef>Ações</th>
-      <td mat-cell *matCellDef="let metodo">
-        <button mat-icon-button color="primary" (click)="editar(metodo)">
-          <mat-icon>edit</mat-icon>
-        </button>
-        <button mat-icon-button color="warn" (click)="apagar(metodo._id)">
-          <mat-icon>delete</mat-icon>
-        </button>
-      </td>
-    </ng-container>
+      <ng-container matColumnDef="acoes">
+        <th mat-header-cell *matHeaderCellDef>Ações</th>
+        <td mat-cell *matCellDef="let metodo">
+          <button mat-icon-button color="primary" (click)="editar(metodo)">
+            <mat-icon>edit</mat-icon>
+          </button>
+          <button mat-icon-button color="warn" (click)="apagar(metodo._id)">
+            <mat-icon>delete</mat-icon>
+          </button>
+        </td>
+      </ng-container>
 
-    <tr mat-header-row *matHeaderRowDef="['nome', 'custo', 'ativo', 'acoes']"></tr>
-    <tr mat-row *matRowDef="let row; columns: ['nome', 'custo', 'ativo', 'acoes']"></tr>
-  </table>
+      <tr mat-header-row *matHeaderRowDef="['nome', 'custo', 'ativo', 'acoes']"></tr>
+      <tr mat-row *matRowDef="let row; columns: ['nome', 'custo', 'ativo', 'acoes']"></tr>
+    </table>
+  </div>
 </div>

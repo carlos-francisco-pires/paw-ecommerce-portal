@@ -152,3 +152,28 @@
   padding: 0 25px;
   font-weight: 500;
 }
+/* Small screens: the item info takes the first row, the controls wrap below */
+@media (max-width: 600px) {
+  .cart-container {
+    padding: 24px 16px 40px;
+  }
+
+  .cart-container h1 {
+    font-size: 24px;
+  }
+
+  .item-content {
+    flex-wrap: wrap;
+    gap: 12px;
+    padding: 14px 16px;
+  }
+
+  .item-info {
+    flex: 1 1 100%;
+  }
+
+  .item-subtotal {
+    flex: 1;
+    min-width: 0;
+  }
+}

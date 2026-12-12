@@ -171,10 +171,4 @@ mat-card-content {
   .stat-card {
     padding: 20px;
   }
-
-  .tabela-ranking {
-    display: block;
-    overflow-x: auto;
-    white-space: nowrap;
-  }
 }
