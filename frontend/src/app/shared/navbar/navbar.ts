@@ -6,6 +6,47 @@ import { AuthService } from '../../core/auth.service';
 import { CartService } from '../../shop/cart';
 import { StoreService } from '../../admin/store';
 
+/** A navigation link shown both in the toolbar (desktop) and in the mobile menu. */
+export interface NavLink {
+  rota: string;
+  texto: string;
+  icone?: string;
+  /** Highlighted call-to-action style (the "Registar" button). */
+  destaque?: boolean;
+}
+
+/**
+ * Builds the navigation links for the current session. Both layouts use this
+ * single list, so the desktop toolbar and the mobile menu can never drift apart.
+ */
+export function construirLinks(estaLogado: boolean, role: string | null): NavLink[] {
+  const links: NavLink[] = [
+    { rota: '/', texto: 'Home' },
+    { rota: '/carrinho', texto: 'Carrinho', icone: 'shopping_cart' },
+    { rota: '/comparar', texto: 'Comparar', icone: 'compare_arrows' },
+  ];
+
+  if (estaLogado && (role === 'loja' || role === 'admin')) {
+    links.push(
+      { rota: '/admin/categorias', texto: 'Categorias' },
+      { rota: '/admin/produtos', texto: 'Produtos' },
+      { rota: '/admin/encomendas', texto: 'Encomendas' },
+      { rota: '/admin/entregas', texto: 'Entregas' },
+    );
+  }
+
+  if (estaLogado) {
+    links.push({ rota: '/perfil', texto: 'Perfil', icone: 'account_circle' });
+  } else {
+    links.push(
+      { rota: '/login', texto: 'Entrar' },
+      { rota: '/register', texto: 'Registar', destaque: true },
+    );
+  }
+
+  return links;
+}
+
 @Component({
   selector: 'app-navbar',
   standalone: false,
@@ -18,6 +59,7 @@ export class Navbar implements OnInit, OnDestroy {
   roleAtual: string | null = null;
   logotipoLoja = '';
   nomeLoja = 'Loja PAW';
+  links: NavLink[] = construirLinks(false, null);
 
   private subscricaoCarrinho!: Subscription;
   private subscricaoLogin!: Subscription;
@@ -40,11 +82,13 @@ export class Navbar implements OnInit, OnDestroy {
 
     this.subscricaoLogin = this.authService.loggedIn$.subscribe((estado) => {
       this.estaLogado = estado;
+      this.links = construirLinks(this.estaLogado, this.roleAtual);
       this.cdr.detectChanges();
     });
 
     this.subscricaoRole = this.authService.role$.subscribe((role) => {
       this.roleAtual = role;
+      this.links = construirLinks(this.estaLogado, this.roleAtual);
       this.cdr.detectChanges();
     });
 
