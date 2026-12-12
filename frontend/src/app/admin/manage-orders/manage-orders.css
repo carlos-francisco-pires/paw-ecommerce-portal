@@ -133,13 +133,6 @@
   .manage-container h1 {
     font-size: 26px;
   }
-
-  .tabela-encomendas {
-    display: block;
-    overflow-x: auto;
-    white-space: nowrap;
-  }
-
 }
 
 /* Cliente */

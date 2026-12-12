@@ -17,6 +17,7 @@ import { authInterceptor } from './core/auth-interceptor';
 import { MatSelectModule } from '@angular/material/select';
 import { MatIconModule } from '@angular/material/icon';
 import { MatToolbarModule } from '@angular/material/toolbar';
+import { MatMenuModule } from '@angular/material/menu';
 import { MatDialogModule } from '@angular/material/dialog';
 import { FormsModule } from '@angular/forms';
 
@@ -95,6 +96,7 @@ registerLocaleData(localePt);
     MatTableModule,
     MatPaginatorModule,
     MatToolbarModule,
+    MatMenuModule,
     MatDialogModule,
     FormsModule,
   ],
