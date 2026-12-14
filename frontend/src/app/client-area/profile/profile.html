@@ -6,31 +6,76 @@
   <mat-card *ngIf="!carregando && utilizador" class="profile-card">
     <mat-card-content>
       <div class="campo">
-        <span class="label">Nome</span>
-        <strong>{{ utilizador.nome }}</strong>
-      </div>
-
-      <div class="campo">
         <span class="label">Email</span>
         <strong>{{ utilizador.email }}</strong>
       </div>
 
       <div class="campo">
-        <span class="label">Morada</span>
-        <strong>{{ utilizador.morada }}</strong>
-      </div>
-
-      <div class="campo">
-        <span class="label">Telefone</span>
-        <strong>{{ utilizador.telefone }}</strong>
-      </div>
-
-      <div class="campo">
         <span class="label">Tipo de Conta</span>
-        <strong>{{ utilizador.role }}</strong>
+        <strong class="role">{{ utilizador.role }}</strong>
       </div>
+
+      <form [formGroup]="perfilForm" (ngSubmit)="guardar()" class="perfil-form" novalidate>
+        <mat-form-field appearance="outline" class="full-width">
+          <mat-label>Nome</mat-label>
+          <input matInput type="text" formControlName="nome" autocomplete="name" />
+          <mat-error
+            *ngIf="perfilForm.get('nome')?.hasError('required') || perfilForm.get('nome')?.hasError('pattern')"
+          >
+            O nome é obrigatório
+          </mat-error>
+          <mat-error *ngIf="perfilForm.get('nome')?.hasError('maxlength')">
+            O nome não pode ter mais de {{ nomeMaxLength }} caracteres
+          </mat-error>
+        </mat-form-field>
+
+        <mat-form-field appearance="outline" class="full-width">
+          <mat-label>Telefone</mat-label>
+          <input matInput type="tel" formControlName="telefone" autocomplete="tel" />
+          <mat-error *ngIf="perfilForm.get('telefone')?.hasError('required')">
+            O telefone é obrigatório
+          </mat-error>
+          <mat-error *ngIf="perfilForm.get('telefone')?.hasError('pattern')">
+            Telefone inválido: usa 9 a 15 dígitos, opcionalmente começando por +
+          </mat-error>
+        </mat-form-field>
+
+        <mat-form-field appearance="outline" class="full-width">
+          <mat-label>Morada</mat-label>
+          <input matInput type="text" formControlName="morada" autocomplete="street-address" />
+          <mat-error
+            *ngIf="perfilForm.get('morada')?.hasError('required') || perfilForm.get('morada')?.hasError('pattern')"
+          >
+            A morada é obrigatória
+          </mat-error>
+          <mat-error *ngIf="perfilForm.get('morada')?.hasError('maxlength')">
+            A morada não pode ter mais de {{ moradaMaxLength }} caracteres
+          </mat-error>
+        </mat-form-field>
+
+        <div class="acoes">
+          <button
+            mat-stroked-button
+            type="button"
+            (click)="cancelar()"
+            [disabled]="!perfilForm.dirty || aGuardar"
+          >
+            Cancelar
+          </button>
+          <button
+            mat-raised-button
+            color="primary"
+            type="submit"
+            [disabled]="!perfilForm.dirty || aGuardar"
+          >
+            {{ aGuardar ? 'A guardar...' : 'Guardar' }}
+          </button>
+        </div>
+      </form>
     </mat-card-content>
   </mat-card>
+
+  <p *ngIf="!carregando && !utilizador" class="erro-perfil">Não foi possível carregar o perfil.</p>
 
   <h2>Acessos Rápidos</h2>
 

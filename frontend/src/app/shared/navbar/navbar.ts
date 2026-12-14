@@ -15,11 +15,27 @@ export interface NavLink {
   destaque?: boolean;
 }
 
+/** Longest first name shown in the toolbar before it is shortened with "…". */
+const NOME_NAVBAR_MAX = 15;
+
+/** Label of the profile link: the user's first name, or "Perfil" when unknown. */
+export function textoPerfil(nome: string | null | undefined): string {
+  const primeiroNome = (nome || '').trim().split(/\s+/)[0];
+  if (!primeiroNome) return 'Perfil';
+  return primeiroNome.length > NOME_NAVBAR_MAX
+    ? primeiroNome.slice(0, NOME_NAVBAR_MAX) + '…'
+    : primeiroNome;
+}
+
 /**
  * Builds the navigation links for the current session. Both layouts use this
  * single list, so the desktop toolbar and the mobile menu can never drift apart.
  */
-export function construirLinks(estaLogado: boolean, role: string | null): NavLink[] {
+export function construirLinks(
+  estaLogado: boolean,
+  role: string | null,
+  nome: string | null = null,
+): NavLink[] {
   const links: NavLink[] = [
     { rota: '/', texto: 'Home' },
     { rota: '/carrinho', texto: 'Carrinho', icone: 'shopping_cart' },
@@ -36,7 +52,7 @@ export function construirLinks(estaLogado: boolean, role: string | null): NavLin
   }
 
   if (estaLogado) {
-    links.push({ rota: '/perfil', texto: 'Perfil', icone: 'account_circle' });
+    links.push({ rota: '/perfil', texto: textoPerfil(nome), icone: 'account_circle' });
   } else {
     links.push(
       { rota: '/login', texto: 'Entrar' },
@@ -57,6 +73,7 @@ export class Navbar implements OnInit, OnDestroy {
   totalItensCarrinho = 0;
   estaLogado = false;
   roleAtual: string | null = null;
+  nomeAtual: string | null = null;
   logotipoLoja = '';
   nomeLoja = 'Loja PAW';
   links: NavLink[] = construirLinks(false, null);
@@ -64,6 +81,7 @@ export class Navbar implements OnInit, OnDestroy {
   private subscricaoCarrinho!: Subscription;
   private subscricaoLogin!: Subscription;
   private subscricaoRole!: Subscription;
+  private subscricaoNome!: Subscription;
 
   constructor(
     public authService: AuthService,
@@ -82,13 +100,19 @@ export class Navbar implements OnInit, OnDestroy {
 
     this.subscricaoLogin = this.authService.loggedIn$.subscribe((estado) => {
       this.estaLogado = estado;
-      this.links = construirLinks(this.estaLogado, this.roleAtual);
+      this.links = construirLinks(this.estaLogado, this.roleAtual, this.nomeAtual);
       this.cdr.detectChanges();
     });
 
     this.subscricaoRole = this.authService.role$.subscribe((role) => {
       this.roleAtual = role;
-      this.links = construirLinks(this.estaLogado, this.roleAtual);
+      this.links = construirLinks(this.estaLogado, this.roleAtual, this.nomeAtual);
+      this.cdr.detectChanges();
+    });
+
+    this.subscricaoNome = this.authService.nome$.subscribe((nome) => {
+      this.nomeAtual = nome;
+      this.links = construirLinks(this.estaLogado, this.roleAtual, this.nomeAtual);
       this.cdr.detectChanges();
     });
 
@@ -110,6 +134,7 @@ export class Navbar implements OnInit, OnDestroy {
     this.subscricaoCarrinho.unsubscribe();
     this.subscricaoLogin.unsubscribe();
     this.subscricaoRole.unsubscribe();
+    this.subscricaoNome.unsubscribe();
   }
 
   logout() {

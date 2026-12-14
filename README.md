@@ -26,7 +26,7 @@ The application supports four user roles (customer, store staff, delivery courie
 - Shopping cart that keeps each product configuration on its own line (with its options and price) and never goes above the available stock
 - Checkout with a choice of delivery method (login required; after logging in you return to the checkout, and a confirmation shows the order number with a link to My Orders)
 - Follow the status and delivery method of their orders (prices in euros, plain-word labels such as "Em preparação") and cancel an order (after confirming in a dialog) while it is pending, or up to 10 minutes after the store confirms it
-- View their profile and change their password
+- View and edit their profile (name, phone and address; the email and account type cannot be changed there) and change their password
 - Personal dashboard: number of orders and most purchased products
 
 **Store staff**
@@ -143,14 +143,15 @@ Open `http://localhost:4200` in your browser.
 
 | Role | Email | Password | Where to start |
 |---|---|---|---|
-| Customer | `cliente@example.com` | `demo1234` | Browse the catalogue and place an order; *Perfil → Dashboard* |
-| Store staff | `loja@example.com` | `demo1234` | Manage products and orders; *Perfil → Dashboard Loja* |
-| Courier (already approved) | `estafeta@example.com` | `demo1234` | Deliveries assigned to you; *Perfil → Dashboard* |
-| Administrator | `admin@example.com` | `demo1234` | Users and store settings; *Perfil → Dashboard Admin* |
+| Customer | `cliente@example.com` | `demo1234` | Browse the catalogue and place an order; *Profile → Dashboard* |
+| Store staff | `loja@example.com` | `demo1234` | Manage products and orders; *Profile → Dashboard Loja* |
+| Courier (already approved) | `estafeta@example.com` | `demo1234` | Deliveries assigned to you; *Profile → Dashboard* |
+| Administrator | `admin@example.com` | `demo1234` | Users and store settings; *Profile → Dashboard Admin* |
+
+*Profile* is the menu link with your first name (for example *Cliente* for the customer account).
 
 ## Future improvements
 
-- [ ] Edit the profile (name, address and phone)
 - [ ] An "in preparation" stage between confirmed and out for delivery, and a separate flow for store-pickup orders (today couriers also see them)
 - [ ] Automated tests for the API and the frontend
 - [ ] Online demo deployment

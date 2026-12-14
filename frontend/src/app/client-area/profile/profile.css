@@ -73,7 +73,7 @@
 }
 
 /* Destaque para o Tipo de Conta (Role) */
-.campo:last-child strong {
+.campo strong.role {
   text-transform: capitalize;
   background-color: #f1f5f9;
   padding: 4px 12px;
@@ -138,6 +138,21 @@
   color: var(--primary, #4f46e5);
 }
 
+/* Formulário de edição */
+.perfil-form {
+  padding: 24px 0 8px;
+}
+
+.perfil-form .full-width {
+  width: 100%;
+}
+
+.perfil-form .acoes {
+  display: flex;
+  justify-content: flex-end;
+  gap: 12px;
+}
+
 @media (max-width: 600px) {
   .profile-container {
     padding: 24px 16px;
@@ -160,5 +175,9 @@
 
   .perfil-links {
     grid-template-columns: 1fr;
+  }
+
+  .perfil-form .acoes button {
+    flex: 1;
   }
 }

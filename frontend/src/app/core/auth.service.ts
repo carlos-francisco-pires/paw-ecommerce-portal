@@ -16,6 +16,10 @@ export class AuthService {
   private roleSubject = new BehaviorSubject<string | null>(this.getRole());
   role$ = this.roleSubject.asObservable();
 
+  // Name of the logged-in user, shown in the navbar and updated after a profile edit
+  private nomeSubject = new BehaviorSubject<string | null>(localStorage.getItem('nome'));
+  nome$ = this.nomeSubject.asObservable();
+
   constructor(private http: HttpClient) {}
 
   login(credenciais: { email: string; password: string }) {
@@ -25,6 +29,7 @@ export class AuthService {
         localStorage.setItem('role', resposta.user.role);
         this.loggedInSubject.next(true);
         this.roleSubject.next(resposta.user.role);
+        this.atualizarNome(resposta.user.nome);
       }),
     );
   }
@@ -43,12 +48,24 @@ export class AuthService {
   logout() {
     localStorage.removeItem('token');
     localStorage.removeItem('role');
+    localStorage.removeItem('nome');
     this.loggedInSubject.next(false);
     this.roleSubject.next(null);
+    this.nomeSubject.next(null);
   }
 
   isLoggedIn(): boolean {
     return !!localStorage.getItem('token');
+  }
+
+  /** Stores the user's name so the navbar shows it (also after a profile edit). */
+  atualizarNome(nome: string | null | undefined) {
+    if (nome) {
+      localStorage.setItem('nome', nome);
+    } else {
+      localStorage.removeItem('nome');
+    }
+    this.nomeSubject.next(nome || null);
   }
 
   getRole(): string | null {

@@ -21,4 +21,8 @@ export class UserService {
   verMeu() {
     return this.http.get<any>(`${this.apiUrl}/me`);
   }
+
+  atualizarMeu(dados: { nome: string; telefone: string; morada: string }) {
+    return this.http.patch<any>(`${this.apiUrl}/me`, dados);
+  }
 }
