@@ -1,6 +1,7 @@
 import { Component, OnInit, ChangeDetectorRef } from '@angular/core';
 import { OrderService } from '../../shop/order';
 import { NotificationService } from '../../core/notification.service';
+import { ConfirmDialogService } from '../../shared/confirm-dialog/confirm-dialog.service';
 
 @Component({
   selector: 'app-manage-orders',
@@ -15,6 +16,7 @@ export class ManageOrders implements OnInit {
   constructor(
     private order: OrderService,
     private notification: NotificationService,
+    private confirmDialog: ConfirmDialogService,
     private cdr: ChangeDetectorRef,
   ) {}
 
@@ -48,5 +50,60 @@ export class ManageOrders implements OnInit {
         this.notification.error(err.error?.message || 'Erro ao confirmar encomenda');
       },
     });
+  }
+
+  // The buttons mirror the transitions the API allows for Store Staff
+  podeIniciarPreparacao(encomenda: any): boolean {
+    return encomenda.estado === 'confirmada';
+  }
+
+  podeMarcarEntregue(encomenda: any): boolean {
+    return (
+      encomenda.estado === 'em_preparacao' &&
+      encomenda.metodoEntrega?.nome === 'levantamento_loja'
+    );
+  }
+
+  iniciarPreparacao(encomenda: any) {
+    this.order.atualizarEstado(encomenda._id, 'em_preparacao').subscribe({
+      next: (atualizada) => {
+        this.notification.success('Encomenda em preparação');
+        this.atualizarLinha(atualizada);
+      },
+      error: (err) => {
+        this.notification.error(err.error?.message || 'Erro ao iniciar a preparação');
+      },
+    });
+  }
+
+  marcarEntregue(encomenda: any) {
+    this.confirmDialog
+      .ask({
+        title: 'Marcar como entregue',
+        message: `Confirmas que o cliente levantou a encomenda #${encomenda._id.slice(-6)} na loja? Esta ação não pode ser desfeita.`,
+        confirmText: 'Marcar como entregue',
+        cancelText: 'Voltar',
+      })
+      .subscribe((confirmado) => {
+        if (!confirmado) return;
+
+        this.order.atualizarEstado(encomenda._id, 'entregue').subscribe({
+          next: (atualizada) => {
+            this.notification.success('Encomenda entregue');
+            this.atualizarLinha(atualizada);
+          },
+          error: (err) => {
+            this.notification.error(err.error?.message || 'Erro ao marcar como entregue');
+          },
+        });
+      });
+  }
+
+  // Replace only the changed row; a new array makes mat-table render it again
+  private atualizarLinha(atualizada: any) {
+    this.encomendas = this.encomendas.map((encomenda) =>
+      encomenda._id === atualizada._id ? atualizada : encomenda,
+    );
+    this.cdr.detectChanges();
   }
 }

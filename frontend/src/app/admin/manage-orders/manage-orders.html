@@ -54,6 +54,25 @@
           >
             Confirmar
           </button>
+          <button
+            mat-raised-button
+            color="primary"
+            *ngIf="podeIniciarPreparacao(encomenda)"
+            (click)="iniciarPreparacao(encomenda)"
+          >
+            Iniciar preparação
+          </button>
+          <button
+            mat-raised-button
+            color="primary"
+            *ngIf="podeMarcarEntregue(encomenda)"
+            (click)="marcarEntregue(encomenda)"
+          >
+            Marcar como entregue
+          </button>
+          <span class="sem-acoes" *ngIf="encomenda.estado === 'em_preparacao' && !podeMarcarEntregue(encomenda)">
+            À espera de estafeta
+          </span>
         </td>
       </ng-container>
 
