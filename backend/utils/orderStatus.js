@@ -15,6 +15,15 @@ const TRANSICOES = {
 // em_entrega is set by a courier and cancelada by the customer (it restores stock).
 const ESTADOS_DEFINIDOS_PELA_LOJA = ["confirmada", "em_preparacao"];
 
+// Delivery methods that take the order to the customer's address (seen by couriers).
+// The other method, levantamento_loja, is collected at the store.
+const METODOS_ENTREGA_DOMICILIO = ["estafeta", "transportadora"];
+
+// Expects metodoEntrega to be populated
+function eEntregaAoDomicilio(encomenda) {
+  return METODOS_ENTREGA_DOMICILIO.includes(encomenda.metodoEntrega?.nome);
+}
+
 // Readable names for the error messages
 const NOMES_ESTADOS = {
   pendente: "pendente",
@@ -36,12 +45,17 @@ function validarTransicao(encomenda, novoEstado) {
     const para = NOMES_ESTADOS[novoEstado] || novoEstado;
     return `Não é possível passar uma encomenda ${de} para ${para}`;
   }
+  if (novoEstado === "em_entrega" && !eEntregaAoDomicilio(encomenda)) {
+    return "Só as encomendas com entrega ao domicílio podem ser entregues por um estafeta";
+  }
   return null;
 }
 
 module.exports = {
   TRANSICOES,
   ESTADOS_DEFINIDOS_PELA_LOJA,
+  METODOS_ENTREGA_DOMICILIO,
+  eEntregaAoDomicilio,
   podeTransitar,
   validarTransicao,
 };

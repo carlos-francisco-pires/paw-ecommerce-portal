@@ -5,6 +5,10 @@ const auth = require("../middleware/auth");
 const checkRole = require("../middleware/CheckRole");
 const requireApproved = require("../middleware/requireApproved");
 const Order = require("../models/Order");
+const {
+  METODOS_ENTREGA_DOMICILIO,
+  validarTransicao,
+} = require("../utils/orderStatus");
 
 /**
  * @swagger
@@ -165,7 +169,10 @@ router.delete(
  * @swagger
  * /api/deliveries/disponiveis:
  *   get:
- *     summary: Lista encomendas confirmadas ainda sem estafeta atribuído
+ *     summary: Lista as encomendas prontas a sair para entrega ao domicílio
+ *     description: >
+ *       Só encomendas em preparação, com entrega ao domicílio (estafeta ou transportadora)
+ *       e ainda sem estafeta. As encomendas de levantamento na loja nunca aparecem.
  *     tags: [Deliveries]
  *     security:
  *       - bearerAuth: []
@@ -182,9 +189,14 @@ router.get(
   requireApproved,
   async (req, res, next) => {
     try {
+      const metodosDomicilio = await DeliveryMethod.find({
+        nome: { $in: METODOS_ENTREGA_DOMICILIO },
+      }).select("_id");
+
       const encomendas = await Order.find({
-        estado: "confirmada",
+        estado: "em_preparacao",
         estafeta: null,
+        metodoEntrega: { $in: metodosDomicilio.map((metodo) => metodo._id) },
       })
         .populate("cliente", "nome morada telefone")
         .populate("itens.produto")
@@ -249,11 +261,15 @@ router.get(
  *       200:
  *         description: Encomenda aceite
  *       400:
- *         description: Estafeta já tem entrega ativa, ou encomenda indisponível
+ *         description: Estafeta já tem entrega ativa, ou a encomenda já tem estafeta
  *       403:
  *         description: Sem permissão ou conta de estafeta ainda não aprovada
  *       404:
  *         description: Encomenda não encontrada
+ *       409:
+ *         description: >
+ *           A encomenda não está em preparação ou não é de entrega ao domicílio
+ *           (transição de estado não permitida)
  */
 router.patch(
   "/:id/aceitar",
@@ -277,16 +293,33 @@ router.patch(
       if (!encomenda)
         return res.status(404).json({ message: "Encomenda não encontrada" });
 
-      if (encomenda.estado !== "confirmada" || encomenda.estafeta !== null) {
+      const erro = validarTransicao(encomenda, "em_entrega");
+      if (erro) {
+        return res.status(409).json({ message: erro });
+      }
+
+      if (encomenda.estafeta !== null) {
         return res
           .status(400)
           .json({ message: "Esta encomenda não está disponível" });
       }
 
-      encomenda.estafeta = req.user.id;
-      encomenda.estado = "em_entrega";
-      await encomenda.save();
-      res.json(encomenda);
+      // Only one courier can take the order, even if two accept at the same time
+      const aceite = await Order.findOneAndUpdate(
+        { _id: encomenda._id, estado: encomenda.estado, estafeta: null },
+        { $set: { estafeta: req.user.id, estado: "em_entrega" } },
+        { new: true }
+      )
+        .populate("itens.produto")
+        .populate("metodoEntrega");
+
+      if (!aceite) {
+        return res
+          .status(409)
+          .json({ message: "Esta encomenda já não está disponível" });
+      }
+
+      res.json(aceite);
     } catch (err) {
       next(err);
     }
@@ -316,6 +349,8 @@ router.patch(
  *           de estafeta ainda não aprovada
  *       404:
  *         description: Encomenda não encontrada
+ *       409:
+ *         description: A encomenda não está em entrega
  */
 router.patch(
   "/:id/entregar",
@@ -336,7 +371,7 @@ router.patch(
 
       if (encomenda.estado !== "em_entrega") {
         return res
-          .status(400)
+          .status(409)
           .json({ message: "Esta encomenda não está em entrega" });
       }
 
