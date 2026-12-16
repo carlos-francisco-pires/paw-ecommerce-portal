@@ -5,7 +5,8 @@
 const TRANSICOES = {
   pendente: ["confirmada", "cancelada"],
   confirmada: ["em_preparacao", "cancelada"],
-  em_preparacao: ["em_entrega"],
+  // em_entrega for home deliveries (courier); entregue for store pickup (staff)
+  em_preparacao: ["em_entrega", "entregue"],
   em_entrega: ["entregue"],
   entregue: [],
   cancelada: [],
@@ -13,7 +14,8 @@ const TRANSICOES = {
 
 // Statuses that Store Staff and the Administrator may set with PATCH /api/orders/:id/estado.
 // em_entrega is set by a courier and cancelada by the customer (it restores stock).
-const ESTADOS_DEFINIDOS_PELA_LOJA = ["confirmada", "em_preparacao"];
+// entregue is only allowed here for store-pickup orders (see validarTransicao).
+const ESTADOS_DEFINIDOS_PELA_LOJA = ["confirmada", "em_preparacao", "entregue"];
 
 // Delivery methods that take the order to the customer's address (seen by couriers).
 // The other method, levantamento_loja, is collected at the store.
@@ -38,8 +40,9 @@ function podeTransitar(estadoAtual, novoEstado) {
   return (TRANSICOES[estadoAtual] || []).includes(novoEstado);
 }
 
-// Returns an error message when the transition is not allowed, or null when it is
-function validarTransicao(encomenda, novoEstado) {
+// Returns an error message when the transition is not allowed, or null when it is.
+// papel is the role of the user making the change (cliente, loja, estafeta or admin).
+function validarTransicao(encomenda, novoEstado, papel) {
   if (!podeTransitar(encomenda.estado, novoEstado)) {
     const de = NOMES_ESTADOS[encomenda.estado] || encomenda.estado;
     const para = NOMES_ESTADOS[novoEstado] || novoEstado;
@@ -47,6 +50,15 @@ function validarTransicao(encomenda, novoEstado) {
   }
   if (novoEstado === "em_entrega" && !eEntregaAoDomicilio(encomenda)) {
     return "Só as encomendas com entrega ao domicílio podem ser entregues por um estafeta";
+  }
+  // Home deliveries can only be marked as delivered by the courier;
+  // store-pickup orders are closed by Store Staff or the Administrator
+  if (
+    novoEstado === "entregue" &&
+    eEntregaAoDomicilio(encomenda) &&
+    papel !== "estafeta"
+  ) {
+    return "As encomendas com entrega ao domicílio são entregues pelo estafeta";
   }
   return null;
 }

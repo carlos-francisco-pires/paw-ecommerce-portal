@@ -293,7 +293,7 @@ router.patch(
       if (!encomenda)
         return res.status(404).json({ message: "Encomenda não encontrada" });
 
-      const erro = validarTransicao(encomenda, "em_entrega");
+      const erro = validarTransicao(encomenda, "em_entrega", req.user.role);
       if (erro) {
         return res.status(409).json({ message: erro });
       }
@@ -359,7 +359,9 @@ router.patch(
   requireApproved,
   async (req, res, next) => {
     try {
-      const encomenda = await Order.findById(req.params.id);
+      const encomenda = await Order.findById(req.params.id).populate(
+        "metodoEntrega"
+      );
       if (!encomenda)
         return res.status(404).json({ message: "Encomenda não encontrada" });
 
@@ -369,10 +371,16 @@ router.patch(
           .json({ message: "Esta encomenda não está atribuída a ti" });
       }
 
+      // A courier only delivers orders that are out for delivery
       if (encomenda.estado !== "em_entrega") {
         return res
           .status(409)
           .json({ message: "Esta encomenda não está em entrega" });
+      }
+
+      const erro = validarTransicao(encomenda, "entregue", req.user.role);
+      if (erro) {
+        return res.status(409).json({ message: erro });
       }
 
       encomenda.estado = "entregue";

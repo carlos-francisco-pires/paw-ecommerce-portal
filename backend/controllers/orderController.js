@@ -297,7 +297,7 @@ exports.atualizarEstado = async (req, res, next) => {
       return res.status(404).json({ message: "Encomenda não encontrada" });
     }
 
-    const erro = validarTransicao(encomenda, estado);
+    const erro = validarTransicao(encomenda, estado, req.user.role);
     if (erro) {
       return res.status(409).json({ message: erro });
     }

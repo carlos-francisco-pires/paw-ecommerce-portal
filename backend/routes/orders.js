@@ -205,7 +205,7 @@ router.patch("/:id/cancelar", auth, orderController.cancelarEncomenda);
  *     description: >
  *       As transições permitidas estão definidas num único mapa (backend/utils/orderStatus.js):
  *       pendente → confirmada | cancelada; confirmada → em_preparacao | cancelada;
- *       em_preparacao → em_entrega (estafeta, entregas ao domicílio);
+ *       em_preparacao → em_entrega (estafeta, entregas ao domicílio) | entregue (loja, só levantamento na loja);
  *       em_entrega → entregue. Entregue e cancelada são estados finais.
  *       Por esta rota a loja pode definir os estados indicados no enum.
  *     tags: [Orders]
@@ -227,7 +227,7 @@ router.patch("/:id/cancelar", auth, orderController.cancelarEncomenda);
  *             properties:
  *               estado:
  *                 type: string
- *                 enum: [confirmada, em_preparacao]
+ *                 enum: [confirmada, em_preparacao, entregue]
  *                 example: em_preparacao
  *     responses:
  *       200:
@@ -239,7 +239,9 @@ router.patch("/:id/cancelar", auth, orderController.cancelarEncomenda);
  *       404:
  *         description: Encomenda não encontrada
  *       409:
- *         description: Transição de estado não permitida (por exemplo, encomenda cancelada ou entregue) ou o estado mudou entretanto
+ *         description: >
+ *           Transição de estado não permitida (por exemplo, encomenda cancelada ou entregue,
+ *           ou entrega ao domicílio marcada como entregue pela loja) ou o estado mudou entretanto
  */
 router.patch(
   "/:id/estado",
