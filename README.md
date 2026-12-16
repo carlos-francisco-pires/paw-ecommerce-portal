@@ -25,7 +25,7 @@ The application supports four user roles (customer, store staff, delivery courie
 - Compare products side by side
 - Shopping cart that keeps each product configuration on its own line (with its options and price) and never goes above the available stock
 - Checkout with a choice of delivery method (login required; after logging in you return to the checkout, and a confirmation shows the order number with a link to My Orders)
-- Follow the status and delivery method of their orders (prices in euros, plain-word labels such as "Em preparação") and cancel an order (after confirming in a dialog) while it is pending, or up to 10 minutes after the store confirms it
+- Follow the status and delivery method of their orders (prices in euros, plain-word labels such as "Em preparação") and cancel an order (after confirming in a dialog) while it is pending, or up to 10 minutes after the store confirms it (as long as its preparation has not started)
 - View and edit their profile (name, phone and address; the email and account type cannot be changed there) and change their password
 - Personal dashboard: number of orders and most purchased products
 
@@ -33,12 +33,12 @@ The application supports four user roles (customer, store staff, delivery courie
 - Manage products (with a featured image and up to 3 extra images, plus configurable options), categories and delivery methods
 - Search and page through all products; replace a product's images when editing it (the old files are deleted)
 - Categories, delivery methods and products still in use cannot be deleted (the API returns 409); delivery methods can be deactivated instead, which hides them from the checkout
-- See all orders, with the customer's name and email, and confirm pending ones
+- See all orders, with the customer's name and email; confirm pending ones, start the preparation of confirmed ones (*Iniciar preparação*) and mark store-pickup orders as delivered when the customer collects them (*Marcar como entregue*, after a confirmation dialog)
 - Store dashboard: total orders and best-selling products
 
 **Delivery couriers**
 - New courier accounts must be approved by an administrator before they can log in or use any courier endpoint
-- See the confirmed orders waiting for a courier, accept one (one delivery at a time) and mark it as delivered
+- See the home-delivery orders that are in preparation and waiting for a courier (store-pickup orders never appear), accept one (one delivery at a time) and mark it as delivered
 - Courier dashboard: completed deliveries and the delivery fees earned
 
 **Administrators**
@@ -50,7 +50,7 @@ The application supports four user roles (customer, store staff, delivery courie
 
 **Small screens:** at 960 px and below the navbar shows only the store name and a menu button that opens the same links as on desktop (the menu closes after you pick a page). No page scrolls sideways at 375 px; wide tables (comparison, management screens and dashboards) scroll inside their own container.
 
-**Order lifecycle:** pending → confirmed (by the store) → out for delivery (accepted by a courier) → delivered, or cancelled by the customer
+**Order lifecycle:** pending → confirmed (by the store) → in preparation (by the store) → out for delivery (accepted by a courier, home deliveries only) → delivered. Store-pickup orders go from in preparation straight to delivered, marked by the store. The customer can cancel while the order is pending or confirmed. The allowed status changes are defined in one place (`backend/utils/orderStatus.js`), and the API answers `409 Conflict` to any other change, for example on a cancelled or delivered order.
 
 **Stock:** stock is reserved with an atomic conditional update, so simultaneous orders can never sell more units than exist. If any item of an order has no stock, the order fails and the stock already reserved for its other items is given back. Cancelling an order restores the stock of every item.
 
@@ -79,6 +79,7 @@ paw-ecommerce-portal/
 │   ├── routes/         # API endpoints, documented with Swagger
 │   ├── seed/           # Demo data script and its sample images
 │   ├── uploads/        # Product images (not versioned)
+│   ├── utils/          # Shared rules (allowed order status changes)
 │   └── server.js
 ├── docs/screenshots/   # Images used in this README
 └── frontend/           # Angular single-page application
@@ -152,7 +153,6 @@ Open `http://localhost:4200` in your browser.
 
 ## Future improvements
 
-- [ ] An "in preparation" stage between confirmed and out for delivery, and a separate flow for store-pickup orders (today couriers also see them)
 - [ ] Automated tests for the API and the frontend
 - [ ] Online demo deployment
 - [ ] Deactivate a product (hide it from the shop) instead of only setting its stock to 0 when it is part of orders

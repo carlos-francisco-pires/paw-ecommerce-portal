@@ -2,6 +2,11 @@ const mongoose = require("mongoose");
 const Order = require("../models/Order");
 const Product = require("../models/Product");
 const DeliveryMethod = require("../models/DeliveryMethod");
+const {
+  ESTADOS_DEFINIDOS_PELA_LOJA,
+  podeTransitar,
+  validarTransicao,
+} = require("../utils/orderStatus");
 
 exports.listarEncomendas = async (req, res, next) => {
   try {
@@ -195,9 +200,9 @@ exports.confirmarEncomenda = async (req, res, next) => {
       return res.status(404).json({ message: "Encomenda não encontrada" });
     }
 
-    if (encomenda.estado !== "pendente") {
+    if (!podeTransitar(encomenda.estado, "confirmada")) {
       return res
-        .status(400)
+        .status(409)
         .json({ message: "Esta encomenda já não está pendente" });
     }
 
@@ -224,6 +229,12 @@ exports.cancelarEncomenda = async (req, res, next) => {
         .json({ message: "Não podes cancelar uma encomenda que não é tua" });
     }
 
+    if (!podeTransitar(encomenda.estado, "cancelada")) {
+      return res
+        .status(409)
+        .json({ message: "O estado da encomenda não permite cancelar" });
+    }
+
     if (encomenda.estado === "confirmada") {
       const dezMinutosEmMs = 10 * 60 * 1000;
       const tempoPassado =
@@ -234,10 +245,6 @@ exports.cancelarEncomenda = async (req, res, next) => {
           .status(400)
           .json({ message: "Já se passaram mais de 10 minutos" });
       }
-    } else if (encomenda.estado !== "pendente") {
-      return res
-        .status(400)
-        .json({ message: "O estado da encomenda não permite cancelar" });
     }
 
     // Change the state only if nobody changed it meanwhile, so that two
@@ -263,6 +270,60 @@ exports.cancelarEncomenda = async (req, res, next) => {
     }
 
     return res.json(cancelada);
+  } catch (err) {
+    next(err);
+  }
+};
+
+// Store Staff and the Administrator move an order to another status.
+// Allowed changes come from the shared map in utils/orderStatus.js.
+exports.atualizarEstado = async (req, res, next) => {
+  try {
+    if (!mongoose.isValidObjectId(req.params.id)) {
+      return res.status(400).json({ message: "ID de encomenda inválido" });
+    }
+
+    const { estado } = req.body;
+    if (!ESTADOS_DEFINIDOS_PELA_LOJA.includes(estado)) {
+      return res.status(400).json({
+        message: `Estado inválido. A loja só pode definir: ${ESTADOS_DEFINIDOS_PELA_LOJA.join(", ")}`,
+      });
+    }
+
+    const encomenda = await Order.findById(req.params.id).populate(
+      "metodoEntrega"
+    );
+    if (!encomenda) {
+      return res.status(404).json({ message: "Encomenda não encontrada" });
+    }
+
+    const erro = validarTransicao(encomenda, estado, req.user.role);
+    if (erro) {
+      return res.status(409).json({ message: erro });
+    }
+
+    const alteracoes = { estado };
+    if (estado === "confirmada") {
+      alteracoes.dataConfirmacao = new Date();
+    }
+
+    // Only update if nobody changed the status meanwhile
+    const atualizada = await Order.findOneAndUpdate(
+      { _id: encomenda._id, estado: encomenda.estado },
+      { $set: alteracoes },
+      { new: true }
+    )
+      .populate("cliente", "nome email")
+      .populate("itens.produto")
+      .populate("metodoEntrega");
+
+    if (!atualizada) {
+      return res
+        .status(409)
+        .json({ message: "O estado da encomenda mudou entretanto, tenta de novo" });
+    }
+
+    res.json(atualizada);
   } catch (err) {
     next(err);
   }

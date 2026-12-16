@@ -154,8 +154,8 @@ router.get("/:id", auth, async (req, res, next) => {
  *     responses:
  *       200:
  *         description: Encomenda confirmada
- *       400:
- *         description: Esta encomenda já não está pendente
+ *       409:
+ *         description: Esta encomenda já não está pendente (transição de estado não permitida)
  *       404:
  *         description: Encomenda não encontrada
  */
@@ -185,14 +185,69 @@ router.patch(
  *       200:
  *         description: Encomenda cancelada com sucesso e stock de cada item reposto
  *       400:
- *         description: Já passaram mais de 10 minutos, ou estado não permite cancelar
+ *         description: Já passaram mais de 10 minutos desde a confirmação
  *       403:
  *         description: A encomenda não pertence a este cliente
  *       404:
  *         description: Encomenda não encontrada
  *       409:
- *         description: O estado da encomenda mudou entretanto (por exemplo, já foi cancelada noutro pedido)
+ *         description: >
+ *           O estado atual não permite cancelar (por exemplo, já em preparação, entregue ou cancelada),
+ *           ou o estado mudou entretanto noutro pedido
  */
 router.patch("/:id/cancelar", auth, orderController.cancelarEncomenda);
+
+/**
+ * @swagger
+ * /api/orders/{id}/estado:
+ *   patch:
+ *     summary: Muda o estado de uma encomenda (loja e admin)
+ *     description: >
+ *       As transições permitidas estão definidas num único mapa (backend/utils/orderStatus.js):
+ *       pendente → confirmada | cancelada; confirmada → em_preparacao | cancelada;
+ *       em_preparacao → em_entrega (estafeta, entregas ao domicílio) | entregue (loja, só levantamento na loja);
+ *       em_entrega → entregue. Entregue e cancelada são estados finais.
+ *       Por esta rota a loja pode definir os estados indicados no enum.
+ *     tags: [Orders]
+ *     security:
+ *       - bearerAuth: []
+ *     parameters:
+ *       - in: path
+ *         name: id
+ *         required: true
+ *         schema:
+ *           type: string
+ *     requestBody:
+ *       required: true
+ *       content:
+ *         application/json:
+ *           schema:
+ *             type: object
+ *             required: [estado]
+ *             properties:
+ *               estado:
+ *                 type: string
+ *                 enum: [confirmada, em_preparacao, entregue]
+ *                 example: em_preparacao
+ *     responses:
+ *       200:
+ *         description: Estado atualizado (devolve a encomenda)
+ *       400:
+ *         description: ID inválido ou estado que a loja não pode definir
+ *       403:
+ *         description: Sem permissão (só loja e admin)
+ *       404:
+ *         description: Encomenda não encontrada
+ *       409:
+ *         description: >
+ *           Transição de estado não permitida (por exemplo, encomenda cancelada ou entregue,
+ *           ou entrega ao domicílio marcada como entregue pela loja) ou o estado mudou entretanto
+ */
+router.patch(
+  "/:id/estado",
+  auth,
+  checkRole(["loja", "admin"]),
+  orderController.atualizarEstado
+);
 
 module.exports = router;
