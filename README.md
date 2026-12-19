@@ -73,10 +73,10 @@ Taken with the demo data from `npm run seed` (see [Getting started](#getting-sta
 ```
 paw-ecommerce-portal/
 ├── backend/            # REST API (Node.js + Express)
-│   ├── controllers/
-│   ├── middleware/     # JWT authentication and role checks
+│   ├── controllers/    # Business logic for each resource
+│   ├── middleware/     # JWT authentication, role checks, uploads and the central error handler
 │   ├── models/         # Mongoose models (User, Product, Order, ...)
-│   ├── routes/         # API endpoints, documented with Swagger
+│   ├── routes/         # URL-to-controller mapping, documented with Swagger
 │   ├── seed/           # Demo data script and its sample images
 │   ├── uploads/        # Product images (not versioned)
 │   ├── utils/          # Shared rules (allowed order status changes)
@@ -125,6 +125,8 @@ npm run dev
 ```
 
 The API runs at `http://localhost:3000` and the interactive documentation is available at `http://localhost:3000/api-docs`.
+
+Errors always come back as JSON with a `message`: invalid data returns `400` (validation errors also list each `campo` and its `mensagem`), duplicate values return `409`, and unexpected errors return `500` with a generic message while the details stay in the server log.
 
 ### 4. Frontend
 

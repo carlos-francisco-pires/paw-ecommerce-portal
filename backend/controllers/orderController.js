@@ -328,3 +328,30 @@ exports.atualizarEstado = async (req, res, next) => {
     next(err);
   }
 };
+
+exports.obterEncomenda = async (req, res, next) => {
+  try {
+    if (!mongoose.isValidObjectId(req.params.id)) {
+      return res.status(400).json({ message: "ID de encomenda inválido" });
+    }
+
+    const compra = await Order.findById(req.params.id)
+      .populate("itens.produto")
+      .populate("metodoEntrega");
+    if (!compra)
+      return res.status(404).json({ message: "Compra não encontrada" });
+
+    // Only the owner, store staff and admins may see an order (prevents IDOR)
+    const isOwner = compra.cliente.toString() === req.user.id;
+    const isStaff = ["loja", "admin"].includes(req.user.role);
+    if (!isOwner && !isStaff) {
+      return res
+        .status(403)
+        .json({ message: "Não tens permissão para ver esta encomenda" });
+    }
+
+    res.json(compra);
+  } catch (err) {
+    next(err);
+  }
+};
