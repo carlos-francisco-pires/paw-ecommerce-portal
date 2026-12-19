@@ -60,6 +60,7 @@ exports.obterProduto = async (req, res, next) => {
 };
 
 exports.criarProduto = async (req, res, next) => {
+  const novosFicheiros = ficheirosDoPedido(req);
   try {
     const dados = { ...req.body };
 
@@ -72,7 +73,14 @@ exports.criarProduto = async (req, res, next) => {
       );
     }
     if (dados.opcoesConfiguracao) {
-      dados.opcoesConfiguracao = JSON.parse(dados.opcoesConfiguracao);
+      try {
+        dados.opcoesConfiguracao = JSON.parse(dados.opcoesConfiguracao);
+      } catch {
+        await apagarFicheiros(novosFicheiros);
+        return res
+          .status(400)
+          .json({ message: "Opções de configuração inválidas" });
+      }
     }
     if (dados.configuravel !== undefined) {
       dados.configuravel = dados.configuravel === "true";
@@ -81,6 +89,8 @@ exports.criarProduto = async (req, res, next) => {
     const produto = await Product.create(dados);
     res.status(201).json(produto);
   } catch (err) {
+    // A rejected product must not leave its uploaded images behind
+    await apagarFicheiros(novosFicheiros);
     next(err);
   }
 };
@@ -127,8 +137,10 @@ exports.atualizarProduto = async (req, res, next) => {
       ficheirosAntigos.push(...(atual.imagensAdicionais || []));
     }
 
+    // runValidators: updates follow the same schema rules as creation
     const produto = await Product.findByIdAndUpdate(req.params.id, dados, {
       new: true,
+      runValidators: true,
     });
 
     // Old files are only removed once the product points to the new ones,

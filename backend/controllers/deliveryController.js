@@ -29,7 +29,8 @@ exports.atualizarMetodo = async (req, res, next) => {
     const metodo = await DeliveryMethod.findByIdAndUpdate(
       req.params.id,
       req.body,
-      { new: true }
+      // runValidators: updates follow the same schema rules as creation
+      { new: true, runValidators: true }
     );
     if (!metodo)
       return res.status(404).json({ message: "Método não encontrado" });

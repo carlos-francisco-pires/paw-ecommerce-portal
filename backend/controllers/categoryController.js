@@ -38,7 +38,8 @@ exports.atualizarCategoria = async (req, res, next) => {
     const categoria = await Category.findByIdAndUpdate(
       req.params.id,
       req.body,
-      { new: true }
+      // runValidators: updates follow the same schema rules as creation
+      { new: true, runValidators: true }
     );
     if (!categoria)
       return res.status(404).json({ message: "Categoria não encontrada" });

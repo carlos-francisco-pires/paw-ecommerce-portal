@@ -20,6 +20,8 @@ exports.atualizarLoja = async (req, res, next) => {
     const loja = await Store.findOneAndUpdate({}, dados, {
       new: true,
       upsert: true,
+      // runValidators: updates follow the same schema rules as creation
+      runValidators: true,
     });
     res.json(loja);
   } catch (err) {
