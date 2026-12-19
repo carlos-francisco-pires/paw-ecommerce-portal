@@ -1,7 +1,5 @@
 const express = require("express");
-const mongoose = require("mongoose");
 const router = express.Router();
-const Order = require("../models/Order");
 const auth = require("../middleware/auth");
 const orderController = require("../controllers/orderController");
 const checkRole = require("../middleware/CheckRole");
@@ -110,32 +108,7 @@ router.get(
  *       404:
  *         description: Encomenda não encontrada
  */
-router.get("/:id", auth, async (req, res, next) => {
-  try {
-    if (!mongoose.isValidObjectId(req.params.id)) {
-      return res.status(400).json({ message: "ID de encomenda inválido" });
-    }
-
-    const compra = await Order.findById(req.params.id)
-      .populate("itens.produto")
-      .populate("metodoEntrega");
-    if (!compra)
-      return res.status(404).json({ message: "Compra não encontrada" });
-
-    // Only the owner, store staff and admins may see an order (prevents IDOR)
-    const isOwner = compra.cliente.toString() === req.user.id;
-    const isStaff = ["loja", "admin"].includes(req.user.role);
-    if (!isOwner && !isStaff) {
-      return res
-        .status(403)
-        .json({ message: "Não tens permissão para ver esta encomenda" });
-    }
-
-    res.json(compra);
-  } catch (err) {
-    next(err);
-  }
-});
+router.get("/:id", auth, orderController.obterEncomenda);
 
 /**
  * @swagger

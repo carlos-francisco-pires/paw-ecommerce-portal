@@ -1,6 +1,6 @@
 const express = require("express");
 const router = express.Router();
-const Store = require("../models/Store");
+const storeController = require("../controllers/storeController");
 const auth = require("../middleware/auth");
 const checkRole = require("../middleware/CheckRole");
 const { upload } = require("../middleware/upload");
@@ -16,14 +16,7 @@ const { upload } = require("../middleware/upload");
  *       200:
  *         description: Dados da loja
  */
-router.get("/", async (req, res, next) => {
-  try {
-    const loja = await Store.findOne();
-    res.json(loja);
-  } catch (err) {
-    next(err);
-  }
-});
+router.get("/", storeController.obterLoja);
 
 /**
  * @swagger
@@ -58,23 +51,7 @@ router.put(
   auth,
   checkRole(["loja", "admin"]),
   upload.single("logotipo"),
-  async (req, res, next) => {
-    try {
-      const dados = { ...req.body };
-
-      if (req.file) {
-        dados.logotipo = `/uploads/${req.file.filename}`;
-      }
-
-      const loja = await Store.findOneAndUpdate({}, dados, {
-        new: true,
-        upsert: true,
-      });
-      res.json(loja);
-    } catch (err) {
-      next(err);
-    }
-  }
+  storeController.atualizarLoja
 );
 
 module.exports = router;
