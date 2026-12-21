@@ -79,8 +79,10 @@ paw-ecommerce-portal/
 │   ├── routes/         # URL-to-controller mapping, documented with Swagger
 │   ├── seed/           # Demo data script and its sample images
 │   ├── uploads/        # Product images (not versioned)
+│   ├── tests/          # API tests (Node test runner + supertest + in-memory MongoDB)
 │   ├── utils/          # Shared rules (allowed order status changes)
-│   └── server.js
+│   ├── app.js          # Express app (routes and middleware, no listen)
+│   └── server.js       # Connects to MongoDB and starts the app
 ├── docs/screenshots/   # Images used in this README
 └── frontend/           # Angular single-page application
     └── src/app/
@@ -128,6 +130,15 @@ The API runs at `http://localhost:3000` and the interactive documentation is ava
 
 Errors always come back as JSON with a `message`: invalid data returns `400` (validation errors also list each `campo` and its `mensagem`), duplicate values return `409`, and unexpected errors return `500` with a generic message while the details stay in the server log.
 
+### Run the API tests
+
+```bash
+cd backend
+npm test
+```
+
+The tests use the built-in Node test runner with [supertest](https://github.com/ladjs/supertest) and run against an in-memory MongoDB started by [mongodb-memory-server](https://github.com/typegoose/mongodb-memory-server), so they never read `.env` or touch your database. They cover registration, login, courier approval, role checks, server-side order totals, order privacy and stock changes (placing, failing and cancelling orders). The first run downloads a MongoDB binary (about 100 MB) into the npm cache; after that the suite takes a few seconds.
+
 ### 4. Frontend
 
 In a second terminal:
@@ -155,7 +166,7 @@ Open `http://localhost:4200` in your browser.
 
 ## Future improvements
 
-- [ ] Automated tests for the API and the frontend
+- [ ] Automated tests for the frontend and for the remaining API routes (products, store, deliveries)
 - [ ] Online demo deployment
 - [ ] Deactivate a product (hide it from the shop) instead of only setting its stock to 0 when it is part of orders
 
