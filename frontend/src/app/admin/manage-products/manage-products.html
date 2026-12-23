@@ -100,13 +100,13 @@
             <div class="miniaturas">
               <img
                 *ngIf="produtoEmEdicao.imagemDestaque"
-                [src]="urlBase + produtoEmEdicao.imagemDestaque"
+                [src]="produtoEmEdicao.imagemDestaque | imageUrl"
                 alt="Imagem destaque atual"
                 class="miniatura destaque"
               />
               <img
                 *ngFor="let imagem of produtoEmEdicao.imagensAdicionais"
-                [src]="urlBase + imagem"
+                [src]="imagem | imageUrl"
                 alt="Imagem adicional atual"
                 class="miniatura"
               />

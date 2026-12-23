@@ -21,7 +21,7 @@
 
         <div class="logotipo-atual" *ngIf="logotipoAtual">
           <p>Logotipo atual:</p>
-          <img [src]="'http://localhost:3000' + logotipoAtual" class="logotipo-preview" />
+          <img [src]="logotipoAtual | imageUrl" class="logotipo-preview" />
         </div>
 
         <div class="upload-linha">

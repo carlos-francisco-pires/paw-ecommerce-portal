@@ -13,7 +13,7 @@
           <!-- Imagem principal -->
           <img
             *ngIf="produto.imagemDestaque"
-            [src]="'http://localhost:3000' + produto.imagemDestaque"
+            [src]="produto.imagemDestaque | imageUrl"
             [class.selecionada]="imagemAtual === produto.imagemDestaque"
             (click)="selecionarImagem(produto.imagemDestaque)"
             alt="{{ produto.nome }}"
@@ -22,7 +22,7 @@
           <!-- Imagens adicionais -->
           <img
             *ngFor="let imagem of produto.imagensAdicionais"
-            [src]="'http://localhost:3000' + imagem"
+            [src]="imagem | imageUrl"
             [class.selecionada]="imagemAtual === imagem"
             (click)="selecionarImagem(imagem)"
             alt="{{ produto.nome }}"
@@ -31,7 +31,7 @@
 
         <!-- Imagem grande -->
         <div class="imagem-principal" *ngIf="imagemAtual">
-          <img [src]="'http://localhost:3000' + imagemAtual" alt="{{ produto.nome }}" />
+          <img [src]="imagemAtual | imageUrl" alt="{{ produto.nome }}" />
         </div>
       </div>
 

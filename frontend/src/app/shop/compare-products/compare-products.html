@@ -29,7 +29,7 @@
           <td *ngFor="let produto of produtos">
             <img
               *ngIf="produto.imagemDestaque"
-              [src]="'http://localhost:3000' + produto.imagemDestaque"
+              [src]="produto.imagemDestaque | imageUrl"
               class="imagem-comparacao"
             />
           </td>
