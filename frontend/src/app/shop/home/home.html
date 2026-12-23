@@ -63,7 +63,7 @@
     >
       <img
         *ngIf="produto.imagemDestaque"
-        [src]="'http://localhost:3000' + produto.imagemDestaque"
+        [src]="produto.imagemDestaque | imageUrl"
         class="produto-imagem-card"
       />
       <mat-card-header>

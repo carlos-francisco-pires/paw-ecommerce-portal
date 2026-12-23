@@ -39,7 +39,6 @@ export class ManageProducts implements OnInit {
   imagensAdicionaisSelecionadas: File[] = [];
   opcoesConfiguracao: { nome: string; valores: { nome: string; precoExtra: number }[] }[] = [];
   produtoEmEdicao: any = null;
-  urlBase = 'http://localhost:3000';
 
   @ViewChild('inputDestaque') inputDestaque?: ElementRef<HTMLInputElement>;
   @ViewChild('inputAdicionais') inputAdicionais?: ElementRef<HTMLInputElement>;

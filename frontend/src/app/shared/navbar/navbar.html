@@ -1,6 +1,6 @@
 <mat-toolbar color="primary" class="navbar">
   <a routerLink="/" class="logo">
-    <img *ngIf="logotipoLoja" [src]="'http://localhost:3000' + logotipoLoja" class="logo-imagem" [alt]="nomeLoja" />
+    <img *ngIf="logotipoLoja" [src]="logotipoLoja | imageUrl" class="logo-imagem" [alt]="nomeLoja" />
     <span *ngIf="!logotipoLoja">{{ nomeLoja }}</span>
   </a>
 

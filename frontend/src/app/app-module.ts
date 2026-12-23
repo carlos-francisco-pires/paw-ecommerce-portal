@@ -48,6 +48,7 @@ import { DashboardCliente } from './client-area/dashboard-cliente/dashboard-clie
 import { CompareProducts } from './shop/compare-products/compare-products';
 import { Profile } from './client-area/profile/profile';
 import { LabelPipe } from './shared/labels';
+import { ImageUrlPipe } from './shared/image-url';
 import { ConfirmDialog } from './shared/confirm-dialog/confirm-dialog';
 
 // Register the Portuguese (Portugal) locale once, so pipes such as `currency`
@@ -80,6 +81,7 @@ registerLocaleData(localePt);
     CompareProducts,
     Profile,
     LabelPipe,
+    ImageUrlPipe,
     ConfirmDialog,
   ],
   imports: [
