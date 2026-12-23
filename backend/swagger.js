@@ -1,5 +1,9 @@
 const swaggerJSDoc = require("swagger-jsdoc");
 
+// Public address of the API, used by the "Try it out" requests in Swagger.
+// Set API_PUBLIC_URL when the backend runs behind another host name or port.
+const API_PUBLIC_URL = process.env.API_PUBLIC_URL || "http://localhost:3000";
+
 const options = {
   definition: {
     openapi: "3.0.0",
@@ -12,7 +16,7 @@ const options = {
         "409 para valores duplicados ou conflitos e 500 com uma mensagem genérica " +
         "(os detalhes ficam só no log do servidor).",
     },
-    servers: [{ url: "http://localhost:3000" }],
+    servers: [{ url: API_PUBLIC_URL }],
     components: {
       securitySchemes: {
         bearerAuth: {

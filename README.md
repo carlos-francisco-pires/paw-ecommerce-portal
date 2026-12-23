@@ -107,7 +107,7 @@ npm install
 cp .env.example .env      # on Windows: copy .env.example .env
 ```
 
-Fill in the values in `.env` (MongoDB connection string, a JWT secret and, if the frontend does not run on `http://localhost:4200`, `FRONTEND_URL`).
+Fill in the values in `.env` (MongoDB connection string, a JWT secret and, if the frontend does not run on `http://localhost:4200`, `FRONTEND_URL`; `API_PUBLIC_URL` only when the API is not reached at `http://localhost:3000`).
 
 ### 2. Load the demo data
 
@@ -150,6 +150,19 @@ npm start
 ```
 
 Open `http://localhost:4200` in your browser.
+
+### Configuration per environment
+
+The same code runs locally and on a server; only the configuration changes.
+
+| Where | Local development | Production |
+|---|---|---|
+| Frontend API address | `src/app/environments/environment.ts` (`http://localhost:3000/api`), used by `npm start` | `environment.prod.ts` (`/api`), swapped in by `ng build` (production configuration) |
+| Product images and store logo | Built from the same `apiUrl` (without `/api`) by the `imageUrl` pipe | Same pipe, so they load from the page's own origin |
+| Swagger *Try it out* | `http://localhost:3000` | `API_PUBLIC_URL` in the backend environment |
+| Allowed frontend origin (CORS) | `http://localhost:4200` | `FRONTEND_URL` in the backend environment |
+
+The production `apiUrl` is relative: the host that serves the frontend must forward `/api` and `/uploads` to the backend (a reverse proxy or a rewrite rule), so no server address is written in the code.
 
 ### Demo accounts
 
