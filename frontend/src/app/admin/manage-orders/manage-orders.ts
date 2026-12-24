@@ -2,6 +2,7 @@ import { Component, OnInit, ChangeDetectorRef } from '@angular/core';
 import { OrderService } from '../../shop/order';
 import { NotificationService } from '../../core/notification.service';
 import { ConfirmDialogService } from '../../shared/confirm-dialog/confirm-dialog.service';
+import { Order } from '../../models';
 
 @Component({
   selector: 'app-manage-orders',
@@ -10,7 +11,7 @@ import { ConfirmDialogService } from '../../shared/confirm-dialog/confirm-dialog
   templateUrl: './manage-orders.html',
 })
 export class ManageOrders implements OnInit {
-  encomendas: any[] = [];
+  encomendas: Order[] = [];
   carregando = true;
 
   constructor(
@@ -53,18 +54,18 @@ export class ManageOrders implements OnInit {
   }
 
   // The buttons mirror the transitions the API allows for Store Staff
-  podeIniciarPreparacao(encomenda: any): boolean {
+  podeIniciarPreparacao(encomenda: Order): boolean {
     return encomenda.estado === 'confirmada';
   }
 
-  podeMarcarEntregue(encomenda: any): boolean {
+  podeMarcarEntregue(encomenda: Order): boolean {
     return (
       encomenda.estado === 'em_preparacao' &&
       encomenda.metodoEntrega?.nome === 'levantamento_loja'
     );
   }
 
-  iniciarPreparacao(encomenda: any) {
+  iniciarPreparacao(encomenda: Order) {
     this.order.atualizarEstado(encomenda._id, 'em_preparacao').subscribe({
       next: (atualizada) => {
         this.notification.success('Encomenda em preparação');
@@ -76,7 +77,7 @@ export class ManageOrders implements OnInit {
     });
   }
 
-  marcarEntregue(encomenda: any) {
+  marcarEntregue(encomenda: Order) {
     this.confirmDialog
       .ask({
         title: 'Marcar como entregue',
@@ -100,7 +101,7 @@ export class ManageOrders implements OnInit {
   }
 
   // Replace only the changed row; a new array makes mat-table render it again
-  private atualizarLinha(atualizada: any) {
+  private atualizarLinha(atualizada: Order) {
     this.encomendas = this.encomendas.map((encomenda) =>
       encomenda._id === atualizada._id ? atualizada : encomenda,
     );

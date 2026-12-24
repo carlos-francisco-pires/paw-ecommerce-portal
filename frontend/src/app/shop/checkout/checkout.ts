@@ -1,9 +1,10 @@
 import { Component, OnInit, OnDestroy, ChangeDetectorRef } from '@angular/core';
 import { Subscription } from 'rxjs';
 import { FormGroup, FormControl, Validators } from '@angular/forms';
-import { CartService } from '../cart';
+import { CartService, ItemCarrinho } from '../cart';
 import { OrderService } from '../order';
 import { DeliveryService } from '../delivery';
+import { DeliveryMethod } from '../../models';
 
 @Component({
   selector: 'app-checkout',
@@ -12,8 +13,8 @@ import { DeliveryService } from '../delivery';
   templateUrl: './checkout.html',
 })
 export class Checkout implements OnInit, OnDestroy {
-  itens: any[] = [];
-  metodosEntrega: any[] = [];
+  itens: ItemCarrinho[] = [];
+  metodosEntrega: DeliveryMethod[] = [];
   erro = '';
   // Short order number shown after a successful order (same format as My Orders).
   numeroEncomenda: string | null = null;
@@ -40,7 +41,7 @@ export class Checkout implements OnInit, OnDestroy {
       next: (resposta) => {
         console.log('Métodos de entrega recebidos:', resposta);
         // The API refuses orders with an inactive method, so do not offer them
-        this.metodosEntrega = resposta.filter((m: any) => m.ativo !== false);
+        this.metodosEntrega = resposta.filter((m) => m.ativo !== false);
         this.cdr.detectChanges();
       },
       error: (err) => {

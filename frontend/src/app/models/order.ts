@@ -4,12 +4,7 @@ import { Product } from './product';
 import { UserSummary } from './user';
 
 export type OrderStatus =
-  | 'pendente'
-  | 'confirmada'
-  | 'em_preparacao'
-  | 'em_entrega'
-  | 'entregue'
-  | 'cancelada';
+  'pendente' | 'confirmada' | 'em_preparacao' | 'em_entrega' | 'entregue' | 'cancelada';
 
 export interface ChosenOption {
   nome: string;
@@ -39,7 +34,7 @@ export interface Order extends MongoDocument {
 // Body sent to POST /api/orders (the server calculates prices and totals)
 export interface OrderInput {
   itens: {
-    produto: string;
+    produtoId: string;
     quantidade: number;
     configuracaoEscolhida: ChosenOption[];
   }[];

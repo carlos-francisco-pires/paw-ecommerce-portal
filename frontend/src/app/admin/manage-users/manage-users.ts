@@ -1,6 +1,7 @@
 import { Component, OnInit, ChangeDetectorRef } from '@angular/core';
 import { UserService } from '../user';
 import { NotificationService } from '../../core/notification.service';
+import { User } from '../../models';
 
 @Component({
   selector: 'app-manage-users',
@@ -9,7 +10,7 @@ import { NotificationService } from '../../core/notification.service';
   templateUrl: './manage-users.html',
 })
 export class ManageUsers implements OnInit {
-  utilizadores: any[] = [];
+  utilizadores: User[] = [];
   carregando = true;
 
   constructor(

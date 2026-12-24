@@ -2,6 +2,7 @@ import { Component, OnInit, ChangeDetectorRef } from '@angular/core';
 import { OrderService } from '../../shop/order';
 import { NotificationService } from '../../core/notification.service';
 import { ConfirmDialogService } from '../../shared/confirm-dialog/confirm-dialog.service';
+import { Order } from '../../models';
 
 @Component({
   selector: 'app-my-orders',
@@ -10,7 +11,7 @@ import { ConfirmDialogService } from '../../shared/confirm-dialog/confirm-dialog
   templateUrl: './my-orders.html',
 })
 export class MyOrders implements OnInit {
-  encomendas: any[] = [];
+  encomendas: Order[] = [];
   carregando = true;
 
   constructor(
@@ -40,7 +41,7 @@ export class MyOrders implements OnInit {
     });
   }
 
-  podeCancel(encomenda: any): boolean {
+  podeCancel(encomenda: Order): boolean {
     if (encomenda.estado === 'pendente') {
       return true;
     }

@@ -4,6 +4,7 @@ import { UserService } from '../../admin/user';
 import { AuthService } from '../../core/auth.service';
 import { NotificationService } from '../../core/notification.service';
 import { MORADA_MAX_LENGTH, NOME_MAX_LENGTH, TELEFONE_PATTERN } from '../../core/profile-rules';
+import { User } from '../../models';
 
 @Component({
   selector: 'app-profile',
@@ -12,7 +13,7 @@ import { MORADA_MAX_LENGTH, NOME_MAX_LENGTH, TELEFONE_PATTERN } from '../../core
   templateUrl: './profile.html',
 })
 export class Profile implements OnInit {
-  utilizador: any = null;
+  utilizador: User | null = null;
   carregando = true;
   aGuardar = false;
 
@@ -93,7 +94,7 @@ export class Profile implements OnInit {
     this.mostrarUtilizador(this.utilizador);
   }
 
-  private mostrarUtilizador(utilizador: any) {
+  private mostrarUtilizador(utilizador: User) {
     this.utilizador = utilizador;
     this.perfilForm.reset({
       nome: utilizador?.nome ?? '',

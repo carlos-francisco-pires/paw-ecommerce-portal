@@ -1,6 +1,7 @@
 import { Injectable } from '@angular/core';
 import { HttpClient } from '@angular/common/http';
 import { environment } from '../environments/environment';
+import { ApiMessage, Category, CategoryInput } from '../models';
 
 @Injectable({
   providedIn: 'root',
@@ -11,22 +12,22 @@ export class CategoryService {
   constructor(private http: HttpClient) {}
 
   listar() {
-    return this.http.get<any>(this.apiUrl);
+    return this.http.get<Category[]>(this.apiUrl);
   }
 
   verUma(id: string) {
-    return this.http.get<any>(`${this.apiUrl}/${id}`);
+    return this.http.get<Category>(`${this.apiUrl}/${id}`);
   }
 
-  criar(dados: any) {
-    return this.http.post<any>(this.apiUrl, dados);
+  criar(dados: CategoryInput) {
+    return this.http.post<Category>(this.apiUrl, dados);
   }
 
-  editar(id: string, dados: any) {
-    return this.http.put<any>(`${this.apiUrl}/${id}`, dados);
+  editar(id: string, dados: CategoryInput) {
+    return this.http.put<Category>(`${this.apiUrl}/${id}`, dados);
   }
 
   apagar(id: string) {
-    return this.http.delete<any>(`${this.apiUrl}/${id}`);
+    return this.http.delete<ApiMessage>(`${this.apiUrl}/${id}`);
   }
 }

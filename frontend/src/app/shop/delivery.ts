@@ -1,6 +1,7 @@
 import { Injectable } from '@angular/core';
 import { HttpClient } from '@angular/common/http';
 import { environment } from '../environments/environment';
+import { ApiMessage, DeliveryMethod, DeliveryMethodInput, Order } from '../models';
 
 @Injectable({
   providedIn: 'root',
@@ -11,34 +12,34 @@ export class DeliveryService {
   constructor(private http: HttpClient) {}
 
   listarMetodos() {
-    return this.http.get<any>(this.apiUrl);
+    return this.http.get<DeliveryMethod[]>(this.apiUrl);
   }
 
   listarDisponiveis() {
-    return this.http.get<any>(`${this.apiUrl}/disponiveis`);
+    return this.http.get<Order[]>(`${this.apiUrl}/disponiveis`);
   }
 
   aceitar(id: string) {
-    return this.http.patch<any>(`${this.apiUrl}/${id}/aceitar`, {});
+    return this.http.patch<Order>(`${this.apiUrl}/${id}/aceitar`, {});
   }
 
   entregar(id: string) {
-    return this.http.patch<any>(`${this.apiUrl}/${id}/entregar`, {});
+    return this.http.patch<Order>(`${this.apiUrl}/${id}/entregar`, {});
   }
 
-  criar(dados: any) {
-    return this.http.post<any>(this.apiUrl, dados);
+  criar(dados: DeliveryMethodInput) {
+    return this.http.post<DeliveryMethod>(this.apiUrl, dados);
   }
 
-  editar(id: string, dados: any) {
-    return this.http.put<any>(`${this.apiUrl}/${id}`, dados);
+  editar(id: string, dados: Partial<DeliveryMethodInput>) {
+    return this.http.put<DeliveryMethod>(`${this.apiUrl}/${id}`, dados);
   }
 
   apagar(id: string) {
-    return this.http.delete<any>(`${this.apiUrl}/${id}`);
+    return this.http.delete<ApiMessage>(`${this.apiUrl}/${id}`);
   }
 
   verMinhaAtual() {
-    return this.http.get<any>(`${this.apiUrl}/minha-atual`);
+    return this.http.get<Order | null>(`${this.apiUrl}/minha-atual`);
   }
 }

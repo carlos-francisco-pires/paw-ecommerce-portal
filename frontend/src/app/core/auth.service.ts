@@ -3,6 +3,13 @@ import { HttpClient } from '@angular/common/http';
 import { environment } from '../environments/environment';
 import { tap } from 'rxjs';
 import { BehaviorSubject } from 'rxjs';
+import {
+  ApiMessage,
+  AuthResponse,
+  ChangePasswordInput,
+  Credentials,
+  RegisterInput,
+} from '../models';
 
 @Injectable({
   providedIn: 'root',
@@ -22,8 +29,8 @@ export class AuthService {
 
   constructor(private http: HttpClient) {}
 
-  login(credenciais: { email: string; password: string }) {
-    return this.http.post<any>(`${this.apiUrl}/login`, credenciais).pipe(
+  login(credenciais: Credentials) {
+    return this.http.post<AuthResponse>(`${this.apiUrl}/login`, credenciais).pipe(
       tap((resposta) => {
         localStorage.setItem('token', resposta.token);
         localStorage.setItem('role', resposta.user.role);
@@ -34,15 +41,8 @@ export class AuthService {
     );
   }
 
-  register(dados: {
-    nome: string;
-    email: string;
-    password: string;
-    morada: string;
-    telefone: string;
-    role: string;
-  }) {
-    return this.http.post<any>(`${this.apiUrl}/register`, dados);
+  register(dados: RegisterInput) {
+    return this.http.post<AuthResponse>(`${this.apiUrl}/register`, dados);
   }
 
   logout() {
@@ -72,7 +72,7 @@ export class AuthService {
     return localStorage.getItem('role');
   }
 
-  changePassword(dados: { passwordAtual: string; novaPassword: string }) {
-    return this.http.patch<any>(`${this.apiUrl}/change-password`, dados);
+  changePassword(dados: ChangePasswordInput) {
+    return this.http.patch<ApiMessage>(`${this.apiUrl}/change-password`, dados);
   }
 }

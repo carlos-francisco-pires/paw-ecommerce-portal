@@ -1,14 +1,15 @@
 import { Injectable } from '@angular/core';
 import { BehaviorSubject } from 'rxjs';
+import { Product } from '../models';
 
 @Injectable({
   providedIn: 'root',
 })
 export class ComparisonService {
-  private produtosSubject = new BehaviorSubject<any[]>([]);
+  private produtosSubject = new BehaviorSubject<Product[]>([]);
   produtos$ = this.produtosSubject.asObservable();
 
-  adicionar(produto: any): { sucesso: boolean; mensagem: string } {
+  adicionar(produto: Product): { sucesso: boolean; mensagem: string } {
     const atuais = this.produtosSubject.value;
 
     if (atuais.some((p) => p._id === produto._id)) {

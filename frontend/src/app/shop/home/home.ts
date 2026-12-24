@@ -5,6 +5,7 @@ import { CategoryService } from '../../admin/category';
 import { ComparisonService } from '../comparison';
 import { StoreService } from '../../admin/store';
 import { NotificationService } from '../../core/notification.service';
+import { Category, Product } from '../../models';
 
 @Component({
   selector: 'app-home',
@@ -13,8 +14,8 @@ import { NotificationService } from '../../core/notification.service';
   templateUrl: './home.html',
 })
 export class Home implements OnInit {
-  produtos: any[] = [];
-  categorias: any[] = [];
+  produtos: Product[] = [];
+  categorias: Category[] = [];
   carregando = true;
 
   search = '';
@@ -104,7 +105,7 @@ export class Home implements OnInit {
     }
   }
 
-  aoComparar(produto: any, evento: Event) {
+  aoComparar(produto: Product, evento: Event) {
     evento.stopPropagation();
 
     const resultado = this.comparison.adicionar(produto);
