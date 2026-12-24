@@ -55,6 +55,7 @@ The test runner is configured, but the project has no unit tests yet. They are p
 src/app/
 ├── core/          # Authentication service, HTTP interceptor and route guards
 ├── environments/  # API address
+├── models/        # Interfaces for the API data, based on the Mongoose models
 ├── shared/        # Navbar
 ├── shop/          # Catalogue (home), product details, cart, checkout, compare
 ├── client-area/   # Customer profile, orders, dashboard, change password
@@ -62,6 +63,16 @@ src/app/
 ├── delivery/      # Courier pages
 └── auth/          # Login and registration
 ```
+
+## Types
+
+Services type every `HttpClient` call with the interfaces in `src/app/models/`, and components use the same interfaces instead of `any`. Import them from the folder index:
+
+```ts
+import { Order, Product } from '../models';
+```
+
+When an API field changes, update the Mongoose model and the matching interface together.
 
 ## Code style
 

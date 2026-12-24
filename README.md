@@ -86,6 +86,7 @@ paw-ecommerce-portal/
 ├── docs/screenshots/   # Images used in this README
 └── frontend/           # Angular single-page application
     └── src/app/
+        ├── models/       # TypeScript interfaces for the API data (Product, Order, User, ...)
         ├── shop/         # Catalogue, product details, cart, checkout, compare
         ├── client-area/  # Customer profile, orders and dashboard
         ├── admin/        # Store and admin management pages

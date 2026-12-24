@@ -1,6 +1,7 @@
 import { Component, OnInit, ChangeDetectorRef } from '@angular/core';
 import { DeliveryService } from '../../shop/delivery';
 import { NotificationService } from '../../core/notification.service';
+import { Order } from '../../models';
 
 @Component({
   selector: 'app-my-deliveries',
@@ -9,8 +10,8 @@ import { NotificationService } from '../../core/notification.service';
   templateUrl: './my-deliveries.html',
 })
 export class MyDeliveries implements OnInit {
-  disponiveis: any[] = [];
-  entregaAtual: any = null;
+  disponiveis: Order[] = [];
+  entregaAtual: Order | null = null;
   carregando = true;
 
   constructor(

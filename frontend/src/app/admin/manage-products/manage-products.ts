@@ -5,6 +5,7 @@ import { ProductService } from '../../shop/product';
 import { CategoryService } from '../category';
 import { NotificationService } from '../../core/notification.service';
 import { ConfirmDialogService } from '../../shared/confirm-dialog/confirm-dialog.service';
+import { Category, Product, ProductOption } from '../../models';
 
 // Portuguese labels for the paginator (the default ones are in English)
 export function paginatorPt(): MatPaginatorIntl {
@@ -31,14 +32,14 @@ export function paginatorPt(): MatPaginatorIntl {
   providers: [{ provide: MatPaginatorIntl, useFactory: paginatorPt }],
 })
 export class ManageProducts implements OnInit {
-  produtos: any[] = [];
-  categorias: any[] = [];
+  produtos: Product[] = [];
+  categorias: Category[] = [];
   carregando = true;
   erro = '';
   imagemSelecionada: File | null = null;
   imagensAdicionaisSelecionadas: File[] = [];
-  opcoesConfiguracao: { nome: string; valores: { nome: string; precoExtra: number }[] }[] = [];
-  produtoEmEdicao: any = null;
+  opcoesConfiguracao: ProductOption[] = [];
+  produtoEmEdicao: Product | null = null;
 
   @ViewChild('inputDestaque') inputDestaque?: ElementRef<HTMLInputElement>;
   @ViewChild('inputAdicionais') inputAdicionais?: ElementRef<HTMLInputElement>;
@@ -54,8 +55,8 @@ export class ManageProducts implements OnInit {
     nome: new FormControl('', [Validators.required]),
     descricao: new FormControl('', [Validators.required]),
     categoria: new FormControl('', [Validators.required]),
-    preco: new FormControl('', [Validators.required]),
-    stock: new FormControl('', [Validators.required]),
+    preco: new FormControl<number | null>(null, [Validators.required]),
+    stock: new FormControl<number | null>(null, [Validators.required]),
     configuravel: new FormControl(false),
   });
 
@@ -154,8 +155,8 @@ export class ManageProducts implements OnInit {
     dados.append('nome', this.produtoForm.value.nome!);
     dados.append('descricao', this.produtoForm.value.descricao!);
     dados.append('categoria', this.produtoForm.value.categoria!);
-    dados.append('preco', this.produtoForm.value.preco!);
-    dados.append('stock', this.produtoForm.value.stock!);
+    dados.append('preco', String(this.produtoForm.value.preco));
+    dados.append('stock', String(this.produtoForm.value.stock));
     dados.append('configuravel', String(this.produtoForm.value.configuravel));
 
     // When editing, the options are always sent so that removing them is saved
@@ -191,7 +192,7 @@ export class ManageProducts implements OnInit {
     });
   }
 
-  editar(produto: any) {
+  editar(produto: Product) {
     this.limparImagens();
     this.erro = '';
     this.produtoEmEdicao = produto;
@@ -201,7 +202,7 @@ export class ManageProducts implements OnInit {
       ean: produto.ean,
       nome: produto.nome,
       descricao: produto.descricao,
-      categoria: produto.categoria?._id || produto.categoria,
+      categoria: produto.categoria?._id ?? '',
       preco: produto.preco,
       stock: produto.stock,
       configuravel: produto.configuravel,
@@ -223,7 +224,7 @@ export class ManageProducts implements OnInit {
     if (this.inputAdicionais) this.inputAdicionais.nativeElement.value = '';
   }
 
-  apagar(produto: any) {
+  apagar(produto: Product) {
     this.confirmDialog
       .ask({
         title: 'Apagar produto',

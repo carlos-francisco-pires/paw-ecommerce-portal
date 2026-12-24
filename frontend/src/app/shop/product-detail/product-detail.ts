@@ -3,6 +3,7 @@ import { ActivatedRoute } from '@angular/router';
 import { ProductService } from '../product';
 import { CartService, mensagemLimiteStock } from '../cart';
 import { NotificationService } from '../../core/notification.service';
+import { Product } from '../../models';
 
 @Component({
   selector: 'app-product-detail',
@@ -11,7 +12,7 @@ import { NotificationService } from '../../core/notification.service';
   templateUrl: './product-detail.html',
 })
 export class ProductDetail implements OnInit {
-  produto: any = null;
+  produto: Product | null = null;
   carregando = true;
   adicionado = false;
 
@@ -75,7 +76,7 @@ export class ProductDetail implements OnInit {
       const valorEscolhido = this.configuracaoEscolhida[opcao.nome];
 
       if (valorEscolhido) {
-        const valor = opcao.valores.find((v: any) => v.nome === valorEscolhido);
+        const valor = opcao.valores.find((v) => v.nome === valorEscolhido);
 
         if (valor) {
           preco += valor.precoExtra;

@@ -1,6 +1,6 @@
 import { Component, OnInit, OnDestroy, ChangeDetectorRef } from '@angular/core';
 import { Subscription } from 'rxjs';
-import { CartService, mensagemLimiteStock } from '../cart';
+import { CartService, ItemCarrinho, mensagemLimiteStock } from '../cart';
 import { Router } from '@angular/router';
 import { NotificationService } from '../../core/notification.service';
 
@@ -11,7 +11,7 @@ import { NotificationService } from '../../core/notification.service';
   templateUrl: './cart-page.html',
 })
 export class CartPage implements OnInit, OnDestroy {
-  itens: any[] = [];
+  itens: ItemCarrinho[] = [];
   private subscricao!: Subscription;
 
   constructor(
@@ -40,18 +40,18 @@ export class CartPage implements OnInit, OnDestroy {
     this.cart.remover(chave);
   }
 
-  aumentar(item: any) {
+  aumentar(item: ItemCarrinho) {
     if (!this.cart.atualizarQuantidade(item.chave, item.quantidade + 1)) {
       this.notification.error(mensagemLimiteStock(item.nome, item.stock));
     }
   }
 
   // True when the line already has all the units that are in stock
-  noLimite(item: any): boolean {
+  noLimite(item: ItemCarrinho): boolean {
     return item.quantidade >= this.cart.maximoDaLinha(item.chave);
   }
 
-  diminuir(item: any) {
+  diminuir(item: ItemCarrinho) {
     if (item.quantidade > 1) {
       this.cart.atualizarQuantidade(item.chave, item.quantidade - 1);
     }

@@ -1,6 +1,7 @@
 import { Component, OnInit, OnDestroy, ChangeDetectorRef } from '@angular/core';
 import { Subscription } from 'rxjs';
 import { ComparisonService } from '../comparison';
+import { Product } from '../../models';
 
 @Component({
   selector: 'app-compare-products',
@@ -9,7 +10,7 @@ import { ComparisonService } from '../comparison';
   templateUrl: './compare-products.html',
 })
 export class CompareProducts implements OnInit, OnDestroy {
-  produtos: any[] = [];
+  produtos: Product[] = [];
 
   /**
    * Keeps every product column readable (at least 150 px) next to the feature

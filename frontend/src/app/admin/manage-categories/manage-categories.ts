@@ -3,6 +3,7 @@ import { FormGroup, FormControl, Validators } from '@angular/forms';
 import { CategoryService } from '../category';
 import { NotificationService } from '../../core/notification.service';
 import { ConfirmDialogService } from '../../shared/confirm-dialog/confirm-dialog.service';
+import { Category } from '../../models';
 
 @Component({
   selector: 'app-manage-categories',
@@ -11,10 +12,10 @@ import { ConfirmDialogService } from '../../shared/confirm-dialog/confirm-dialog
   templateUrl: './manage-categories.html',
 })
 export class ManageCategories implements OnInit {
-  categorias: any[] = [];
+  categorias: Category[] = [];
   carregando = true;
   erro = '';
-  categoriaEmEdicao: any = null;
+  categoriaEmEdicao: Category | null = null;
 
   categoriaForm = new FormGroup({
     nome: new FormControl('', [Validators.required]),
@@ -53,7 +54,7 @@ export class ManageCategories implements OnInit {
     }
 
     if (this.categoriaEmEdicao) {
-      this.categoryService.editar(this.categoriaEmEdicao._id, this.categoriaForm.value).subscribe({
+      this.categoryService.editar(this.categoriaEmEdicao._id, this.categoriaForm.getRawValue()).subscribe({
         next: () => {
           this.cancelarEdicao();
           this.carregar();
@@ -64,7 +65,7 @@ export class ManageCategories implements OnInit {
         },
       });
     } else {
-      this.categoryService.criar(this.categoriaForm.value).subscribe({
+      this.categoryService.criar(this.categoriaForm.getRawValue()).subscribe({
         next: () => {
           this.categoriaForm.reset();
           this.carregar();
@@ -77,7 +78,7 @@ export class ManageCategories implements OnInit {
     }
   }
 
-  editar(categoria: any) {
+  editar(categoria: Category) {
     this.categoriaEmEdicao = categoria;
     this.categoriaForm.patchValue({ nome: categoria.nome });
   }

@@ -1,5 +1,6 @@
 import { Component, OnInit, ChangeDetectorRef } from '@angular/core';
 import { DashboardService } from '../../shared/dashboard';
+import { BestSeller } from '../../models';
 
 @Component({
   selector: 'app-dashboard-loja',
@@ -9,7 +10,7 @@ import { DashboardService } from '../../shared/dashboard';
 })
 export class DashboardLoja implements OnInit {
   numEncomendas = 0;
-  produtosMaisVendidos: any[] = [];
+  produtosMaisVendidos: BestSeller[] = [];
   carregando = true;
 
   constructor(

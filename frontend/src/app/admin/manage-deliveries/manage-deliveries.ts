@@ -4,6 +4,7 @@ import { DeliveryService } from '../../shop/delivery';
 import { DELIVERY_METHOD_LABELS } from '../../shared/labels';
 import { NotificationService } from '../../core/notification.service';
 import { ConfirmDialogService } from '../../shared/confirm-dialog/confirm-dialog.service';
+import { DeliveryMethod, DeliveryMethodName } from '../../models';
 
 @Component({
   selector: 'app-manage-deliveries',
@@ -12,15 +13,15 @@ import { ConfirmDialogService } from '../../shared/confirm-dialog/confirm-dialog
   templateUrl: './manage-deliveries.html',
 })
 export class ManageDeliveries implements OnInit {
-  metodos: any[] = [];
+  metodos: DeliveryMethod[] = [];
   carregando = true;
   erro = '';
-  metodoEmEdicao: any = null;
+  metodoEmEdicao: DeliveryMethod | null = null;
   tiposMetodo = Object.keys(DELIVERY_METHOD_LABELS);
 
   metodoForm = new FormGroup({
-    nome: new FormControl('', [Validators.required]),
-    custo: new FormControl('', [Validators.required]),
+    nome: new FormControl<DeliveryMethodName | null>(null, [Validators.required]),
+    custo: new FormControl<number | null>(null, [Validators.required]),
   });
 
   constructor(
@@ -56,18 +57,20 @@ export class ManageDeliveries implements OnInit {
     }
 
     if (this.metodoEmEdicao) {
-      this.deliveryService.editar(this.metodoEmEdicao._id, this.metodoForm.value).subscribe({
-        next: () => {
-          this.cancelarEdicao();
-          this.carregar();
-        },
-        error: (err) => {
-          this.erro = err.error?.message || 'Erro ao editar método de entrega';
-          this.cdr.detectChanges();
-        },
-      });
+      this.deliveryService
+        .editar(this.metodoEmEdicao._id, this.metodoForm.getRawValue())
+        .subscribe({
+          next: () => {
+            this.cancelarEdicao();
+            this.carregar();
+          },
+          error: (err) => {
+            this.erro = err.error?.message || 'Erro ao editar método de entrega';
+            this.cdr.detectChanges();
+          },
+        });
     } else {
-      this.deliveryService.criar(this.metodoForm.value).subscribe({
+      this.deliveryService.criar(this.metodoForm.getRawValue()).subscribe({
         next: () => {
           this.metodoForm.reset();
           this.carregar();
@@ -80,7 +83,7 @@ export class ManageDeliveries implements OnInit {
     }
   }
 
-  editar(metodo: any) {
+  editar(metodo: DeliveryMethod) {
     this.metodoEmEdicao = metodo;
     this.metodoForm.patchValue({ nome: metodo.nome, custo: metodo.custo });
   }
@@ -91,7 +94,7 @@ export class ManageDeliveries implements OnInit {
   }
 
   // Inactive methods are hidden from the checkout but stay linked to old orders
-  alternarAtivo(metodo: any) {
+  alternarAtivo(metodo: DeliveryMethod) {
     const ativo = metodo.ativo === false;
     this.deliveryService.editar(metodo._id, { ativo }).subscribe({
       next: () => {
