@@ -1,4 +1,4 @@
-import { Component, OnInit, ChangeDetectorRef } from '@angular/core';
+import { Component, OnInit, signal } from '@angular/core';
 import { DeliveryService } from '../../shop/delivery';
 import { NotificationService } from '../../core/notification.service';
 import { Order } from '../../models';
@@ -10,14 +10,13 @@ import { Order } from '../../models';
   templateUrl: './my-deliveries.html',
 })
 export class MyDeliveries implements OnInit {
-  disponiveis: Order[] = [];
-  entregaAtual: Order | null = null;
-  carregando = true;
+  readonly disponiveis = signal<Order[]>([]);
+  readonly entregaAtual = signal<Order | null>(null);
+  readonly carregando = signal(true);
 
   constructor(
     private delivery: DeliveryService,
     private notification: NotificationService,
-    private cdr: ChangeDetectorRef,
   ) {}
 
   ngOnInit() {
@@ -25,11 +24,11 @@ export class MyDeliveries implements OnInit {
   }
 
   carregar() {
-    this.carregando = true;
+    this.carregando.set(true);
 
     this.delivery.verMinhaAtual().subscribe({
       next: (resposta) => {
-        this.entregaAtual = resposta;
+        this.entregaAtual.set(resposta);
         this.carregarDisponiveis();
       },
       error: (err) => {
@@ -42,14 +41,12 @@ export class MyDeliveries implements OnInit {
   carregarDisponiveis() {
     this.delivery.listarDisponiveis().subscribe({
       next: (resposta) => {
-        this.disponiveis = resposta;
-        this.carregando = false;
-        this.cdr.detectChanges();
+        this.disponiveis.set(resposta);
+        this.carregando.set(false);
       },
       error: (err) => {
         console.error('Erro ao carregar entregas disponíveis', err);
-        this.carregando = false;
-        this.cdr.detectChanges();
+        this.carregando.set(false);
       },
     });
   }

@@ -1,4 +1,4 @@
-import { Component } from '@angular/core';
+import { Component, signal } from '@angular/core';
 import { FormGroup, FormControl, Validators } from '@angular/forms';
 import { Router } from '@angular/router';
 import { AuthService } from '../../core/auth.service';
@@ -20,7 +20,7 @@ export class Register {
     role: new FormControl('cliente', [Validators.required]),
   });
 
-  erro = '';
+  readonly erro = signal('');
   readonly passwordMinLength = PASSWORD_MIN_LENGTH;
 
   constructor(
@@ -50,7 +50,7 @@ export class Register {
         this.router.navigate(['/login'], extras);
       },
       error: (err) => {
-        this.erro = err.error?.message || 'Erro ao fazer registro';
+        this.erro.set(err.error?.message || 'Erro ao fazer registro');
       },
     });
   }

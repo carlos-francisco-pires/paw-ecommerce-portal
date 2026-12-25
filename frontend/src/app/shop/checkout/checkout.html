@@ -1,13 +1,13 @@
 <div class="checkout-container">
   <h1>Finalizar Compra</h1>
 
-  <mat-card *ngIf="numeroEncomenda" class="confirmacao-card" role="status">
+  <mat-card *ngIf="numeroEncomenda()" class="confirmacao-card" role="status">
     <mat-card-header>
       <mat-card-title>Encomenda confirmada</mat-card-title>
     </mat-card-header>
     <mat-card-content>
       <p>
-        Obrigado! A tua encomenda <strong>#{{ numeroEncomenda }}</strong> foi registada.
+        Obrigado! A tua encomenda <strong>#{{ numeroEncomenda() }}</strong> foi registada.
         Podes acompanhar o estado em As minhas Encomendas.
       </p>
       <div class="confirmacao-acoes">
@@ -17,17 +17,17 @@
     </mat-card-content>
   </mat-card>
 
-  <div *ngIf="itens.length === 0 && !numeroEncomenda">
+  <div *ngIf="itens().length === 0 && !numeroEncomenda()">
     <p>O teu carrinho está vazio.</p>
   </div>
 
-  <div *ngIf="itens.length > 0" class="checkout-grid">
+  <div *ngIf="itens().length > 0" class="checkout-grid">
     <mat-card class="resumo-card">
       <mat-card-header>
         <mat-card-title>Resumo da Encomenda</mat-card-title>
       </mat-card-header>
       <mat-card-content>
-        <div *ngFor="let item of itens" class="resumo-item">
+        <div *ngFor="let item of itens()" class="resumo-item">
           <div>
             <span>{{ item.nome }} x {{ item.quantidade }}</span>
             <ul class="item-config" *ngIf="item.configuracaoEscolhida?.length">
@@ -65,14 +65,14 @@
           <mat-form-field appearance="outline" class="full-width">
             <mat-label>Escolhe o método</mat-label>
             <mat-select formControlName="metodoEntrega">
-              <mat-option *ngFor="let metodo of metodosEntrega" [value]="metodo._id">
+              <mat-option *ngFor="let metodo of metodosEntrega()" [value]="metodo._id">
                 {{ metodo.nome | label: 'deliveryMethod' }} — {{ metodo.custo | currency }}
               </mat-option>
             </mat-select>
           </mat-form-field>
         </form>
 
-        <p class="erro" *ngIf="erro">{{ erro }}</p>
+        <p class="erro" *ngIf="erro()">{{ erro() }}</p>
 
         <button mat-raised-button color="primary" class="full-width" (click)="finalizarCompra()">
           Confirmar Encomenda

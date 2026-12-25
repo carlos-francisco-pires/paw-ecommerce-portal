@@ -1,4 +1,4 @@
-import { Component } from '@angular/core';
+import { Component, signal } from '@angular/core';
 import { FormGroup, FormControl, Validators } from '@angular/forms';
 import { AuthService } from '../../core/auth.service';
 import { PASSWORD_MIN_LENGTH } from '../../core/password-rules';
@@ -10,8 +10,8 @@ import { PASSWORD_MIN_LENGTH } from '../../core/password-rules';
   templateUrl: './change-password.html',
 })
 export class ChangePassword {
-  erro = '';
-  sucesso = false;
+  readonly erro = signal('');
+  readonly sucesso = signal(false);
   readonly passwordMinLength = PASSWORD_MIN_LENGTH;
 
   passwordForm = new FormGroup({
@@ -33,13 +33,13 @@ export class ChangePassword {
       })
       .subscribe({
         next: () => {
-          this.sucesso = true;
-          this.erro = '';
+          this.sucesso.set(true);
+          this.erro.set('');
           this.passwordForm.reset();
         },
         error: (err) => {
-          this.erro = err.error?.message || 'Erro ao alterar password';
-          this.sucesso = false;
+          this.erro.set(err.error?.message || 'Erro ao alterar password');
+          this.sucesso.set(false);
         },
       });
   }

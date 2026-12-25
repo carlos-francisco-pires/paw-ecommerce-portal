@@ -1,21 +1,21 @@
 <div class="dashboard-container">
   <h1>O meu Dashboard</h1>
 
-  <p *ngIf="carregando">A carregar...</p>
+  <p *ngIf="carregando()">A carregar...</p>
 
-  <div class="cards-grid" *ngIf="!carregando">
+  <div class="cards-grid" *ngIf="!carregando()">
     <mat-card class="stat-card">
       <mat-icon>receipt_long</mat-icon>
       <div>
-        <span class="valor">{{ numEncomendas }}</span>
+        <span class="valor">{{ numEncomendas() }}</span>
         <span class="label">Encomendas Feitas</span>
       </div>
     </mat-card>
   </div>
 
-  <h2 *ngIf="!carregando">Produtos Mais Comprados</h2>
+  <h2 *ngIf="!carregando()">Produtos Mais Comprados</h2>
 
-  <mat-card *ngIf="!carregando && produtosMaisComprados.length === 0">
+  <mat-card *ngIf="!carregando() && produtosMaisComprados().length === 0">
     <mat-card-content>Ainda não fizeste nenhuma compra.</mat-card-content>
   </mat-card>
 
@@ -23,8 +23,8 @@
   <div class="tabela-scroll">
     <table
       mat-table
-      [dataSource]="produtosMaisComprados"
-      *ngIf="!carregando && produtosMaisComprados.length > 0"
+      [dataSource]="produtosMaisComprados()"
+      *ngIf="!carregando() && produtosMaisComprados().length > 0"
       class="tabela-ranking"
     >
       <ng-container matColumnDef="nome">

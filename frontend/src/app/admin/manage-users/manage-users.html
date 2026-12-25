@@ -1,11 +1,11 @@
 <div class="manage-container">
   <h1>Gerir Utilizadores</h1>
 
-  <p *ngIf="carregando">A carregar...</p>
+  <p *ngIf="carregando()">A carregar...</p>
 
   <!-- Wide table: scrolls sideways inside this container on small screens -->
   <div class="tabela-scroll">
-    <table mat-table [dataSource]="utilizadores" *ngIf="!carregando" class="tabela-utilizadores">
+    <table mat-table [dataSource]="utilizadores()" *ngIf="!carregando()" class="tabela-utilizadores">
       <ng-container matColumnDef="nome">
         <th mat-header-cell *matHeaderCellDef>Nome</th>
         <td mat-cell *matCellDef="let utilizador">{{ utilizador.nome }}</td>

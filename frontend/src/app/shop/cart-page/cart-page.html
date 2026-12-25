@@ -1,10 +1,10 @@
 <div class="cart-container">
   <h1>O meu Carrinho</h1>
 
-  <p *ngIf="itens.length === 0">O teu carrinho está vazio.</p>
+  <p *ngIf="itens().length === 0">O teu carrinho está vazio.</p>
 
-  <div *ngIf="itens.length > 0">
-    <mat-card *ngFor="let item of itens" class="item-card">
+  <div *ngIf="itens().length > 0">
+    <mat-card *ngFor="let item of itens()" class="item-card">
       <mat-card-content class="item-content">
         <div class="item-info">
           <h3>{{ item.nome }}</h3>

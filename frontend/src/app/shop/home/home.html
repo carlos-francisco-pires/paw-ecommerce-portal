@@ -1,6 +1,6 @@
 <div class="home-container">
   <div class="hero">
-    <h1>Bem-vindo à {{ nomeLoja }}</h1>
+    <h1>Bem-vindo à {{ nomeLoja() }}</h1>
     <p>A Melhor Loja de Material Informático</p>
   </div>
 
@@ -33,7 +33,7 @@
       <mat-label>Categoria</mat-label>
       <mat-select [(ngModel)]="categoriaSelecionada" (selectionChange)="aoMudarFiltros()">
         <mat-option value="">Todas</mat-option>
-        <mat-option *ngFor="let categoria of categorias" [value]="categoria._id">
+        <mat-option *ngFor="let categoria of categorias()" [value]="categoria._id">
           {{ categoria.nome }}
         </mat-option>
       </mat-select>
@@ -51,13 +51,13 @@
     <button mat-raised-button color="primary" (click)="aoMudarFiltros()">Pesquisar</button>
   </div>
 
-  <p *ngIf="carregando">A carregar produtos...</p>
+  <p *ngIf="carregando()">A carregar produtos...</p>
 
-  <p *ngIf="!carregando && produtos.length === 0">Nenhum produto encontrado.</p>
+  <p *ngIf="!carregando() && produtos().length === 0">Nenhum produto encontrado.</p>
 
   <div class="produtos-grid">
     <mat-card
-      *ngFor="let produto of produtos"
+      *ngFor="let produto of produtos()"
       class="produto-card"
       [routerLink]="['/produtos', produto._id]"
     >
@@ -79,17 +79,21 @@
     </mat-card>
   </div>
 
-  <div class="paginacao" *ngIf="totalPaginas > 1">
-    <button mat-icon-button (click)="irParaPagina(paginaAtual - 1)" [disabled]="paginaAtual === 1">
+  <div class="paginacao" *ngIf="totalPaginas() > 1">
+    <button
+      mat-icon-button
+      (click)="irParaPagina(paginaAtual() - 1)"
+      [disabled]="paginaAtual() === 1"
+    >
       <mat-icon>chevron_left</mat-icon>
     </button>
 
-    <span>Página {{ paginaAtual }} de {{ totalPaginas }}</span>
+    <span>Página {{ paginaAtual() }} de {{ totalPaginas() }}</span>
 
     <button
       mat-icon-button
-      (click)="irParaPagina(paginaAtual + 1)"
-      [disabled]="paginaAtual === totalPaginas"
+      (click)="irParaPagina(paginaAtual() + 1)"
+      [disabled]="paginaAtual() === totalPaginas()"
     >
       <mat-icon>chevron_right</mat-icon>
     </button>

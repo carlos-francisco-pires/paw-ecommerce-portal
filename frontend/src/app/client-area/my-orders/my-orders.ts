@@ -1,4 +1,4 @@
-import { Component, OnInit, ChangeDetectorRef } from '@angular/core';
+import { Component, OnInit, signal } from '@angular/core';
 import { OrderService } from '../../shop/order';
 import { NotificationService } from '../../core/notification.service';
 import { ConfirmDialogService } from '../../shared/confirm-dialog/confirm-dialog.service';
@@ -11,14 +11,13 @@ import { Order } from '../../models';
   templateUrl: './my-orders.html',
 })
 export class MyOrders implements OnInit {
-  encomendas: Order[] = [];
-  carregando = true;
+  readonly encomendas = signal<Order[]>([]);
+  readonly carregando = signal(true);
 
   constructor(
     private order: OrderService,
     private notification: NotificationService,
     private confirmDialog: ConfirmDialogService,
-    private cdr: ChangeDetectorRef,
   ) {}
 
   ngOnInit() {
@@ -26,17 +25,15 @@ export class MyOrders implements OnInit {
   }
 
   carregar() {
-    this.carregando = true;
+    this.carregando.set(true);
     this.order.listarMinhas().subscribe({
       next: (resposta) => {
-        this.encomendas = resposta;
-        this.carregando = false;
-        this.cdr.detectChanges();
+        this.encomendas.set(resposta);
+        this.carregando.set(false);
       },
       error: (err) => {
         console.error('Erro ao carregar encomendas', err);
-        this.carregando = false;
-        this.cdr.detectChanges();
+        this.carregando.set(false);
       },
     });
   }

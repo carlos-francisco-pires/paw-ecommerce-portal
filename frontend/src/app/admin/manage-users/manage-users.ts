@@ -1,4 +1,4 @@
-import { Component, OnInit, ChangeDetectorRef } from '@angular/core';
+import { Component, OnInit, signal } from '@angular/core';
 import { UserService } from '../user';
 import { NotificationService } from '../../core/notification.service';
 import { User } from '../../models';
@@ -10,13 +10,12 @@ import { User } from '../../models';
   templateUrl: './manage-users.html',
 })
 export class ManageUsers implements OnInit {
-  utilizadores: User[] = [];
-  carregando = true;
+  readonly utilizadores = signal<User[]>([]);
+  readonly carregando = signal(true);
 
   constructor(
     private userService: UserService,
     private notification: NotificationService,
-    private cdr: ChangeDetectorRef,
   ) {}
 
   ngOnInit() {
@@ -24,17 +23,15 @@ export class ManageUsers implements OnInit {
   }
 
   carregar() {
-    this.carregando = true;
+    this.carregando.set(true);
     this.userService.listar().subscribe({
       next: (resposta) => {
-        this.utilizadores = resposta;
-        this.carregando = false;
-        this.cdr.detectChanges();
+        this.utilizadores.set(resposta);
+        this.carregando.set(false);
       },
       error: (err) => {
         console.error('Erro ao carregar utilizadores', err);
-        this.carregando = false;
-        this.cdr.detectChanges();
+        this.carregando.set(false);
       },
     });
   }

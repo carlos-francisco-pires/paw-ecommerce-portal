@@ -1,22 +1,22 @@
 <div class="compare-container">
   <h1>Comparar Produtos</h1>
 
-  <p *ngIf="produtos.length === 0">
+  <p *ngIf="produtos().length === 0">
     Ainda não escolheste produtos para comparar. Vai à Home e clica em "Comparar" nos produtos que
     queres.
   </p>
 
-  <div *ngIf="produtos.length > 0">
+  <div *ngIf="produtos().length > 0">
     <button mat-stroked-button color="warn" (click)="limpar()" class="botao-limpar">
       Limpar Comparação
     </button>
 
     <!-- Scrolls sideways inside this container when the products do not fit -->
     <div class="tabela-scroll">
-      <table class="tabela-comparacao" [style.min-width.px]="larguraMinimaTabela">
+      <table class="tabela-comparacao" [style.min-width.px]="larguraMinimaTabela()">
         <tr>
           <th>Característica</th>
-          <th *ngFor="let produto of produtos">
+          <th *ngFor="let produto of produtos()">
             {{ produto.nome }}
             <button mat-icon-button color="warn" (click)="remover(produto._id)">
               <mat-icon>close</mat-icon>
@@ -26,7 +26,7 @@
 
         <tr>
           <td>Imagem</td>
-          <td *ngFor="let produto of produtos">
+          <td *ngFor="let produto of produtos()">
             <img
               *ngIf="produto.imagemDestaque"
               [src]="produto.imagemDestaque | imageUrl"
@@ -37,27 +37,27 @@
 
         <tr>
           <td>Preço</td>
-          <td *ngFor="let produto of produtos">{{ produto.preco | currency }}</td>
+          <td *ngFor="let produto of produtos()">{{ produto.preco | currency }}</td>
         </tr>
 
         <tr>
           <td>Descrição</td>
-          <td *ngFor="let produto of produtos">{{ produto.descricao }}</td>
+          <td *ngFor="let produto of produtos()">{{ produto.descricao }}</td>
         </tr>
 
         <tr>
           <td>EAN</td>
-          <td *ngFor="let produto of produtos">{{ produto.ean }}</td>
+          <td *ngFor="let produto of produtos()">{{ produto.ean }}</td>
         </tr>
 
         <tr>
           <td>Stock</td>
-          <td *ngFor="let produto of produtos">{{ produto.stock }}</td>
+          <td *ngFor="let produto of produtos()">{{ produto.stock }}</td>
         </tr>
 
         <tr>
           <td>Configurável</td>
-          <td *ngFor="let produto of produtos">{{ produto.configuravel ? 'Sim' : 'Não' }}</td>
+          <td *ngFor="let produto of produtos()">{{ produto.configuravel ? 'Sim' : 'Não' }}</td>
         </tr>
       </table>
     </div>

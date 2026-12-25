@@ -1,4 +1,4 @@
-import { Component, OnInit, OnDestroy, ChangeDetectorRef } from '@angular/core';
+import { Component, OnInit, OnDestroy, signal } from '@angular/core';
 import { Subscription } from 'rxjs';
 import { CartService, ItemCarrinho, mensagemLimiteStock } from '../cart';
 import { Router } from '@angular/router';
@@ -11,20 +11,18 @@ import { NotificationService } from '../../core/notification.service';
   templateUrl: './cart-page.html',
 })
 export class CartPage implements OnInit, OnDestroy {
-  itens: ItemCarrinho[] = [];
+  readonly itens = signal<ItemCarrinho[]>([]);
   private subscricao!: Subscription;
 
   constructor(
     private cart: CartService,
-    private cdr: ChangeDetectorRef,
     private router: Router,
     private notification: NotificationService,
   ) {}
 
   ngOnInit() {
     this.subscricao = this.cart.itens$.subscribe((itensAtualizados) => {
-      this.itens = itensAtualizados;
-      this.cdr.detectChanges();
+      this.itens.set(itensAtualizados);
     });
   }
 

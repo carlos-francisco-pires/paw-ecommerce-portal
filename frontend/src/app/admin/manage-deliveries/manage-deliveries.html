@@ -4,7 +4,7 @@
   <mat-card class="form-card">
     <mat-card-header>
       <mat-card-title>{{
-        metodoEmEdicao ? 'Editar Método' : 'Novo Método de Entrega'
+        metodoEmEdicao() ? 'Editar Método' : 'Novo Método de Entrega'
       }}</mat-card-title>
     </mat-card-header>
     <mat-card-content>
@@ -23,13 +23,18 @@
           <input matInput type="number" formControlName="custo" />
         </mat-form-field>
 
-        <p class="erro" *ngIf="erro">{{ erro }}</p>
+        <p class="erro" *ngIf="erro()">{{ erro() }}</p>
 
         <button mat-raised-button color="primary" type="submit">
-          {{ metodoEmEdicao ? 'Guardar Alterações' : 'Criar Método' }}
+          {{ metodoEmEdicao() ? 'Guardar Alterações' : 'Criar Método' }}
         </button>
 
-        <button mat-stroked-button type="button" (click)="cancelarEdicao()" *ngIf="metodoEmEdicao">
+        <button
+          mat-stroked-button
+          type="button"
+          (click)="cancelarEdicao()"
+          *ngIf="metodoEmEdicao()"
+        >
           Cancelar
         </button>
       </form>
@@ -38,11 +43,11 @@
 
   <h2>Métodos Existentes</h2>
 
-  <p *ngIf="carregando">A carregar...</p>
+  <p *ngIf="carregando()">A carregar...</p>
 
   <!-- Wide table: scrolls sideways inside this container on small screens -->
   <div class="tabela-scroll">
-    <table mat-table [dataSource]="metodos" *ngIf="!carregando" class="tabela-metodos">
+    <table mat-table [dataSource]="metodos()" *ngIf="!carregando()" class="tabela-metodos">
       <ng-container matColumnDef="nome">
         <th mat-header-cell *matHeaderCellDef>Tipo</th>
         <td mat-cell *matCellDef="let metodo">

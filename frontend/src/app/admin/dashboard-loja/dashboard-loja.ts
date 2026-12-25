@@ -1,4 +1,4 @@
-import { Component, OnInit, ChangeDetectorRef } from '@angular/core';
+import { Component, OnInit, signal } from '@angular/core';
 import { DashboardService } from '../../shared/dashboard';
 import { BestSeller } from '../../models';
 
@@ -9,27 +9,22 @@ import { BestSeller } from '../../models';
   templateUrl: './dashboard-loja.html',
 })
 export class DashboardLoja implements OnInit {
-  numEncomendas = 0;
-  produtosMaisVendidos: BestSeller[] = [];
-  carregando = true;
+  readonly numEncomendas = signal(0);
+  readonly produtosMaisVendidos = signal<BestSeller[]>([]);
+  readonly carregando = signal(true);
 
-  constructor(
-    private dashboardService: DashboardService,
-    private cdr: ChangeDetectorRef,
-  ) {}
+  constructor(private dashboardService: DashboardService) {}
 
   ngOnInit() {
     this.dashboardService.verLoja().subscribe({
       next: (resposta) => {
-        this.numEncomendas = resposta.numEncomendas;
-        this.produtosMaisVendidos = resposta.produtosMaisVendidos;
-        this.carregando = false;
-        this.cdr.detectChanges();
+        this.numEncomendas.set(resposta.numEncomendas);
+        this.produtosMaisVendidos.set(resposta.produtosMaisVendidos);
+        this.carregando.set(false);
       },
       error: (err) => {
         console.error('Erro ao carregar dashboard', err);
-        this.carregando = false;
-        this.cdr.detectChanges();
+        this.carregando.set(false);
       },
     });
   }

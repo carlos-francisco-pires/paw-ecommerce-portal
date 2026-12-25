@@ -1,4 +1,4 @@
-import { Component, OnInit, ChangeDetectorRef } from '@angular/core';
+import { Component, OnInit, signal } from '@angular/core';
 import { DashboardService } from '../../shared/dashboard';
 
 @Component({
@@ -8,27 +8,22 @@ import { DashboardService } from '../../shared/dashboard';
   templateUrl: './dashboard-estafeta.html',
 })
 export class DashboardEstafeta implements OnInit {
-  numEntregas = 0;
-  valorAReceber = 0;
-  carregando = true;
+  readonly numEntregas = signal(0);
+  readonly valorAReceber = signal(0);
+  readonly carregando = signal(true);
 
-  constructor(
-    private dashboardService: DashboardService,
-    private cdr: ChangeDetectorRef,
-  ) {}
+  constructor(private dashboardService: DashboardService) {}
 
   ngOnInit() {
     this.dashboardService.verEstafeta().subscribe({
       next: (resposta) => {
-        this.numEntregas = resposta.numEntregas;
-        this.valorAReceber = resposta.valorAReceber;
-        this.carregando = false;
-        this.cdr.detectChanges();
+        this.numEntregas.set(resposta.numEntregas);
+        this.valorAReceber.set(resposta.valorAReceber);
+        this.carregando.set(false);
       },
       error: (err) => {
         console.error('Erro ao carregar dashboard', err);
-        this.carregando = false;
-        this.cdr.detectChanges();
+        this.carregando.set(false);
       },
     });
   }

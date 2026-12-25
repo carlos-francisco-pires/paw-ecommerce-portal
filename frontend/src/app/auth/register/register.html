@@ -60,7 +60,7 @@
           </mat-select>
         </mat-form-field>
 
-        <p class="erro" *ngIf="erro">{{ erro }}</p>
+        <p class="erro" *ngIf="erro()">{{ erro() }}</p>
 
         <button mat-raised-button color="primary" type="submit" class="full-width">Registar</button>
       </form>
