@@ -1,4 +1,4 @@
-import { Component, OnInit, ChangeDetectorRef, ElementRef, ViewChild, signal } from '@angular/core';
+import { Component, OnInit, ElementRef, ViewChild, signal } from '@angular/core';
 import { FormGroup, FormControl, Validators } from '@angular/forms';
 import { MatPaginatorIntl, PageEvent } from '@angular/material/paginator';
 import { ProductService } from '../../shop/product';
@@ -65,7 +65,6 @@ export class ManageProducts implements OnInit {
     private categoryService: CategoryService,
     private notification: NotificationService,
     private confirmDialog: ConfirmDialogService,
-    private cdr: ChangeDetectorRef,
   ) {}
 
   ngOnInit() {
@@ -88,12 +87,10 @@ export class ManageProducts implements OnInit {
           this.produtos.set(resposta.produtos);
           this.total.set(resposta.total);
           this.carregando.set(false);
-          this.cdr.detectChanges();
         },
         error: (err) => {
           console.error('Erro ao carregar produtos', err);
           this.carregando.set(false);
-          this.cdr.detectChanges();
         },
       });
   }
@@ -120,7 +117,6 @@ export class ManageProducts implements OnInit {
     this.categoryService.listar().subscribe({
       next: (resposta) => {
         this.categorias.set(resposta);
-        this.cdr.detectChanges();
       },
       error: (err) => {
         console.error('Erro ao carregar categorias', err);
@@ -189,7 +185,6 @@ export class ManageProducts implements OnInit {
       },
       error: (err) => {
         this.erro.set(err.error?.message || mensagemErro);
-        this.cdr.detectChanges();
       },
     });
   }

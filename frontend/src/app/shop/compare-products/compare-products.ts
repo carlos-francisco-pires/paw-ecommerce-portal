@@ -1,4 +1,4 @@
-import { Component, OnInit, OnDestroy, ChangeDetectorRef, signal, computed } from '@angular/core';
+import { Component, OnInit, OnDestroy, signal, computed } from '@angular/core';
 import { Subscription } from 'rxjs';
 import { ComparisonService } from '../comparison';
 import { Product } from '../../models';
@@ -20,15 +20,11 @@ export class CompareProducts implements OnInit, OnDestroy {
   readonly larguraMinimaTabela = computed(() => 120 + this.produtos().length * 150);
   private subscricao!: Subscription;
 
-  constructor(
-    private comparison: ComparisonService,
-    private cdr: ChangeDetectorRef,
-  ) {}
+  constructor(private comparison: ComparisonService) {}
 
   ngOnInit() {
     this.subscricao = this.comparison.produtos$.subscribe((produtos) => {
       this.produtos.set(produtos);
-      this.cdr.detectChanges();
     });
   }
 

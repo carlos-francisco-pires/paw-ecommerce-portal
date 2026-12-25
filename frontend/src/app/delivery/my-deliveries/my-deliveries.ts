@@ -1,4 +1,4 @@
-import { Component, OnInit, ChangeDetectorRef, signal } from '@angular/core';
+import { Component, OnInit, signal } from '@angular/core';
 import { DeliveryService } from '../../shop/delivery';
 import { NotificationService } from '../../core/notification.service';
 import { Order } from '../../models';
@@ -17,7 +17,6 @@ export class MyDeliveries implements OnInit {
   constructor(
     private delivery: DeliveryService,
     private notification: NotificationService,
-    private cdr: ChangeDetectorRef,
   ) {}
 
   ngOnInit() {
@@ -44,12 +43,10 @@ export class MyDeliveries implements OnInit {
       next: (resposta) => {
         this.disponiveis.set(resposta);
         this.carregando.set(false);
-        this.cdr.detectChanges();
       },
       error: (err) => {
         console.error('Erro ao carregar entregas disponíveis', err);
         this.carregando.set(false);
-        this.cdr.detectChanges();
       },
     });
   }

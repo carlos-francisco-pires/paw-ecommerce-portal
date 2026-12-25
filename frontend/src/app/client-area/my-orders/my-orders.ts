@@ -1,4 +1,4 @@
-import { Component, OnInit, ChangeDetectorRef, signal } from '@angular/core';
+import { Component, OnInit, signal } from '@angular/core';
 import { OrderService } from '../../shop/order';
 import { NotificationService } from '../../core/notification.service';
 import { ConfirmDialogService } from '../../shared/confirm-dialog/confirm-dialog.service';
@@ -18,7 +18,6 @@ export class MyOrders implements OnInit {
     private order: OrderService,
     private notification: NotificationService,
     private confirmDialog: ConfirmDialogService,
-    private cdr: ChangeDetectorRef,
   ) {}
 
   ngOnInit() {
@@ -31,12 +30,10 @@ export class MyOrders implements OnInit {
       next: (resposta) => {
         this.encomendas.set(resposta);
         this.carregando.set(false);
-        this.cdr.detectChanges();
       },
       error: (err) => {
         console.error('Erro ao carregar encomendas', err);
         this.carregando.set(false);
-        this.cdr.detectChanges();
       },
     });
   }

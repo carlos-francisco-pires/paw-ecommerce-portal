@@ -1,4 +1,4 @@
-import { Component, OnInit, ChangeDetectorRef, signal } from '@angular/core';
+import { Component, OnInit, signal } from '@angular/core';
 import { FormGroup, FormControl, Validators } from '@angular/forms';
 import { StoreService } from '../store';
 
@@ -20,10 +20,7 @@ export class StoreSettings implements OnInit {
     horarioFuncionamento: new FormControl(''),
   });
 
-  constructor(
-    private storeService: StoreService,
-    private cdr: ChangeDetectorRef,
-  ) {}
+  constructor(private storeService: StoreService) {}
 
   ngOnInit() {
     this.storeService.ver().subscribe({
@@ -36,12 +33,10 @@ export class StoreSettings implements OnInit {
           this.logotipoAtual.set(resposta.logotipo || '');
         }
         this.carregando.set(false);
-        this.cdr.detectChanges();
       },
       error: (err) => {
         console.error('Erro ao carregar dados da loja', err);
         this.carregando.set(false);
-        this.cdr.detectChanges();
       },
     });
   }
@@ -74,16 +69,13 @@ export class StoreSettings implements OnInit {
         this.sucesso.set(true);
         this.logotipoAtual.set(resposta.logotipo || this.logotipoAtual());
         this.logotipoSelecionado = null;
-        this.cdr.detectChanges();
 
         setTimeout(() => {
           this.sucesso.set(false);
-          this.cdr.detectChanges();
         }, 2000);
       },
       error: (err) => {
         this.erro.set(err.error?.message || 'Erro ao guardar dados da loja');
-        this.cdr.detectChanges();
       },
     });
   }

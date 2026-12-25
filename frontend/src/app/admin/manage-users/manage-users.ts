@@ -1,4 +1,4 @@
-import { Component, OnInit, ChangeDetectorRef, signal } from '@angular/core';
+import { Component, OnInit, signal } from '@angular/core';
 import { UserService } from '../user';
 import { NotificationService } from '../../core/notification.service';
 import { User } from '../../models';
@@ -16,7 +16,6 @@ export class ManageUsers implements OnInit {
   constructor(
     private userService: UserService,
     private notification: NotificationService,
-    private cdr: ChangeDetectorRef,
   ) {}
 
   ngOnInit() {
@@ -29,12 +28,10 @@ export class ManageUsers implements OnInit {
       next: (resposta) => {
         this.utilizadores.set(resposta);
         this.carregando.set(false);
-        this.cdr.detectChanges();
       },
       error: (err) => {
         console.error('Erro ao carregar utilizadores', err);
         this.carregando.set(false);
-        this.cdr.detectChanges();
       },
     });
   }

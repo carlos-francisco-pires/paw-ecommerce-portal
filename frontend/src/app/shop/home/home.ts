@@ -1,4 +1,4 @@
-import { Component, OnInit, ChangeDetectorRef, signal } from '@angular/core';
+import { Component, OnInit, signal } from '@angular/core';
 import { AuthService } from '../../core/auth.service';
 import { ProductService } from '../product';
 import { CategoryService } from '../../admin/category';
@@ -36,7 +36,6 @@ export class Home implements OnInit {
     public comparison: ComparisonService,
     private storeService: StoreService,
     private notification: NotificationService,
-    private cdr: ChangeDetectorRef,
   ) {}
 
   ngOnInit() {
@@ -51,7 +50,6 @@ export class Home implements OnInit {
         if (resposta?.nome) {
           this.nomeLoja.set(resposta.nome);
         }
-        this.cdr.detectChanges();
       },
       error: (err) => console.error('Erro ao carregar dados da loja', err),
     });
@@ -61,7 +59,6 @@ export class Home implements OnInit {
     this.categoryService.listar().subscribe({
       next: (resposta) => {
         this.categorias.set(resposta);
-        this.cdr.detectChanges();
       },
       error: (err) => console.error('Erro ao carregar categorias', err),
     });
@@ -83,12 +80,10 @@ export class Home implements OnInit {
           this.produtos.set(resposta.produtos);
           this.totalPaginas.set(resposta.totalPaginas);
           this.carregando.set(false);
-          this.cdr.detectChanges();
         },
         error: (err) => {
           console.error('Erro ao carregar produtos', err);
           this.carregando.set(false);
-          this.cdr.detectChanges();
         },
       });
   }

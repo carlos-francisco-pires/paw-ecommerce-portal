@@ -1,4 +1,4 @@
-import { Component, OnInit, ChangeDetectorRef, signal } from '@angular/core';
+import { Component, OnInit, signal } from '@angular/core';
 import { ActivatedRoute } from '@angular/router';
 import { ProductService } from '../product';
 import { CartService, mensagemLimiteStock } from '../cart';
@@ -25,7 +25,6 @@ export class ProductDetail implements OnInit {
     private route: ActivatedRoute,
     private product: ProductService,
     private cart: CartService,
-    private cdr: ChangeDetectorRef,
     private notification: NotificationService,
   ) {}
 
@@ -42,16 +41,12 @@ export class ProductDetail implements OnInit {
           this.precoFinal.set(resposta.preco);
 
           this.carregando.set(false);
-
-          this.cdr.detectChanges();
         },
 
         error: (err) => {
           console.error('Erro ao carregar produto', err);
 
           this.carregando.set(false);
-
-          this.cdr.detectChanges();
         },
       });
     } else {
@@ -85,8 +80,6 @@ export class ProductDetail implements OnInit {
     }
 
     this.precoFinal.set(preco);
-
-    this.cdr.detectChanges();
   }
 
   adicionarAoCarrinho() {
@@ -118,8 +111,6 @@ export class ProductDetail implements OnInit {
 
     setTimeout(() => {
       this.adicionado.set(false);
-
-      this.cdr.detectChanges();
     }, 2000);
   }
 }

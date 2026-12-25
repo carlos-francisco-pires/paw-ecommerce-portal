@@ -1,4 +1,4 @@
-import { Component, OnInit, ChangeDetectorRef, signal } from '@angular/core';
+import { Component, OnInit, signal } from '@angular/core';
 import { FormControl, FormGroup, Validators } from '@angular/forms';
 import { UserService } from '../../admin/user';
 import { AuthService } from '../../core/auth.service';
@@ -39,7 +39,6 @@ export class Profile implements OnInit {
     private userService: UserService,
     private authService: AuthService,
     private notification: NotificationService,
-    private cdr: ChangeDetectorRef,
   ) {}
 
   ngOnInit() {
@@ -49,12 +48,10 @@ export class Profile implements OnInit {
         // Sessions started before the name was stored also get it in the navbar
         this.authService.atualizarNome(resposta?.nome);
         this.carregando.set(false);
-        this.cdr.detectChanges();
       },
       error: (err) => {
         console.error('Erro ao carregar perfil', err);
         this.carregando.set(false);
-        this.cdr.detectChanges();
       },
     });
   }
@@ -79,12 +76,10 @@ export class Profile implements OnInit {
           this.authService.atualizarNome(resposta.nome);
           this.aGuardar.set(false);
           this.notification.success('Perfil atualizado');
-          this.cdr.detectChanges();
         },
         error: (err) => {
           this.aGuardar.set(false);
           this.notification.error(err.error?.message || 'Erro ao atualizar o perfil');
-          this.cdr.detectChanges();
         },
       });
   }

@@ -1,4 +1,4 @@
-import { Component, OnInit, ChangeDetectorRef, signal } from '@angular/core';
+import { Component, OnInit, signal } from '@angular/core';
 import { FormGroup, FormControl, Validators } from '@angular/forms';
 import { DeliveryService } from '../../shop/delivery';
 import { DELIVERY_METHOD_LABELS } from '../../shared/labels';
@@ -28,7 +28,6 @@ export class ManageDeliveries implements OnInit {
     private deliveryService: DeliveryService,
     private notification: NotificationService,
     private confirmDialog: ConfirmDialogService,
-    private cdr: ChangeDetectorRef,
   ) {}
 
   ngOnInit() {
@@ -41,12 +40,10 @@ export class ManageDeliveries implements OnInit {
       next: (resposta) => {
         this.metodos.set(resposta);
         this.carregando.set(false);
-        this.cdr.detectChanges();
       },
       error: (err) => {
         console.error('Erro ao carregar métodos de entrega', err);
         this.carregando.set(false);
-        this.cdr.detectChanges();
       },
     });
   }
@@ -66,7 +63,6 @@ export class ManageDeliveries implements OnInit {
           },
           error: (err) => {
             this.erro.set(err.error?.message || 'Erro ao editar método de entrega');
-            this.cdr.detectChanges();
           },
         });
     } else {
@@ -77,7 +73,6 @@ export class ManageDeliveries implements OnInit {
         },
         error: (err) => {
           this.erro.set(err.error?.message || 'Erro ao criar método de entrega');
-          this.cdr.detectChanges();
         },
       });
     }

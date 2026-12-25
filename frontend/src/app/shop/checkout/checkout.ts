@@ -1,4 +1,4 @@
-import { Component, OnInit, OnDestroy, ChangeDetectorRef, signal } from '@angular/core';
+import { Component, OnInit, OnDestroy, signal } from '@angular/core';
 import { Subscription } from 'rxjs';
 import { FormGroup, FormControl, Validators } from '@angular/forms';
 import { CartService, ItemCarrinho } from '../cart';
@@ -28,13 +28,11 @@ export class Checkout implements OnInit, OnDestroy {
     private cart: CartService,
     private order: OrderService,
     private delivery: DeliveryService,
-    private cdr: ChangeDetectorRef,
   ) {}
 
   ngOnInit() {
     this.subscricao = this.cart.itens$.subscribe((itensAtualizados) => {
       this.itens.set(itensAtualizados);
-      this.cdr.detectChanges();
     });
 
     this.delivery.listarMetodos().subscribe({
@@ -42,7 +40,6 @@ export class Checkout implements OnInit, OnDestroy {
         console.log('Métodos de entrega recebidos:', resposta);
         // The API refuses orders with an inactive method, so do not offer them
         this.metodosEntrega.set(resposta.filter((m) => m.ativo !== false));
-        this.cdr.detectChanges();
       },
       error: (err) => {
         console.error('Erro ao carregar métodos de entrega', err);
@@ -85,12 +82,10 @@ export class Checkout implements OnInit, OnDestroy {
         this.erro.set('');
         this.numeroEncomenda.set(String(encomenda._id).slice(-6));
         this.cart.limpar();
-        this.cdr.detectChanges();
       },
       error: (err) => {
         // The cart is kept, so the customer can fix the problem and try again.
         this.erro.set(err.error?.message || 'Erro ao criar a encomenda');
-        this.cdr.detectChanges();
       },
     });
   }

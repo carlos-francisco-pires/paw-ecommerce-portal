@@ -1,4 +1,4 @@
-import { Component, OnInit, OnDestroy, ChangeDetectorRef, signal, computed } from '@angular/core';
+import { Component, OnInit, OnDestroy, signal, computed } from '@angular/core';
 import { Subscription } from 'rxjs';
 import { Router } from '@angular/router';
 import { Title } from '@angular/platform-browser';
@@ -92,28 +92,23 @@ export class Navbar implements OnInit, OnDestroy {
     private storeService: StoreService,
     private router: Router,
     private title: Title,
-    private cdr: ChangeDetectorRef,
   ) {}
 
   ngOnInit() {
     this.subscricaoCarrinho = this.cart.itens$.subscribe((itens) => {
       this.totalItensCarrinho.set(itens.reduce((soma, item) => soma + item.quantidade, 0));
-      this.cdr.detectChanges();
     });
 
     this.subscricaoLogin = this.authService.loggedIn$.subscribe((estado) => {
       this.estaLogado.set(estado);
-      this.cdr.detectChanges();
     });
 
     this.subscricaoRole = this.authService.role$.subscribe((role) => {
       this.roleAtual.set(role);
-      this.cdr.detectChanges();
     });
 
     this.subscricaoNome = this.authService.nome$.subscribe((nome) => {
       this.nomeAtual.set(nome);
-      this.cdr.detectChanges();
     });
 
     this.storeService.ver().subscribe({
@@ -124,7 +119,6 @@ export class Navbar implements OnInit, OnDestroy {
           // Keep the browser tab in sync with the store name from the settings
           this.title.setTitle(this.nomeLoja());
         }
-        this.cdr.detectChanges();
       },
       error: (err) => console.error('Erro ao carregar dados da loja', err),
     });

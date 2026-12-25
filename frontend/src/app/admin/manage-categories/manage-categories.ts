@@ -1,4 +1,4 @@
-import { Component, OnInit, ChangeDetectorRef, signal } from '@angular/core';
+import { Component, OnInit, signal } from '@angular/core';
 import { FormGroup, FormControl, Validators } from '@angular/forms';
 import { CategoryService } from '../category';
 import { NotificationService } from '../../core/notification.service';
@@ -25,7 +25,6 @@ export class ManageCategories implements OnInit {
     private categoryService: CategoryService,
     private notification: NotificationService,
     private confirmDialog: ConfirmDialogService,
-    private cdr: ChangeDetectorRef,
   ) {}
 
   ngOnInit() {
@@ -38,12 +37,10 @@ export class ManageCategories implements OnInit {
       next: (resposta) => {
         this.categorias.set(resposta);
         this.carregando.set(false);
-        this.cdr.detectChanges();
       },
       error: (err) => {
         console.error('Erro ao carregar categorias', err);
         this.carregando.set(false);
-        this.cdr.detectChanges();
       },
     });
   }
@@ -61,7 +58,6 @@ export class ManageCategories implements OnInit {
         },
         error: (err) => {
           this.erro.set(err.error?.message || 'Erro ao editar categoria');
-          this.cdr.detectChanges();
         },
       });
     } else {
@@ -72,7 +68,6 @@ export class ManageCategories implements OnInit {
         },
         error: (err) => {
           this.erro.set(err.error?.message || 'Erro ao criar categoria');
-          this.cdr.detectChanges();
         },
       });
     }
