@@ -1,4 +1,4 @@
-import { ChangeDetectorRef, Component } from '@angular/core';
+import { ChangeDetectorRef, Component, signal } from '@angular/core';
 import { FormGroup, FormControl, Validators } from '@angular/forms';
 import { ActivatedRoute, Router } from '@angular/router';
 import { AuthService } from '../../core/auth.service';
@@ -17,8 +17,8 @@ export class Login {
     password: new FormControl('', [Validators.required]),
   });
 
-  erro = '';
-  aguardaAprovacao = false;
+  readonly erro = signal('');
+  readonly aguardaAprovacao = signal(false);
   // Internal route to open after login (set by the auth guard); null otherwise.
   returnUrl: string | null = null;
 
@@ -29,7 +29,7 @@ export class Login {
     private cdr: ChangeDetectorRef,
   ) {
     // Set by the register page after a courier signs up.
-    this.aguardaAprovacao = !!this.router.getCurrentNavigation()?.extras.state?.['aguardaAprovacao'];
+    this.aguardaAprovacao.set(!!this.router.getCurrentNavigation()?.extras.state?.['aguardaAprovacao']);
 
     const returnUrl = this.route.snapshot.queryParamMap.get('returnUrl');
     this.returnUrl = isInternalUrl(returnUrl) ? returnUrl : null;
@@ -44,7 +44,7 @@ export class Login {
       return;
     }
 
-    this.aguardaAprovacao = false;
+    this.aguardaAprovacao.set(false);
 
     const credenciais = {
       email: this.loginForm.value.email!,
@@ -56,7 +56,7 @@ export class Login {
         this.router.navigateByUrl(this.returnUrl ?? '/');
       },
       error: (err) => {
-        this.erro = err.error?.message || 'Erro ao fazer login';
+        this.erro.set(err.error?.message || 'Erro ao fazer login');
         // The app runs without zone.js, so the error (for example "account not
         // approved yet") is only shown after an explicit change detection.
         this.cdr.detectChanges();

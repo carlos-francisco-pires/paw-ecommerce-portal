@@ -1,18 +1,18 @@
 <div class="profile-container">
   <h1>O meu Perfil</h1>
 
-  <p *ngIf="carregando">A carregar...</p>
+  <p *ngIf="carregando()">A carregar...</p>
 
-  <mat-card *ngIf="!carregando && utilizador" class="profile-card">
+  <mat-card *ngIf="!carregando() && utilizador()" class="profile-card">
     <mat-card-content>
       <div class="campo">
         <span class="label">Email</span>
-        <strong>{{ utilizador.email }}</strong>
+        <strong>{{ utilizador().email }}</strong>
       </div>
 
       <div class="campo">
         <span class="label">Tipo de Conta</span>
-        <strong class="role">{{ utilizador.role }}</strong>
+        <strong class="role">{{ utilizador().role }}</strong>
       </div>
 
       <form [formGroup]="perfilForm" (ngSubmit)="guardar()" class="perfil-form" novalidate>
@@ -58,7 +58,7 @@
             mat-stroked-button
             type="button"
             (click)="cancelar()"
-            [disabled]="!perfilForm.dirty || aGuardar"
+            [disabled]="!perfilForm.dirty || aGuardar()"
           >
             Cancelar
           </button>
@@ -66,22 +66,22 @@
             mat-raised-button
             color="primary"
             type="submit"
-            [disabled]="!perfilForm.dirty || aGuardar"
+            [disabled]="!perfilForm.dirty || aGuardar()"
           >
-            {{ aGuardar ? 'A guardar...' : 'Guardar' }}
+            {{ aGuardar() ? 'A guardar...' : 'Guardar' }}
           </button>
         </div>
       </form>
     </mat-card-content>
   </mat-card>
 
-  <p *ngIf="!carregando && !utilizador" class="erro-perfil">Não foi possível carregar o perfil.</p>
+  <p *ngIf="!carregando() && !utilizador()" class="erro-perfil">Não foi possível carregar o perfil.</p>
 
   <h2>Acessos Rápidos</h2>
 
   <div class="perfil-links">
     <!-- Cliente -->
-    <ng-container *ngIf="utilizador?.role === 'cliente'">
+    <ng-container *ngIf="utilizador()?.role === 'cliente'">
       <a mat-raised-button color="primary" routerLink="/dashboard-cliente">
         <mat-icon>bar_chart</mat-icon>
         Dashboard
@@ -93,7 +93,7 @@
     </ng-container>
 
     <!-- Estafeta -->
-    <ng-container *ngIf="utilizador?.role === 'estafeta'">
+    <ng-container *ngIf="utilizador()?.role === 'estafeta'">
       <a mat-raised-button color="primary" routerLink="/dashboard-entregas">
         <mat-icon>bar_chart</mat-icon>
         Dashboard
@@ -105,7 +105,7 @@
     </ng-container>
 
     <!-- Loja -->
-    <ng-container *ngIf="utilizador?.role === 'loja' || utilizador?.role === 'admin'">
+    <ng-container *ngIf="utilizador()?.role === 'loja' || utilizador()?.role === 'admin'">
       <a mat-raised-button color="primary" routerLink="/admin/dashboard-loja">
         <mat-icon>bar_chart</mat-icon>
         Dashboard Loja
@@ -117,7 +117,7 @@
     </ng-container>
 
     <!-- Só Admin -->
-    <ng-container *ngIf="utilizador?.role === 'admin'">
+    <ng-container *ngIf="utilizador()?.role === 'admin'">
       <a mat-raised-button color="primary" routerLink="/admin/dashboard">
         <mat-icon>bar_chart</mat-icon>
         Dashboard Admin

@@ -1,4 +1,4 @@
-import { Component, OnInit, ChangeDetectorRef } from '@angular/core';
+import { Component, OnInit, ChangeDetectorRef, signal } from '@angular/core';
 import { DashboardService } from '../../shared/dashboard';
 
 @Component({
@@ -8,9 +8,9 @@ import { DashboardService } from '../../shared/dashboard';
   templateUrl: './dashboard-admin.html',
 })
 export class DashboardAdmin implements OnInit {
-  numUtilizadores = 0;
-  totalEncomendas = 0;
-  carregando = true;
+  readonly numUtilizadores = signal(0);
+  readonly totalEncomendas = signal(0);
+  readonly carregando = signal(true);
 
   constructor(
     private dashboardService: DashboardService,
@@ -20,14 +20,14 @@ export class DashboardAdmin implements OnInit {
   ngOnInit() {
     this.dashboardService.verAdmin().subscribe({
       next: (resposta) => {
-        this.numUtilizadores = resposta.numUtilizadores;
-        this.totalEncomendas = resposta.totalEncomendas;
-        this.carregando = false;
+        this.numUtilizadores.set(resposta.numUtilizadores);
+        this.totalEncomendas.set(resposta.totalEncomendas);
+        this.carregando.set(false);
         this.cdr.detectChanges();
       },
       error: (err) => {
         console.error('Erro ao carregar dashboard', err);
-        this.carregando = false;
+        this.carregando.set(false);
         this.cdr.detectChanges();
       },
     });

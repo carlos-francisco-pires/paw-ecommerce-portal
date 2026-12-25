@@ -1,4 +1,4 @@
-import { Component, OnInit, OnDestroy, ChangeDetectorRef } from '@angular/core';
+import { Component, OnInit, OnDestroy, ChangeDetectorRef, signal, computed } from '@angular/core';
 import { Subscription } from 'rxjs';
 import { Router } from '@angular/router';
 import { Title } from '@angular/platform-browser';
@@ -70,13 +70,16 @@ export function construirLinks(
   templateUrl: './navbar.html',
 })
 export class Navbar implements OnInit, OnDestroy {
-  totalItensCarrinho = 0;
-  estaLogado = false;
-  roleAtual: string | null = null;
-  nomeAtual: string | null = null;
-  logotipoLoja = '';
-  nomeLoja = 'Loja PAW';
-  links: NavLink[] = construirLinks(false, null);
+  readonly totalItensCarrinho = signal(0);
+  readonly estaLogado = signal(false);
+  readonly roleAtual = signal<string | null>(null);
+  readonly nomeAtual = signal<string | null>(null);
+  readonly logotipoLoja = signal('');
+  readonly nomeLoja = signal('Loja PAW');
+  // Rebuilt automatically whenever the session, role or name changes
+  readonly links = computed<NavLink[]>(() =>
+    construirLinks(this.estaLogado(), this.roleAtual(), this.nomeAtual()),
+  );
 
   private subscricaoCarrinho!: Subscription;
   private subscricaoLogin!: Subscription;
@@ -94,35 +97,32 @@ export class Navbar implements OnInit, OnDestroy {
 
   ngOnInit() {
     this.subscricaoCarrinho = this.cart.itens$.subscribe((itens) => {
-      this.totalItensCarrinho = itens.reduce((soma, item) => soma + item.quantidade, 0);
+      this.totalItensCarrinho.set(itens.reduce((soma, item) => soma + item.quantidade, 0));
       this.cdr.detectChanges();
     });
 
     this.subscricaoLogin = this.authService.loggedIn$.subscribe((estado) => {
-      this.estaLogado = estado;
-      this.links = construirLinks(this.estaLogado, this.roleAtual, this.nomeAtual);
+      this.estaLogado.set(estado);
       this.cdr.detectChanges();
     });
 
     this.subscricaoRole = this.authService.role$.subscribe((role) => {
-      this.roleAtual = role;
-      this.links = construirLinks(this.estaLogado, this.roleAtual, this.nomeAtual);
+      this.roleAtual.set(role);
       this.cdr.detectChanges();
     });
 
     this.subscricaoNome = this.authService.nome$.subscribe((nome) => {
-      this.nomeAtual = nome;
-      this.links = construirLinks(this.estaLogado, this.roleAtual, this.nomeAtual);
+      this.nomeAtual.set(nome);
       this.cdr.detectChanges();
     });
 
     this.storeService.ver().subscribe({
       next: (resposta) => {
         if (resposta) {
-          this.logotipoLoja = resposta.logotipo || '';
-          this.nomeLoja = resposta.nome || 'Loja PAW';
+          this.logotipoLoja.set(resposta.logotipo || '');
+          this.nomeLoja.set(resposta.nome || 'Loja PAW');
           // Keep the browser tab in sync with the store name from the settings
-          this.title.setTitle(this.nomeLoja);
+          this.title.setTitle(this.nomeLoja());
         }
         this.cdr.detectChanges();
       },

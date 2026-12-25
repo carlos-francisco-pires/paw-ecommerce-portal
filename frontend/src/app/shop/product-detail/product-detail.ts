@@ -1,4 +1,4 @@
-import { Component, OnInit, ChangeDetectorRef } from '@angular/core';
+import { Component, OnInit, ChangeDetectorRef, signal } from '@angular/core';
 import { ActivatedRoute } from '@angular/router';
 import { ProductService } from '../product';
 import { CartService, mensagemLimiteStock } from '../cart';
@@ -12,14 +12,14 @@ import { Product } from '../../models';
   templateUrl: './product-detail.html',
 })
 export class ProductDetail implements OnInit {
-  produto: Product | null = null;
-  carregando = true;
-  adicionado = false;
+  readonly produto = signal<Product | null>(null);
+  readonly carregando = signal(true);
+  readonly adicionado = signal(false);
 
-  imagemAtual = '';
+  readonly imagemAtual = signal('');
 
   configuracaoEscolhida: { [nomeOpcao: string]: string } = {};
-  precoFinal = 0;
+  readonly precoFinal = signal(0);
 
   constructor(
     private route: ActivatedRoute,
@@ -35,13 +35,13 @@ export class ProductDetail implements OnInit {
     if (id) {
       this.product.verUm(id).subscribe({
         next: (resposta) => {
-          this.produto = resposta;
+          this.produto.set(resposta);
 
-          this.imagemAtual = resposta.imagemDestaque;
+          this.imagemAtual.set(resposta.imagemDestaque);
 
-          this.precoFinal = resposta.preco;
+          this.precoFinal.set(resposta.preco);
 
-          this.carregando = false;
+          this.carregando.set(false);
 
           this.cdr.detectChanges();
         },
@@ -49,18 +49,18 @@ export class ProductDetail implements OnInit {
         error: (err) => {
           console.error('Erro ao carregar produto', err);
 
-          this.carregando = false;
+          this.carregando.set(false);
 
           this.cdr.detectChanges();
         },
       });
     } else {
-      this.carregando = false;
+      this.carregando.set(false);
     }
   }
 
   selecionarImagem(imagem: string) {
-    this.imagemAtual = imagem;
+    this.imagemAtual.set(imagem);
   }
 
   aoEscolherOpcao(nomeOpcao: string, valorEscolhido: string) {
@@ -70,9 +70,9 @@ export class ProductDetail implements OnInit {
   }
 
   recalcularPreco() {
-    let preco = this.produto.preco;
+    let preco = this.produto().preco;
 
-    for (const opcao of this.produto.opcoesConfiguracao) {
+    for (const opcao of this.produto().opcoesConfiguracao) {
       const valorEscolhido = this.configuracaoEscolhida[opcao.nome];
 
       if (valorEscolhido) {
@@ -84,7 +84,7 @@ export class ProductDetail implements OnInit {
       }
     }
 
-    this.precoFinal = preco;
+    this.precoFinal.set(preco);
 
     this.cdr.detectChanges();
   }
@@ -96,28 +96,28 @@ export class ProductDetail implements OnInit {
     }));
 
     const adicionou = this.cart.adicionar({
-      produtoId: this.produto._id,
+      produtoId: this.produto()._id,
 
-      nome: this.produto.nome,
+      nome: this.produto().nome,
 
-      preco: this.precoFinal,
+      preco: this.precoFinal(),
 
       quantidade: 1,
 
       configuracaoEscolhida: configuracaoParaEnviar,
 
-      stock: this.produto.stock,
+      stock: this.produto().stock,
     });
 
     if (!adicionou) {
-      this.notification.error(mensagemLimiteStock(this.produto.nome, this.produto.stock));
+      this.notification.error(mensagemLimiteStock(this.produto().nome, this.produto().stock));
       return;
     }
 
-    this.adicionado = true;
+    this.adicionado.set(true);
 
     setTimeout(() => {
-      this.adicionado = false;
+      this.adicionado.set(false);
 
       this.cdr.detectChanges();
     }, 2000);

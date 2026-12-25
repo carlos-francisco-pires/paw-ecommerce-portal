@@ -1,4 +1,4 @@
-import { Component, OnInit, ChangeDetectorRef } from '@angular/core';
+import { Component, OnInit, ChangeDetectorRef, signal } from '@angular/core';
 import { FormGroup, FormControl, Validators } from '@angular/forms';
 import { CategoryService } from '../category';
 import { NotificationService } from '../../core/notification.service';
@@ -12,10 +12,10 @@ import { Category } from '../../models';
   templateUrl: './manage-categories.html',
 })
 export class ManageCategories implements OnInit {
-  categorias: Category[] = [];
-  carregando = true;
-  erro = '';
-  categoriaEmEdicao: Category | null = null;
+  readonly categorias = signal<Category[]>([]);
+  readonly carregando = signal(true);
+  readonly erro = signal('');
+  readonly categoriaEmEdicao = signal<Category | null>(null);
 
   categoriaForm = new FormGroup({
     nome: new FormControl('', [Validators.required]),
@@ -33,16 +33,16 @@ export class ManageCategories implements OnInit {
   }
 
   carregar() {
-    this.carregando = true;
+    this.carregando.set(true);
     this.categoryService.listar().subscribe({
       next: (resposta) => {
-        this.categorias = resposta;
-        this.carregando = false;
+        this.categorias.set(resposta);
+        this.carregando.set(false);
         this.cdr.detectChanges();
       },
       error: (err) => {
         console.error('Erro ao carregar categorias', err);
-        this.carregando = false;
+        this.carregando.set(false);
         this.cdr.detectChanges();
       },
     });
@@ -53,14 +53,14 @@ export class ManageCategories implements OnInit {
       return;
     }
 
-    if (this.categoriaEmEdicao) {
-      this.categoryService.editar(this.categoriaEmEdicao._id, this.categoriaForm.getRawValue()).subscribe({
+    if (this.categoriaEmEdicao()) {
+      this.categoryService.editar(this.categoriaEmEdicao()._id, this.categoriaForm.getRawValue()).subscribe({
         next: () => {
           this.cancelarEdicao();
           this.carregar();
         },
         error: (err) => {
-          this.erro = err.error?.message || 'Erro ao editar categoria';
+          this.erro.set(err.error?.message || 'Erro ao editar categoria');
           this.cdr.detectChanges();
         },
       });
@@ -71,7 +71,7 @@ export class ManageCategories implements OnInit {
           this.carregar();
         },
         error: (err) => {
-          this.erro = err.error?.message || 'Erro ao criar categoria';
+          this.erro.set(err.error?.message || 'Erro ao criar categoria');
           this.cdr.detectChanges();
         },
       });
@@ -79,12 +79,12 @@ export class ManageCategories implements OnInit {
   }
 
   editar(categoria: Category) {
-    this.categoriaEmEdicao = categoria;
+    this.categoriaEmEdicao.set(categoria);
     this.categoriaForm.patchValue({ nome: categoria.nome });
   }
 
   cancelarEdicao() {
-    this.categoriaEmEdicao = null;
+    this.categoriaEmEdicao.set(null);
     this.categoriaForm.reset();
   }
 

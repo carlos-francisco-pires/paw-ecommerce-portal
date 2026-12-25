@@ -1,4 +1,4 @@
-import { Component, OnInit, ChangeDetectorRef } from '@angular/core';
+import { Component, OnInit, ChangeDetectorRef, signal } from '@angular/core';
 import { AuthService } from '../../core/auth.service';
 import { ProductService } from '../product';
 import { CategoryService } from '../../admin/category';
@@ -14,20 +14,20 @@ import { Category, Product } from '../../models';
   templateUrl: './home.html',
 })
 export class Home implements OnInit {
-  produtos: Product[] = [];
-  categorias: Category[] = [];
-  carregando = true;
+  readonly produtos = signal<Product[]>([]);
+  readonly categorias = signal<Category[]>([]);
+  readonly carregando = signal(true);
 
   search = '';
   categoriaSelecionada = '';
   sort = '';
 
-  paginaAtual = 1;
-  totalPaginas = 1;
+  readonly paginaAtual = signal(1);
+  readonly totalPaginas = signal(1);
   limite = 6;
 
   // Same default as the navbar until the store settings load
-  nomeLoja = 'Loja PAW';
+  readonly nomeLoja = signal('Loja PAW');
 
   constructor(
     public authService: AuthService,
@@ -49,7 +49,7 @@ export class Home implements OnInit {
     this.storeService.ver().subscribe({
       next: (resposta) => {
         if (resposta?.nome) {
-          this.nomeLoja = resposta.nome;
+          this.nomeLoja.set(resposta.nome);
         }
         this.cdr.detectChanges();
       },
@@ -60,7 +60,7 @@ export class Home implements OnInit {
   carregarCategorias() {
     this.categoryService.listar().subscribe({
       next: (resposta) => {
-        this.categorias = resposta;
+        this.categorias.set(resposta);
         this.cdr.detectChanges();
       },
       error: (err) => console.error('Erro ao carregar categorias', err),
@@ -68,39 +68,39 @@ export class Home implements OnInit {
   }
 
   carregarProdutos() {
-    this.carregando = true;
+    this.carregando.set(true);
 
     this.product
       .listar({
         search: this.search || undefined,
         categoria: this.categoriaSelecionada || undefined,
         sort: this.sort || undefined,
-        page: this.paginaAtual,
+        page: this.paginaAtual(),
         limit: this.limite,
       })
       .subscribe({
         next: (resposta) => {
-          this.produtos = resposta.produtos;
-          this.totalPaginas = resposta.totalPaginas;
-          this.carregando = false;
+          this.produtos.set(resposta.produtos);
+          this.totalPaginas.set(resposta.totalPaginas);
+          this.carregando.set(false);
           this.cdr.detectChanges();
         },
         error: (err) => {
           console.error('Erro ao carregar produtos', err);
-          this.carregando = false;
+          this.carregando.set(false);
           this.cdr.detectChanges();
         },
       });
   }
 
   aoMudarFiltros() {
-    this.paginaAtual = 1;
+    this.paginaAtual.set(1);
     this.carregarProdutos();
   }
 
   irParaPagina(pagina: number) {
-    if (pagina >= 1 && pagina <= this.totalPaginas) {
-      this.paginaAtual = pagina;
+    if (pagina >= 1 && pagina <= this.totalPaginas()) {
+      this.paginaAtual.set(pagina);
       this.carregarProdutos();
     }
   }

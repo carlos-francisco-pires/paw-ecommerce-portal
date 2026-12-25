@@ -1,4 +1,4 @@
-import { Component, OnInit, ChangeDetectorRef, ElementRef, ViewChild } from '@angular/core';
+import { Component, OnInit, ChangeDetectorRef, ElementRef, ViewChild, signal } from '@angular/core';
 import { FormGroup, FormControl, Validators } from '@angular/forms';
 import { MatPaginatorIntl, PageEvent } from '@angular/material/paginator';
 import { ProductService } from '../../shop/product';
@@ -32,23 +32,23 @@ export function paginatorPt(): MatPaginatorIntl {
   providers: [{ provide: MatPaginatorIntl, useFactory: paginatorPt }],
 })
 export class ManageProducts implements OnInit {
-  produtos: Product[] = [];
-  categorias: Category[] = [];
-  carregando = true;
-  erro = '';
+  readonly produtos = signal<Product[]>([]);
+  readonly categorias = signal<Category[]>([]);
+  readonly carregando = signal(true);
+  readonly erro = signal('');
   imagemSelecionada: File | null = null;
   imagensAdicionaisSelecionadas: File[] = [];
-  opcoesConfiguracao: ProductOption[] = [];
-  produtoEmEdicao: Product | null = null;
+  readonly opcoesConfiguracao = signal<ProductOption[]>([]);
+  readonly produtoEmEdicao = signal<Product | null>(null);
 
   @ViewChild('inputDestaque') inputDestaque?: ElementRef<HTMLInputElement>;
   @ViewChild('inputAdicionais') inputAdicionais?: ElementRef<HTMLInputElement>;
 
   // Server-side pagination and search state
   pesquisa = '';
-  pagina = 1;
-  limite = 10;
-  total = 0;
+  readonly pagina = signal(1);
+  readonly limite = signal(10);
+  readonly total = signal(0);
 
   produtoForm = new FormGroup({
     ean: new FormControl('', [Validators.required]),
@@ -74,25 +74,25 @@ export class ManageProducts implements OnInit {
   }
 
   carregarProdutos() {
-    this.carregando = true;
+    this.carregando.set(true);
     this.productService
-      .listar({ search: this.pesquisa.trim(), page: this.pagina, limit: this.limite })
+      .listar({ search: this.pesquisa.trim(), page: this.pagina(), limit: this.limite() })
       .subscribe({
         next: (resposta) => {
           // Deleting the last product of the last page leaves it empty: go back one page
-          if (resposta.produtos.length === 0 && this.pagina > 1 && resposta.total > 0) {
-            this.pagina = resposta.totalPaginas;
+          if (resposta.produtos.length === 0 && this.pagina() > 1 && resposta.total > 0) {
+            this.pagina.set(resposta.totalPaginas);
             this.carregarProdutos();
             return;
           }
-          this.produtos = resposta.produtos;
-          this.total = resposta.total;
-          this.carregando = false;
+          this.produtos.set(resposta.produtos);
+          this.total.set(resposta.total);
+          this.carregando.set(false);
           this.cdr.detectChanges();
         },
         error: (err) => {
           console.error('Erro ao carregar produtos', err);
-          this.carregando = false;
+          this.carregando.set(false);
           this.cdr.detectChanges();
         },
       });
@@ -100,7 +100,7 @@ export class ManageProducts implements OnInit {
 
   pesquisar() {
     // A new search always starts on the first page
-    this.pagina = 1;
+    this.pagina.set(1);
     this.carregarProdutos();
   }
 
@@ -111,15 +111,15 @@ export class ManageProducts implements OnInit {
 
   mudarPagina(evento: PageEvent) {
     // mat-paginator is 0-based, the API is 1-based; the search is kept
-    this.pagina = evento.pageIndex + 1;
-    this.limite = evento.pageSize;
+    this.pagina.set(evento.pageIndex + 1);
+    this.limite.set(evento.pageSize);
     this.carregarProdutos();
   }
 
   carregarCategorias() {
     this.categoryService.listar().subscribe({
       next: (resposta) => {
-        this.categorias = resposta;
+        this.categorias.set(resposta);
         this.cdr.detectChanges();
       },
       error: (err) => {
@@ -148,7 +148,7 @@ export class ManageProducts implements OnInit {
     }
 
     // Clear a previous upload error before trying again
-    this.erro = '';
+    this.erro.set('');
 
     const dados = new FormData();
     dados.append('ean', this.produtoForm.value.ean!);
@@ -160,8 +160,8 @@ export class ManageProducts implements OnInit {
     dados.append('configuravel', String(this.produtoForm.value.configuravel));
 
     // When editing, the options are always sent so that removing them is saved
-    if (this.produtoForm.value.configuravel || this.produtoEmEdicao) {
-      dados.append('opcoesConfiguracao', JSON.stringify(this.opcoesConfiguracao));
+    if (this.produtoForm.value.configuravel || this.produtoEmEdicao()) {
+      dados.append('opcoesConfiguracao', JSON.stringify(this.opcoesConfiguracao()));
     }
 
     // Images are optional: when editing, no new file keeps the current ones
@@ -173,11 +173,13 @@ export class ManageProducts implements OnInit {
       dados.append('imagensAdicionais', imagem);
     }
 
-    const pedido = this.produtoEmEdicao
-      ? this.productService.editar(this.produtoEmEdicao._id, dados)
+    const pedido = this.produtoEmEdicao()
+      ? this.productService.editar(this.produtoEmEdicao()._id, dados)
       : this.productService.criar(dados);
-    const mensagemErro = this.produtoEmEdicao ? 'Erro ao editar produto' : 'Erro ao criar produto';
-    const mensagemSucesso = this.produtoEmEdicao ? 'Produto atualizado' : 'Produto criado';
+    const mensagemErro = this.produtoEmEdicao()
+      ? 'Erro ao editar produto'
+      : 'Erro ao criar produto';
+    const mensagemSucesso = this.produtoEmEdicao() ? 'Produto atualizado' : 'Produto criado';
 
     pedido.subscribe({
       next: () => {
@@ -186,7 +188,7 @@ export class ManageProducts implements OnInit {
         this.carregarProdutos();
       },
       error: (err) => {
-        this.erro = err.error?.message || mensagemErro;
+        this.erro.set(err.error?.message || mensagemErro);
         this.cdr.detectChanges();
       },
     });
@@ -194,9 +196,9 @@ export class ManageProducts implements OnInit {
 
   editar(produto: Product) {
     this.limparImagens();
-    this.erro = '';
-    this.produtoEmEdicao = produto;
-    this.opcoesConfiguracao = produto.opcoesConfiguracao || [];
+    this.erro.set('');
+    this.produtoEmEdicao.set(produto);
+    this.opcoesConfiguracao.set(produto.opcoesConfiguracao || []);
 
     this.produtoForm.patchValue({
       ean: produto.ean,
@@ -210,8 +212,8 @@ export class ManageProducts implements OnInit {
   }
 
   cancelarEdicao() {
-    this.produtoEmEdicao = null;
-    this.opcoesConfiguracao = [];
+    this.produtoEmEdicao.set(null);
+    this.opcoesConfiguracao.set([]);
     this.produtoForm.reset({ configuravel: false });
     this.limparImagens();
   }
@@ -246,19 +248,32 @@ export class ManageProducts implements OnInit {
       });
   }
 
+  // The options are replaced with new arrays so the signal notifies the view
   adicionarOpcao() {
-    this.opcoesConfiguracao.push({ nome: '', valores: [] });
+    this.opcoesConfiguracao.update((opcoes) => [...opcoes, { nome: '', valores: [] }]);
   }
 
   removerOpcao(index: number) {
-    this.opcoesConfiguracao.splice(index, 1);
+    this.opcoesConfiguracao.update((opcoes) => opcoes.filter((_, i) => i !== index));
   }
 
   adicionarValor(indexOpcao: number) {
-    this.opcoesConfiguracao[indexOpcao].valores.push({ nome: '', precoExtra: 0 });
+    this.opcoesConfiguracao.update((opcoes) =>
+      opcoes.map((opcao, i) =>
+        i === indexOpcao
+          ? { ...opcao, valores: [...opcao.valores, { nome: '', precoExtra: 0 }] }
+          : opcao,
+      ),
+    );
   }
 
   removerValor(indexOpcao: number, indexValor: number) {
-    this.opcoesConfiguracao[indexOpcao].valores.splice(indexValor, 1);
+    this.opcoesConfiguracao.update((opcoes) =>
+      opcoes.map((opcao, i) =>
+        i === indexOpcao
+          ? { ...opcao, valores: opcao.valores.filter((_, j) => j !== indexValor) }
+          : opcao,
+      ),
+    );
   }
 }

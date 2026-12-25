@@ -1,7 +1,7 @@
 <mat-toolbar color="primary" class="navbar">
   <a routerLink="/" class="logo">
-    <img *ngIf="logotipoLoja" [src]="logotipoLoja | imageUrl" class="logo-imagem" [alt]="nomeLoja" />
-    <span *ngIf="!logotipoLoja">{{ nomeLoja }}</span>
+    <img *ngIf="logotipoLoja()" [src]="logotipoLoja() | imageUrl" class="logo-imagem" [alt]="nomeLoja()" />
+    <span *ngIf="!logotipoLoja()">{{ nomeLoja() }}</span>
   </a>
 
   <span class="spacer"></span>
@@ -10,17 +10,17 @@
   <nav class="links-desktop">
     <a
       mat-button
-      *ngFor="let link of links"
+      *ngFor="let link of links()"
       [routerLink]="link.rota"
       [class.destaque]="link.destaque"
     >
       <mat-icon *ngIf="link.icone">{{ link.icone }}</mat-icon>
       {{ link.texto }}
-      <span *ngIf="link.rota === '/carrinho' && totalItensCarrinho > 0" class="badge">
-        {{ totalItensCarrinho }}
+      <span *ngIf="link.rota === '/carrinho' && totalItensCarrinho() > 0" class="badge">
+        {{ totalItensCarrinho() }}
       </span>
     </a>
-    <button mat-button (click)="logout()" *ngIf="estaLogado">Sair</button>
+    <button mat-button (click)="logout()" *ngIf="estaLogado()">Sair</button>
   </nav>
 
   <!-- Small screens: the same links inside a menu (mat-menu closes on click) -->
@@ -31,18 +31,18 @@
     aria-label="Abrir menu de navegação"
   >
     <mat-icon>menu</mat-icon>
-    <span *ngIf="totalItensCarrinho > 0" class="badge badge-menu">{{ totalItensCarrinho }}</span>
+    <span *ngIf="totalItensCarrinho() > 0" class="badge badge-menu">{{ totalItensCarrinho() }}</span>
   </button>
 
   <mat-menu #menuNavegacao="matMenu" xPosition="before" class="menu-navegacao">
-    <a mat-menu-item *ngFor="let link of links" [routerLink]="link.rota">
+    <a mat-menu-item *ngFor="let link of links()" [routerLink]="link.rota">
       <mat-icon>{{ link.icone || 'chevron_right' }}</mat-icon>
       <span>{{ link.texto }}</span>
-      <span *ngIf="link.rota === '/carrinho' && totalItensCarrinho > 0" class="badge">
-        {{ totalItensCarrinho }}
+      <span *ngIf="link.rota === '/carrinho' && totalItensCarrinho() > 0" class="badge">
+        {{ totalItensCarrinho() }}
       </span>
     </a>
-    <button mat-menu-item (click)="logout()" *ngIf="estaLogado">
+    <button mat-menu-item (click)="logout()" *ngIf="estaLogado()">
       <mat-icon>logout</mat-icon>
       <span>Sair</span>
     </button>

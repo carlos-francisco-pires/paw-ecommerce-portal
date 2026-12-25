@@ -1,15 +1,15 @@
 <div class="deliveries-container">
   <h1>A Minha Entrega Atual</h1>
 
-  <mat-card *ngIf="entregaAtual" class="entrega-card entrega-ativa">
+  <mat-card *ngIf="entregaAtual() as atual" class="entrega-card entrega-ativa">
     <div class="entrega-header">
       <div>
         <span class="label">ENCOMENDA</span>
-        <h2>#{{ entregaAtual._id.slice(-6) }}</h2>
+        <h2>#{{ atual._id.slice(-6) }}</h2>
       </div>
       <div class="estado">
         <mat-icon>local_shipping</mat-icon>
-        {{ entregaAtual.estado | label: 'orderStatus' }}
+        {{ atual.estado | label: 'orderStatus' }}
       </div>
     </div>
 
@@ -19,7 +19,7 @@
           <mat-icon>location_on</mat-icon>
           <div>
             <span class="label">Morada de entrega</span>
-            <strong>{{ entregaAtual.cliente?.morada }}</strong>
+            <strong>{{ atual.cliente?.morada }}</strong>
           </div>
         </div>
 
@@ -27,15 +27,15 @@
           <mat-icon>person</mat-icon>
           <div>
             <span class="label">Cliente</span>
-            <strong>{{ entregaAtual.cliente?.nome }}</strong>
+            <strong>{{ atual.cliente?.nome }}</strong>
           </div>
         </div>
       </div>
 
       <div class="entrega-footer">
-        <strong class="total">{{ entregaAtual.total | currency }}</strong>
+        <strong class="total">{{ atual.total | currency }}</strong>
 
-        <button mat-raised-button color="primary" (click)="entregar(entregaAtual._id)">
+        <button mat-raised-button color="primary" (click)="entregar(atual._id)">
           <mat-icon>check_circle</mat-icon>
           Marcar como Entregue
         </button>
@@ -43,17 +43,19 @@
     </mat-card-content>
   </mat-card>
 
-  <p *ngIf="!carregando && !entregaAtual">Não tens nenhuma entrega em curso.</p>
+  <p *ngIf="!carregando() && !entregaAtual()">Não tens nenhuma entrega em curso.</p>
 
   <h1>Entregas Disponíveis</h1>
 
-  <div class="delivery-count">{{ disponiveis.length }} entrega(s)</div>
+  <div class="delivery-count">{{ disponiveis().length }} entrega(s)</div>
 
-  <p *ngIf="carregando">A carregar...</p>
+  <p *ngIf="carregando()">A carregar...</p>
 
-  <p *ngIf="!carregando && disponiveis.length === 0">Não há entregas disponíveis neste momento.</p>
+  <p *ngIf="!carregando() && disponiveis().length === 0">
+    Não há entregas disponíveis neste momento.
+  </p>
 
-  <mat-card *ngFor="let encomenda of disponiveis" class="entrega-card">
+  <mat-card *ngFor="let encomenda of disponiveis()" class="entrega-card">
     <div class="entrega-header">
       <div>
         <span class="label">ENCOMENDA</span>
@@ -102,7 +104,7 @@
           mat-raised-button
           color="primary"
           (click)="aceitar(encomenda._id)"
-          [disabled]="entregaAtual"
+          [disabled]="entregaAtual()"
         >
           <mat-icon>local_shipping</mat-icon>
           Aceitar Entrega

@@ -1,4 +1,4 @@
-import { Component, OnInit, OnDestroy, ChangeDetectorRef } from '@angular/core';
+import { Component, OnInit, OnDestroy, ChangeDetectorRef, signal, computed } from '@angular/core';
 import { Subscription } from 'rxjs';
 import { ComparisonService } from '../comparison';
 import { Product } from '../../models';
@@ -10,16 +10,14 @@ import { Product } from '../../models';
   templateUrl: './compare-products.html',
 })
 export class CompareProducts implements OnInit, OnDestroy {
-  produtos: Product[] = [];
+  readonly produtos = signal<Product[]>([]);
 
   /**
    * Keeps every product column readable (at least 150 px) next to the feature
    * column. On small screens the table then scrolls inside its own container
    * instead of squeezing the columns.
    */
-  get larguraMinimaTabela(): number {
-    return 120 + this.produtos.length * 150;
-  }
+  readonly larguraMinimaTabela = computed(() => 120 + this.produtos().length * 150);
   private subscricao!: Subscription;
 
   constructor(
@@ -29,7 +27,7 @@ export class CompareProducts implements OnInit, OnDestroy {
 
   ngOnInit() {
     this.subscricao = this.comparison.produtos$.subscribe((produtos) => {
-      this.produtos = produtos;
+      this.produtos.set(produtos);
       this.cdr.detectChanges();
     });
   }

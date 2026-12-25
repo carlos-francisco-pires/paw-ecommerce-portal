@@ -1,9 +1,9 @@
 <div class="manage-container">
   <h1>Configuração da Loja</h1>
 
-  <p *ngIf="carregando">A carregar...</p>
+  <p *ngIf="carregando()">A carregar...</p>
 
-  <mat-card class="form-card" *ngIf="!carregando">
+  <mat-card class="form-card" *ngIf="!carregando()">
     <mat-card-header>
       <mat-card-title>Dados da Loja</mat-card-title>
     </mat-card-header>
@@ -19,21 +19,21 @@
           <input matInput formControlName="horarioFuncionamento" placeholder="Ex: 09:00 - 19:00" />
         </mat-form-field>
 
-        <div class="logotipo-atual" *ngIf="logotipoAtual">
+        <div class="logotipo-atual" *ngIf="logotipoAtual()">
           <p>Logotipo atual:</p>
-          <img [src]="logotipoAtual | imageUrl" class="logotipo-preview" />
+          <img [src]="logotipoAtual() | imageUrl" class="logotipo-preview" />
         </div>
 
         <div class="upload-linha">
           <label>
-            {{ logotipoAtual ? 'Alterar logotipo:' : 'Escolher logotipo:' }}
+            {{ logotipoAtual() ? 'Alterar logotipo:' : 'Escolher logotipo:' }}
           </label>
 
           <input type="file" accept="image/*" (change)="aoEscolherLogotipo($event)" />
         </div>
 
-        <p class="erro" *ngIf="erro">{{ erro }}</p>
-        <p class="sucesso" *ngIf="sucesso">Dados guardados com sucesso!</p>
+        <p class="erro" *ngIf="erro()">{{ erro() }}</p>
+        <p class="sucesso" *ngIf="sucesso()">Dados guardados com sucesso!</p>
 
         <button mat-raised-button color="primary" type="submit">Guardar</button>
       </form>

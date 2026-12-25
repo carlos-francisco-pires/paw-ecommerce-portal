@@ -1,4 +1,4 @@
-import { Component, OnInit, ChangeDetectorRef } from '@angular/core';
+import { Component, OnInit, ChangeDetectorRef, signal } from '@angular/core';
 import { FormControl, FormGroup, Validators } from '@angular/forms';
 import { UserService } from '../../admin/user';
 import { AuthService } from '../../core/auth.service';
@@ -13,9 +13,9 @@ import { User } from '../../models';
   templateUrl: './profile.html',
 })
 export class Profile implements OnInit {
-  utilizador: User | null = null;
-  carregando = true;
-  aGuardar = false;
+  readonly utilizador = signal<User | null>(null);
+  readonly carregando = signal(true);
+  readonly aGuardar = signal(false);
 
   readonly nomeMaxLength = NOME_MAX_LENGTH;
   readonly moradaMaxLength = MORADA_MAX_LENGTH;
@@ -48,25 +48,25 @@ export class Profile implements OnInit {
         this.mostrarUtilizador(resposta);
         // Sessions started before the name was stored also get it in the navbar
         this.authService.atualizarNome(resposta?.nome);
-        this.carregando = false;
+        this.carregando.set(false);
         this.cdr.detectChanges();
       },
       error: (err) => {
         console.error('Erro ao carregar perfil', err);
-        this.carregando = false;
+        this.carregando.set(false);
         this.cdr.detectChanges();
       },
     });
   }
 
   guardar() {
-    if (this.perfilForm.invalid || this.aGuardar) {
+    if (this.perfilForm.invalid || this.aGuardar()) {
       this.perfilForm.markAllAsTouched();
       return;
     }
 
     const valores = this.perfilForm.getRawValue();
-    this.aGuardar = true;
+    this.aGuardar.set(true);
     this.userService
       .atualizarMeu({
         nome: valores.nome!.trim(),
@@ -77,12 +77,12 @@ export class Profile implements OnInit {
         next: (resposta) => {
           this.mostrarUtilizador(resposta);
           this.authService.atualizarNome(resposta.nome);
-          this.aGuardar = false;
+          this.aGuardar.set(false);
           this.notification.success('Perfil atualizado');
           this.cdr.detectChanges();
         },
         error: (err) => {
-          this.aGuardar = false;
+          this.aGuardar.set(false);
           this.notification.error(err.error?.message || 'Erro ao atualizar o perfil');
           this.cdr.detectChanges();
         },
@@ -91,11 +91,11 @@ export class Profile implements OnInit {
 
   /** Discards unsaved changes and shows the saved data again. */
   cancelar() {
-    this.mostrarUtilizador(this.utilizador);
+    this.mostrarUtilizador(this.utilizador());
   }
 
   private mostrarUtilizador(utilizador: User) {
-    this.utilizador = utilizador;
+    this.utilizador.set(utilizador);
     this.perfilForm.reset({
       nome: utilizador?.nome ?? '',
       telefone: utilizador?.telefone ?? '',

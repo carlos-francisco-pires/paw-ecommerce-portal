@@ -1,4 +1,4 @@
-import { Component, OnInit, ChangeDetectorRef } from '@angular/core';
+import { Component, OnInit, ChangeDetectorRef, signal } from '@angular/core';
 import { FormGroup, FormControl, Validators } from '@angular/forms';
 import { DeliveryService } from '../../shop/delivery';
 import { DELIVERY_METHOD_LABELS } from '../../shared/labels';
@@ -13,10 +13,10 @@ import { DeliveryMethod, DeliveryMethodName } from '../../models';
   templateUrl: './manage-deliveries.html',
 })
 export class ManageDeliveries implements OnInit {
-  metodos: DeliveryMethod[] = [];
-  carregando = true;
-  erro = '';
-  metodoEmEdicao: DeliveryMethod | null = null;
+  readonly metodos = signal<DeliveryMethod[]>([]);
+  readonly carregando = signal(true);
+  readonly erro = signal('');
+  readonly metodoEmEdicao = signal<DeliveryMethod | null>(null);
   tiposMetodo = Object.keys(DELIVERY_METHOD_LABELS);
 
   metodoForm = new FormGroup({
@@ -36,16 +36,16 @@ export class ManageDeliveries implements OnInit {
   }
 
   carregar() {
-    this.carregando = true;
+    this.carregando.set(true);
     this.deliveryService.listarMetodos().subscribe({
       next: (resposta) => {
-        this.metodos = resposta;
-        this.carregando = false;
+        this.metodos.set(resposta);
+        this.carregando.set(false);
         this.cdr.detectChanges();
       },
       error: (err) => {
         console.error('Erro ao carregar métodos de entrega', err);
-        this.carregando = false;
+        this.carregando.set(false);
         this.cdr.detectChanges();
       },
     });
@@ -56,16 +56,16 @@ export class ManageDeliveries implements OnInit {
       return;
     }
 
-    if (this.metodoEmEdicao) {
+    if (this.metodoEmEdicao()) {
       this.deliveryService
-        .editar(this.metodoEmEdicao._id, this.metodoForm.getRawValue())
+        .editar(this.metodoEmEdicao()._id, this.metodoForm.getRawValue())
         .subscribe({
           next: () => {
             this.cancelarEdicao();
             this.carregar();
           },
           error: (err) => {
-            this.erro = err.error?.message || 'Erro ao editar método de entrega';
+            this.erro.set(err.error?.message || 'Erro ao editar método de entrega');
             this.cdr.detectChanges();
           },
         });
@@ -76,7 +76,7 @@ export class ManageDeliveries implements OnInit {
           this.carregar();
         },
         error: (err) => {
-          this.erro = err.error?.message || 'Erro ao criar método de entrega';
+          this.erro.set(err.error?.message || 'Erro ao criar método de entrega');
           this.cdr.detectChanges();
         },
       });
@@ -84,12 +84,12 @@ export class ManageDeliveries implements OnInit {
   }
 
   editar(metodo: DeliveryMethod) {
-    this.metodoEmEdicao = metodo;
+    this.metodoEmEdicao.set(metodo);
     this.metodoForm.patchValue({ nome: metodo.nome, custo: metodo.custo });
   }
 
   cancelarEdicao() {
-    this.metodoEmEdicao = null;
+    this.metodoEmEdicao.set(null);
     this.metodoForm.reset();
   }
 
