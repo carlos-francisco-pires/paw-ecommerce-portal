@@ -152,6 +152,15 @@ npm start
 
 Open `http://localhost:4200` in your browser.
 
+### Run the frontend tests
+
+```bash
+cd frontend
+npm test -- --watch=false
+```
+
+The unit tests run with [Vitest](https://vitest.dev/) (already configured by the Angular CLI) in a simulated browser, so they need neither the API nor a real browser. They cover the cart (adding, merging equal configurations, stock limits shared between configurations, removing, totals and the cart saved in `localStorage`), the route guards (visitors go to login, wrong roles are blocked, allowed roles get in) and the HTTP interceptor (the token is sent and a `401` logs the user out). Without `--watch=false` the tests rerun on every change.
+
 ### Configuration per environment
 
 The same code runs locally and on a server; only the configuration changes.
@@ -180,7 +189,7 @@ The production `apiUrl` is relative: the host that serves the frontend must forw
 
 ## Future improvements
 
-- [ ] Automated tests for the frontend and for the remaining API routes (products, store, deliveries)
+- [ ] Automated tests for the remaining API routes (products, store, deliveries) and for the frontend components
 - [ ] Online demo deployment
 - [ ] Deactivate a product (hide it from the shop) instead of only setting its stock to 0 when it is part of orders
 
