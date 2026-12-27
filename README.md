@@ -1,5 +1,8 @@
 # PAW E-commerce Portal
 
+[![Backend](https://github.com/carlos-francisco-pires/paw-ecommerce-portal/actions/workflows/backend.yml/badge.svg?branch=main)](https://github.com/carlos-francisco-pires/paw-ecommerce-portal/actions/workflows/backend.yml?query=branch%3Amain)
+[![Frontend](https://github.com/carlos-francisco-pires/paw-ecommerce-portal/actions/workflows/frontend.yml/badge.svg?branch=main)](https://github.com/carlos-francisco-pires/paw-ecommerce-portal/actions/workflows/frontend.yml?query=branch%3Amain)
+
 Full-stack e-commerce web portal for an IT products store, built individually for the **Web Programming (PAW)** course at ESTG – Politécnico do Porto.
 
 The application supports four user roles (customer, store staff, delivery courier and administrator), each with its own area and permissions, and covers the full flow from browsing the catalogue to delivering an order.
@@ -72,6 +75,7 @@ Taken with the demo data from `npm run seed` (see [Getting started](#getting-sta
 
 ```
 paw-ecommerce-portal/
+├── .github/workflows/  # CI: backend tests, frontend build and tests
 ├── backend/            # REST API (Node.js + Express)
 │   ├── controllers/    # Business logic for each resource
 │   ├── middleware/     # JWT authentication, role checks, uploads and the central error handler
@@ -160,6 +164,17 @@ npm test -- --watch=false
 ```
 
 The unit tests run with [Vitest](https://vitest.dev/) (already configured by the Angular CLI) in a simulated browser, so they need neither the API nor a real browser. They cover the cart (adding, merging equal configurations, stock limits shared between configurations, removing, totals and the cart saved in `localStorage`), the route guards (visitors go to login, wrong roles are blocked, allowed roles get in) and the HTTP interceptor (the token is sent and a `401` logs the user out). Without `--watch=false` the tests rerun on every change.
+
+### Continuous integration
+
+Every push and pull request runs two [GitHub Actions](https://docs.github.com/actions) workflows, shown by the badges at the top of this README:
+
+| Workflow | What it does |
+|---|---|
+| [Backend](.github/workflows/backend.yml) | `npm ci` and `npm test` in `backend/` (API tests with the in-memory MongoDB) |
+| [Frontend](.github/workflows/frontend.yml) | `npm ci`, `ng build` (production configuration) and `ng test --watch=false` in `frontend/` |
+
+The npm packages and the MongoDB test binary are cached between runs. The workflows use a read-only token and no secrets. When a step fails, the commit or pull request shows a red cross; *Details* opens the log of the failing step.
 
 ### Configuration per environment
 
