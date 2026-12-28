@@ -1,167 +1,249 @@
-.navbar {
-  background-color: var(--surface) !important;
-  color: var(--ink) !important;
-  border-bottom: 1px solid var(--rule);
-  box-shadow: none;
-  padding: 0 24px !important;
-  height: 64px;
-  display: flex;
-  align-items: center;
-  gap: 8px;
+/* Customer header (docs/design/01-catalogue.png) */
+.cabecalho {
   position: sticky;
   top: 0;
   z-index: 1000;
+  background: var(--surface);
+  border-bottom: 1px solid var(--rule);
 }
 
-/* Logo */
-.logo {
+.cabecalho-linha {
   display: flex;
   align-items: center;
-  text-decoration: none;
+  gap: var(--space-5);
+  max-width: 1280px;
+  margin: 0 auto;
+  padding: var(--space-2) var(--space-6);
+  min-height: 48px;
+  box-sizing: border-box;
+}
+
+/* Logo: chip mark + store name, or the logo uploaded in the store settings */
+.logo {
+  display: inline-flex;
+  align-items: center;
+  gap: var(--space-2);
+  flex: none;
   color: var(--ink);
-  font-weight: 700;
-  font-size: 18px;
-  letter-spacing: -0.02em;
-  transition: opacity 0.2s ease;
+  text-decoration: none;
+  font-weight: var(--weight-title);
+  font-size: var(--text-md);
 }
 
 .logo:hover {
-  opacity: 0.85;
+  color: var(--ink);
+}
+
+.logo-marca {
+  color: var(--primary);
 }
 
 .logo-imagem {
-  height: 38px;
+  height: 32px;
   width: auto;
   max-width: 150px;
   object-fit: contain;
 }
 
-/* Espaçador flexível */
-.spacer {
-  flex: 1 1 auto;
+/* Search: field with the dark button attached */
+.pesquisa {
+  display: flex;
+  flex: 1 1 320px;
+  min-width: 0;
+  max-width: 520px;
 }
 
-/* Links e Botões de Navegação */
-.navbar a[mat-button],
-.navbar button[mat-button] {
-  color: var(--muted) !important;
-  font-size: 14px !important;
-  font-weight: 500 !important;
-  height: 40px;
-  padding: 0 14px !important;
-  border-radius: var(--radius-control) !important;
-  transition: all 0.2s ease !important;
-  display: inline-flex;
-  align-items: center;
-  gap: 6px;
-  text-decoration: none;
+.pesquisa input {
+  flex: 1;
+  min-width: 0;
+  height: 34px;
+  box-sizing: border-box;
+  padding: 0 var(--space-3);
+  border: 1px solid var(--field);
+  border-right: none;
+  border-radius: var(--radius-control) 0 0 var(--radius-control);
+  background: var(--surface);
+  color: var(--ink);
+  font: inherit;
+  font-size: var(--text-sm);
 }
 
-.navbar a[mat-button]:hover,
-.navbar button[mat-button]:hover {
-  color: var(--ink) !important;
-  background-color: var(--paper) !important;
-}
-
-/* Ícones nos botões */
-.navbar mat-icon {
-  font-size: 18px !important;
-  width: 18px !important;
-  height: 18px !important;
+.pesquisa input::placeholder {
   color: var(--muted);
-  transition: color 0.2s ease;
 }
 
-.navbar a[mat-button]:hover mat-icon {
-  color: var(--primary);
+.pesquisa input:focus-visible {
+  outline-offset: -1px;
+  border-color: var(--primary);
 }
 
-/* Badge do Carrinho */
-.badge {
-  background-color: var(--primary);
+.pesquisa-botao {
+  height: 34px;
+  padding: 0 var(--space-4);
+  border: none;
+  border-radius: 0 var(--radius-control) var(--radius-control) 0;
+  background: var(--ink);
   color: var(--surface);
-  font-size: 11px;
-  font-weight: 700;
-  padding: 2px 7px;
-  border-radius: 99px;
-  margin-left: 2px;
-  line-height: 1;
+  font: inherit;
+  font-size: var(--text-sm);
+  font-weight: var(--weight-label);
+  cursor: pointer;
+  transition: background-color var(--duration);
 }
 
-/* Botão de Destaque / Registo */
-.navbar a.destaque {
-  background-color: var(--primary) !important;
-  color: var(--surface) !important;
-  font-weight: 600 !important;
+.pesquisa-botao:hover {
+  background: var(--ink-2);
 }
 
-.navbar a.destaque:hover {
-  background-color: var(--primary-hover) !important;
-  color: var(--surface) !important;
-}
-
-
-/* Desktop links */
-.links-desktop {
+/* Text links */
+.links {
   display: flex;
   align-items: center;
-  gap: 8px;
+  gap: var(--space-1);
+  margin-left: auto;
+}
+
+.link {
+  display: inline-flex;
+  align-items: center;
+  gap: 2px;
+  height: 36px;
+  padding: 0 var(--space-2);
+  border: none;
+  border-radius: var(--radius-control);
+  background: none;
+  color: var(--ink);
+  font: inherit;
+  font-size: var(--text-sm);
+  text-decoration: none;
+  white-space: nowrap;
+  cursor: pointer;
+  transition: background-color var(--duration);
+}
+
+.link:hover {
+  color: var(--ink);
+  background: var(--rule-soft);
+}
+
+.link.ativo {
+  color: var(--primary);
+  font-weight: var(--weight-label);
+}
+
+.link mat-icon {
+  font-size: 18px;
+  width: 18px;
+  height: 18px;
+}
+
+.link-registar {
+  border: 1px solid var(--field);
+  font-weight: var(--weight-label);
+}
+
+/* Cart: outlined button with the item count */
+.carrinho {
+  display: inline-flex;
+  align-items: center;
+  gap: var(--space-2);
+  flex: none;
+  height: 34px;
+  padding: 0 var(--space-3);
+  border: 1px solid var(--rule);
+  border-radius: var(--radius-control);
+  color: var(--ink);
+  font-size: var(--text-sm);
+  font-weight: var(--weight-label);
+  text-decoration: none;
+  transition: background-color var(--duration);
+}
+
+.carrinho:hover {
+  color: var(--ink);
+  background: var(--paper);
+}
+
+.carrinho mat-icon {
+  font-size: 18px;
+  width: 18px;
+  height: 18px;
+}
+
+.contador {
+  display: inline-grid;
+  place-items: center;
+  min-width: 20px;
+  height: 20px;
+  padding: 0 5px;
+  box-sizing: border-box;
+  border-radius: 10px;
+  background: var(--primary);
+  color: var(--surface);
+  font-size: 12px;
+  font-weight: var(--weight-title);
 }
 
 /* Mobile menu button: hidden on desktop */
 .botao-menu {
   display: none !important;
-  position: relative;
-  color: var(--ink) !important;
 }
 
-.botao-menu mat-icon {
-  font-size: 24px !important;
-  width: 24px !important;
-  height: 24px !important;
-  color: var(--ink);
-}
-
-.badge-menu {
-  position: absolute;
-  top: 2px;
-  right: 0;
-  margin-left: 0;
-}
-
-/* Narrow desktops: tighter spacing so every link still fits */
 @media (max-width: 1100px) {
-  .navbar {
-    padding: 0 12px !important;
-  }
-
-  .links-desktop {
-    gap: 2px;
-  }
-
-  .navbar a[mat-button],
-  .navbar button[mat-button] {
-    padding: 0 8px !important;
-    font-size: 13px !important;
+  .cabecalho-linha {
+    padding: var(--space-2) var(--space-4);
+    gap: var(--space-3);
   }
 }
 
-/* Small screens and tablets: store name + menu button only.
-   960 px (not 768) because the store/admin toolbar has nine links that no
-   longer fit on one line below that width. */
-@media (max-width: 960px) {
-  .links-desktop {
-    display: none;
-  }
-
-  .botao-menu {
-    display: inline-flex !important;
+/* Small screens: logo, cart and menu on the first row, search below */
+@media (max-width: 768px) {
+  .cabecalho-linha {
+    flex-wrap: wrap;
+    gap: var(--space-2);
+    padding: var(--space-2) var(--space-3);
   }
 
   .logo {
     min-width: 0;
+    margin-right: auto;
+  }
+
+  .logo-nome {
     overflow: hidden;
     text-overflow: ellipsis;
     white-space: nowrap;
+  }
+
+  .links,
+  .carrinho-texto {
+    display: none;
+  }
+
+  .carrinho,
+  .botao-menu {
+    min-width: var(--touch-target);
+    height: var(--touch-target);
+    justify-content: center;
+  }
+
+  .botao-menu {
+    display: inline-flex !important;
+    align-items: center;
+  }
+
+  .pesquisa {
+    order: 1;
+    flex-basis: 100%;
+    max-width: none;
+  }
+
+  .pesquisa input,
+  .pesquisa-botao {
+    height: var(--touch-target);
+  }
+
+  .pesquisa input {
+    font-size: var(--text-md);
   }
 }

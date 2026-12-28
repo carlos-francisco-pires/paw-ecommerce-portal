@@ -13,7 +13,7 @@ The application supports four user roles (customer, store staff, delivery courie
 
 | Layer | Technologies |
 |---|---|
-| Frontend | Angular (zoneless, component state in signals), TypeScript, Angular Material |
+| Frontend | Angular (zoneless, component state in signals), TypeScript, Angular Material with a custom theme, self-hosted IBM Plex fonts |
 | Backend | Node.js, Express |
 | Database | MongoDB with Mongoose |
 | Authentication | JWT, bcrypt, role-based access control |
@@ -46,12 +46,14 @@ The application supports four user roles (customer, store staff, delivery courie
 
 **Administrators**
 - See all users and approve new courier accounts
-- Edit the store settings (name, opening hours and logo), which the navbar, the Home page and the browser tab use
+- Edit the store settings (name, opening hours and logo), which the header, the staff navigation, the Home page and the browser tab use
 - Admin dashboard (number of users and total orders), plus access to all store management features
 
 **Feedback:** every action shows a short in-app notification (green for success, red for errors) that closes by itself, and actions that cannot be undone, such as deleting a product or cancelling an order, ask for confirmation in an in-app dialog. The app never uses the browser's `alert()` or `confirm()` pop-ups.
 
-**Small screens:** at 960 px and below the navbar shows only the store name and a menu button that opens the same links as on desktop (the menu closes after you pick a page). No page scrolls sideways at 375 px; wide tables (comparison, management screens and dashboards) scroll inside their own container.
+**Interface:** one visual identity across the app, defined in [`docs/design`](docs/design/README.md): design tokens (colours, type, spacing, radius) as CSS variables in `frontend/src/styles.css`, an Angular Material theme built on them (`frontend/src/material-theme.scss`), and IBM Plex Sans / Mono plus the Material icons served by the app itself, so no request goes to Google Fonts. Customers see a header with the search field, *Encomendas*, their account menu and the cart with its item count; store staff and admins get a dark side navigation on the management pages (`/admin/...`), where *Utilizadores*, *Dados da loja* and the general summary appear only for admins. Every control shows a visible focus ring when using the keyboard.
+
+**Small screens:** at 768 px and below the header keeps the logo, the cart and a menu button, with the search field on its own row; at 960 px and below the staff side navigation becomes a dark top bar with a menu button (both menus close after you pick a page). No page scrolls sideways at 375 px; wide tables (comparison, management screens and dashboards) scroll inside their own container.
 
 **Order lifecycle:** pending → confirmed (by the store) → in preparation (by the store) → out for delivery (accepted by a courier, home deliveries only) → delivered. Store-pickup orders go from in preparation straight to delivered, marked by the store. The customer can cancel while the order is pending or confirmed. The allowed status changes are defined in one place (`backend/utils/orderStatus.js`), and the API answers `409 Conflict` to any other change, for example on a cancelled or delivered order.
 
@@ -206,6 +208,7 @@ The production `apiUrl` is relative: the host that serves the frontend must forw
 
 - [ ] Automated tests for the remaining API routes (products, store, deliveries) and for the frontend components
 - [ ] Online demo deployment
+- [ ] Redesign each screen with the new visual identity (catalogue, product page, checkout, orders, sign in, management and courier screens: stories US26–US34)
 - [ ] Deactivate a product (hide it from the shop) instead of only setting its stock to 0 when it is part of orders
 
 ## Author

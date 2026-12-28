@@ -1,4 +1,6 @@
-import { Component, OnInit, signal } from '@angular/core';
+import { Component, DestroyRef, OnInit, inject, signal } from '@angular/core';
+import { takeUntilDestroyed } from '@angular/core/rxjs-interop';
+import { ActivatedRoute } from '@angular/router';
 import { AuthService } from '../../core/auth.service';
 import { ProductService } from '../product';
 import { CategoryService } from '../../admin/category';
@@ -14,6 +16,9 @@ import { Category, Product } from '../../models';
   templateUrl: './home.html',
 })
 export class Home implements OnInit {
+  private readonly route = inject(ActivatedRoute);
+  private readonly destroyRef = inject(DestroyRef);
+
   readonly produtos = signal<Product[]>([]);
   readonly categorias = signal<Category[]>([]);
   readonly carregando = signal(true);
@@ -41,7 +46,12 @@ export class Home implements OnInit {
   ngOnInit() {
     this.carregarLoja();
     this.carregarCategorias();
-    this.carregarProdutos();
+
+    // The search field of the header opens this page with ?pesquisa=<text>
+    this.route.queryParamMap.pipe(takeUntilDestroyed(this.destroyRef)).subscribe((params) => {
+      this.search = params.get('pesquisa') ?? '';
+      this.aoMudarFiltros();
+    });
   }
 
   carregarLoja() {

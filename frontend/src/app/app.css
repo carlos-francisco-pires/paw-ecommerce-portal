@@ -1,0 +1,19 @@
+.app {
+  min-height: 100vh;
+}
+
+/* Management pages: fixed-width dark sidebar + content */
+.app-gestao {
+  display: grid;
+  grid-template-columns: 232px minmax(0, 1fr);
+}
+
+.app-conteudo {
+  min-width: 0;
+}
+
+@media (max-width: 960px) {
+  .app-gestao {
+    grid-template-columns: minmax(0, 1fr);
+  }
+}

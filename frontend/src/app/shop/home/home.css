@@ -230,6 +230,11 @@ mat-card-content button:hover {
     align-items: stretch;
   }
 
+  /* In a column the 200px flex-basis would become the field height */
+  .filtros mat-form-field {
+    flex: none;
+  }
+
   .filtros button[mat-raised-button] {
     width: 100%;
   }

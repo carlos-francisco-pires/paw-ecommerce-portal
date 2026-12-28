@@ -38,6 +38,7 @@ import { ManageOrders } from './admin/manage-orders/manage-orders';
 import { MyDeliveries } from './delivery/my-deliveries/my-deliveries';
 import { ManageUsers } from './admin/manage-users/manage-users';
 import { Navbar } from './shared/navbar/navbar';
+import { StaffNav } from './shared/staff-nav/staff-nav';
 import { ManageDeliveries } from './admin/manage-deliveries/manage-deliveries';
 import { StoreSettings } from './admin/store-settings/store-settings';
 import { ChangePassword } from './client-area/change-password/change-password';
@@ -71,6 +72,7 @@ registerLocaleData(localePt);
     MyDeliveries,
     ManageUsers,
     Navbar,
+    StaffNav,
     ManageDeliveries,
     StoreSettings,
     ChangePassword,
