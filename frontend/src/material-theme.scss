@@ -1,8 +1,10 @@
-// Include theming for Angular Material with `mat.theme()`.
-// This Sass mixin will define CSS variables that are used for styling Angular Material
-// components according to the Material 3 design spec.
-// Learn more about theming and how to use it for your application's
-// custom components at https://material.angular.dev/guide/theming
+// Angular Material theme for the "spec sheet" interface (docs/design/README.md).
+//
+// `mat.theme()` generates Material's system variables (--mat-sys-*) from a
+// base palette; `mat.theme-overrides()` then points the ones that matter to the
+// design tokens declared in styles.css, so the tokens stay the single source of
+// truth. Component overrides only change shape and elevation, never behaviour.
+// Learn more at https://material.angular.dev/guide/theming
 @use '@angular/material' as mat;
 
 html {
@@ -10,29 +12,153 @@ html {
   @include mat.theme(
     (
       color: (
-        primary: mat.$azure-palette,
-        tertiary: mat.$blue-palette,
+        theme-type: light,
+        primary: mat.$green-palette,
+        tertiary: mat.$cyan-palette,
       ),
-      typography: Roboto,
+      typography: (
+        plain-family: 'IBM Plex Sans',
+        brand-family: 'IBM Plex Sans',
+        bold-weight: 700,
+        medium-weight: 600,
+        regular-weight: 400,
+      ),
       density: 0,
+    )
+  );
+
+  // System colours and shapes taken from the design tokens
+  @include mat.theme-overrides(
+    (
+      primary: var(--primary),
+      on-primary: var(--surface),
+      primary-container: var(--primary-soft),
+      on-primary-container: var(--primary-hover),
+      secondary: var(--ink-2),
+      secondary-container: var(--primary-soft),
+      on-secondary-container: var(--ink),
+      error: var(--error),
+      on-error: var(--surface),
+      error-container: var(--error-soft),
+      on-error-container: var(--error),
+      background: var(--paper),
+      on-background: var(--ink),
+      surface: var(--surface),
+      on-surface: var(--ink),
+      on-surface-variant: var(--muted),
+      surface-variant: var(--rule-soft),
+      surface-container-lowest: var(--surface),
+      surface-container-low: var(--surface),
+      surface-container: var(--surface),
+      surface-container-high: var(--surface),
+      surface-container-highest: var(--rule-soft),
+      inverse-surface: var(--ink),
+      inverse-on-surface: var(--surface),
+      inverse-primary: var(--accent-dark),
+      outline: var(--field),
+      outline-variant: var(--rule),
+      corner-extra-small: var(--radius-control),
+      corner-small: var(--radius-control),
+      corner-medium: var(--radius-panel),
+      corner-large: var(--radius-panel),
+      corner-extra-large: var(--radius-panel),
+    )
+  );
+
+  // Buttons: 6 px corners instead of pills
+  @include mat.button-overrides(
+    (
+      filled-container-shape: var(--radius-control),
+      outlined-container-shape: var(--radius-control),
+      protected-container-shape: var(--radius-control),
+      text-container-shape: var(--radius-control),
+      tonal-container-shape: var(--radius-control),
+      filled-label-text-weight: 600,
+      outlined-label-text-weight: 600,
+      protected-label-text-weight: 600,
+      text-label-text-weight: 600,
+      tonal-label-text-weight: 600,
+      outlined-outline-color: var(--field),
+      protected-container-elevation-shadow: none,
+      protected-hover-container-elevation-shadow: none,
+      protected-focus-container-elevation-shadow: none,
+      protected-pressed-container-elevation-shadow: none,
+    )
+  );
+
+  // Panels: 1 px rule and no shadow
+  @include mat.card-overrides(
+    (
+      elevated-container-color: var(--surface),
+      elevated-container-elevation: none,
+      elevated-container-shape: var(--radius-panel),
+      outlined-container-shape: var(--radius-panel),
+      outlined-outline-color: var(--rule),
+    )
+  );
+
+  @include mat.form-field-overrides(
+    (
+      outlined-container-shape: var(--radius-control),
+      outlined-outline-color: var(--field),
+      outlined-hover-outline-color: var(--ink-2),
+    )
+  );
+
+  // Status and category chips
+  @include mat.chips-overrides(
+    (
+      container-shape-radius: var(--radius-chip),
+      outline-color: var(--rule),
+      elevated-selected-container-color: var(--primary-soft),
+    )
+  );
+
+  @include mat.table-overrides(
+    (
+      background-color: var(--surface),
+      row-item-outline-color: var(--rule-soft),
+      header-headline-color: var(--muted),
+    )
+  );
+
+  @include mat.dialog-overrides(
+    (
+      container-shape: var(--radius-panel),
+      container-color: var(--surface),
+    )
+  );
+
+  @include mat.snack-bar-overrides(
+    (
+      container-shape: var(--radius-control),
+      container-color: var(--ink),
+      supporting-text-color: var(--surface),
+      button-color: var(--accent-dark),
+    )
+  );
+
+  @include mat.menu-overrides(
+    (
+      container-color: var(--surface),
+      container-shape: var(--radius-control),
+    )
+  );
+
+  @include mat.select-overrides(
+    (
+      panel-background-color: var(--surface),
     )
   );
 }
 
 body {
-  // Default the application to a light color theme. This can be changed to
-  // `dark` to enable the dark color theme, or to `light dark` to defer to the
-  // user's system settings.
+  // Light theme only (the design has no dark mode)
   color-scheme: light;
-
-  // Set a default background, font and text colors for the application using
-  // Angular Material's system-level CSS variables. Learn more about these
-  // variables at https://material.angular.dev/guide/system-variables
-  background-color: var(--mat-sys-surface);
-  color: var(--mat-sys-on-surface);
+  background-color: var(--paper);
+  color: var(--ink);
   font: var(--mat-sys-body-medium);
-
-  // Reset the user agent margin.
+  font-family: var(--font-sans);
   margin: 0;
   height: 100%;
 }

@@ -1,13 +1,13 @@
 .detail-container {
   min-height: calc(100vh - 64px);
   padding: 40px;
-  background: #d7e6f0;
+  background: var(--paper);
 }
 
 .detail-container>p {
   text-align: center;
   margin-top: 60px;
-  color: #546e7a;
+  color: var(--muted);
 }
 
 
@@ -18,10 +18,10 @@
   margin: 0 auto;
 
   border-radius: 10px;
-  border: 1px solid #b8ccd8;
-  background: #eef5f9;
+  border: 1px solid var(--rule);
+  background: var(--paper);
 
-  box-shadow: 0 3px 10px rgba(45, 75, 95, 0.14);
+  box-shadow: none;
 }
 
 
@@ -43,7 +43,7 @@
   gap: 20px;
   padding: 30px;
 
-  border-right: 1px solid #c7d9e2;
+  border-right: 1px solid var(--rule);
 }
 
 
@@ -65,10 +65,10 @@
 
   padding: 5px;
 
-  border: 1px solid #c4d5de;
+  border: 1px solid var(--rule);
   border-radius: 6px;
 
-  background: #f5f9fb;
+  background: var(--paper);
 
   cursor: pointer;
 
@@ -77,11 +77,11 @@
 }
 
 .miniaturas img:hover {
-  border-color: #78909c;
+  border-color: var(--field);
 }
 
 .miniaturas img.selecionada {
-  border: 2px solid #1976d2;
+  border: 2px solid var(--primary);
 }
 
 
@@ -127,7 +127,7 @@
   font-size: 13px;
   font-weight: 500;
 
-  color: #607d8b;
+  color: var(--muted);
   text-transform: uppercase;
   letter-spacing: 0.5px;
 }
@@ -138,7 +138,7 @@
 .produto-info h1 {
   margin: 0;
 
-  color: #263238;
+  color: var(--ink);
 
   font-size: 28px;
   line-height: 1.25;
@@ -151,7 +151,7 @@
 .descricao {
   margin: 22px 0 0;
 
-  color: #546e7a;
+  color: var(--muted);
 
   font-size: 15px;
   line-height: 1.6;
@@ -165,7 +165,7 @@
 
   margin: 25px 0 20px;
 
-  border-top: 1px solid #c7d9e2;
+  border-top: 1px solid var(--rule);
 }
 
 
@@ -174,7 +174,7 @@
 .preco {
   margin: 0 0 12px;
 
-  color: #263238;
+  color: var(--ink);
 
   font-size: 30px;
   font-weight: 600;
@@ -186,14 +186,14 @@
 .stock {
   margin: 0 0 22px;
 
-  color: #2e7d32;
+  color: var(--primary);
 
   font-size: 14px;
   font-weight: 500;
 }
 
 .sem-stock {
-  color: #c62828;
+  color: var(--error);
 }
 
 
@@ -215,7 +215,7 @@
 .sucesso {
   margin: 12px 0 0;
 
-  color: #2e7d32;
+  color: var(--primary);
 
   font-size: 14px;
   font-weight: 500;
@@ -227,7 +227,7 @@
 .ean {
   margin: auto 0 0;
 
-  color: #78909c;
+  color: var(--muted);
 
   font-size: 12px;
 }
@@ -249,7 +249,7 @@
 
   .galeria {
     border-right: none;
-    border-bottom: 1px solid #c7d9e2;
+    border-bottom: 1px solid var(--rule);
 
     padding: 25px;
   }

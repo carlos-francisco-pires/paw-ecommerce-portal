@@ -1,0 +1,60 @@
+<aside class="lateral">
+  <div class="topo">
+    <a routerLink="/admin/encomendas" class="marca">
+      <mat-icon class="marca-icone" aria-hidden="true">memory</mat-icon>
+      <span class="marca-texto">
+        <span class="marca-nome">{{ nomeLoja() }}</span>
+        <span class="marca-sub">Gestão da loja</span>
+      </span>
+    </a>
+
+    <button
+      type="button"
+      class="botao-menu"
+      (click)="alternarMenu()"
+      [attr.aria-expanded]="menuAberto()"
+      aria-controls="navegacao-gestao"
+    >
+      <mat-icon aria-hidden="true">{{ menuAberto() ? 'close' : 'menu' }}</mat-icon>
+      <span class="sr-only">{{ menuAberto() ? 'Fechar menu' : 'Abrir menu' }}</span>
+    </button>
+  </div>
+
+  <nav
+    id="navegacao-gestao"
+    class="navegacao"
+    [class.aberta]="menuAberto()"
+    aria-label="Gestão da loja"
+  >
+    @for (grupo of grupos(); track grupo.titulo) {
+      @if (grupo.titulo) {
+        <p class="grupo-titulo">{{ grupo.titulo }}</p>
+      }
+      <ul>
+        @for (link of grupo.links; track link.rota) {
+          <li>
+            <a
+              [routerLink]="link.rota"
+              routerLinkActive="ativo"
+              ariaCurrentWhenActive="page"
+              class="item"
+              >{{ link.texto }}</a
+            >
+          </li>
+        }
+      </ul>
+    }
+
+    <div class="rodape">
+      <p class="sessao">Sessão de {{ textoConta() }} ({{ textoRole() }})</p>
+      <a routerLink="/" class="item item-secundario">
+        <mat-icon aria-hidden="true">storefront</mat-icon>
+        Ver a loja
+      </a>
+      <button type="button" class="item item-secundario" (click)="logout()">
+        <mat-icon aria-hidden="true">logout</mat-icon>
+        Sair
+      </button>
+    </div>
+  </nav>
+</aside>

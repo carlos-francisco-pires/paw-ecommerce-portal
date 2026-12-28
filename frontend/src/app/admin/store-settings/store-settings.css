@@ -1,7 +1,7 @@
 .manage-container {
   min-height: calc(100vh - 64px);
   padding: 40px 60px 60px;
-  background: #d7e8f5;
+  background: var(--paper);
   box-sizing: border-box;
 }
 
@@ -9,7 +9,7 @@
   margin: 0 0 30px;
   font-size: 30px;
   font-weight: 600;
-  color: #17324d;
+  color: var(--ink);
 }
 
 /* CARTÃO */
@@ -18,8 +18,8 @@
   width: 100%;
   max-width: 700px;
   border-radius: 12px;
-  background: #f8fbfd;
-  box-shadow: 0 4px 16px rgba(30, 70, 100, 0.12);
+  background: var(--paper);
+  box-shadow: none;
 }
 
 .form-card mat-card-header {
@@ -29,7 +29,7 @@
 .form-card mat-card-title {
   font-size: 20px;
   font-weight: 600;
-  color: #17324d;
+  color: var(--ink);
 }
 
 .form-card mat-card-content {
@@ -52,15 +52,15 @@ mat-form-field {
   margin: 12px 0 22px;
   padding: 16px;
   border-radius: 8px;
-  background: #edf4f8;
-  border: 1px solid #d5e3ec;
+  background: var(--paper);
+  border: 1px solid var(--rule);
 }
 
 .logotipo-atual p {
   margin: 0 0 12px;
   font-size: 14px;
   font-weight: 500;
-  color: #496579;
+  color: var(--muted);
 }
 
 .logotipo-preview {
@@ -81,20 +81,20 @@ mat-form-field {
   margin: 18px 0 22px;
   padding: 14px 16px;
   border-radius: 8px;
-  background: #f1f6fa;
-  border: 1px dashed #b8ccd9;
+  background: var(--paper);
+  border: 1px dashed var(--rule);
 }
 
 .upload-linha label {
   font-size: 14px;
   font-weight: 500;
-  color: #36546d;
+  color: var(--ink-2);
   white-space: nowrap;
 }
 
 .upload-linha input[type="file"] {
   font-size: 14px;
-  color: #526b7d;
+  color: var(--muted);
 }
 
 /* MENSAGENS */
@@ -103,8 +103,8 @@ mat-form-field {
   margin: 8px 0 14px;
   padding: 10px 14px;
   border-radius: 7px;
-  background: #fde8e8;
-  color: #b42318;
+  background: var(--error-soft);
+  color: var(--error);
   font-size: 14px;
 }
 
@@ -112,8 +112,8 @@ mat-form-field {
   margin: 8px 0 14px;
   padding: 10px 14px;
   border-radius: 7px;
-  background: #e5f4ea;
-  color: #287542;
+  background: var(--primary-soft);
+  color: var(--primary);
   font-size: 14px;
 }
 
@@ -130,7 +130,7 @@ form button {
 /* CARREGAMENTO */
 
 .manage-container>p {
-  color: #496579;
+  color: var(--muted);
   font-size: 15px;
 }
 

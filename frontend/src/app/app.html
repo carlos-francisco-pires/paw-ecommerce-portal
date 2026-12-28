@@ -1,1 +1,12 @@
-<app-navbar></app-navbar> <router-outlet></router-outlet>
+<!-- Two shells: the customer header, or the dark staff side navigation on
+     management pages (/admin/...). One router outlet for both. -->
+<div class="app" [class.app-gestao]="areaGestao()">
+  @if (areaGestao()) {
+    <app-staff-nav></app-staff-nav>
+  } @else {
+    <app-navbar></app-navbar>
+  }
+  <main class="app-conteudo">
+    <router-outlet></router-outlet>
+  </main>
+</div>

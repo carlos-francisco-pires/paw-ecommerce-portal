@@ -3,7 +3,7 @@
     margin: 0 auto;
     padding: 40px 30px;
     min-height: calc(100vh - 64px);
-    background: #dce8f2;
+    background: var(--paper);
     box-sizing: border-box;
 }
 
@@ -11,13 +11,13 @@
     margin: 0 0 30px;
     font-size: 30px;
     font-weight: 600;
-    color: #263746;
+    color: var(--ink);
 }
 
 .dashboard-container>p {
     text-align: center;
     margin-top: 60px;
-    color: #607080;
+    color: var(--muted);
 }
 
 /* Estatísticas */
@@ -35,22 +35,22 @@
     min-height: 135px;
     padding: 25px;
     border-radius: 12px;
-    background: #ffffff;
-    box-shadow: 0 3px 14px rgba(40, 70, 90, 0.09);
+    background: var(--surface);
+    box-shadow: none;
     box-sizing: border-box;
     transition: transform 0.2s ease, box-shadow 0.2s ease;
 }
 
 .stat-card:hover {
     transform: translateY(-2px);
-    box-shadow: 0 6px 18px rgba(40, 70, 90, 0.13);
+    box-shadow: none;
 }
 
 .stat-card mat-icon {
     width: 52px;
     height: 52px;
     font-size: 52px;
-    color: #607d92;
+    color: var(--muted);
 }
 
 .stat-card>div {
@@ -63,12 +63,12 @@
     font-size: 32px;
     line-height: 1;
     font-weight: 600;
-    color: #2f4353;
+    color: var(--ink-2);
 }
 
 .label {
     font-size: 14px;
-    color: #71808e;
+    color: var(--muted);
 }
 
 /* Ranking */
@@ -77,20 +77,20 @@
     margin: 0 0 16px;
     font-size: 21px;
     font-weight: 600;
-    color: #34495a;
+    color: var(--ink-2);
 }
 
 /* Mensagem sem dados */
 
 .dashboard-container>mat-card {
     border-radius: 12px;
-    background: #ffffff;
-    box-shadow: 0 3px 14px rgba(40, 70, 90, 0.08);
+    background: var(--surface);
+    box-shadow: none;
 }
 
 .dashboard-container>mat-card mat-card-content {
     padding: 22px;
-    color: #687986;
+    color: var(--muted);
     font-size: 14px;
 }
 
@@ -98,30 +98,30 @@
 
 .tabela-ranking {
     width: 100%;
-    background: #ffffff;
+    background: var(--surface);
     border-radius: 12px;
     overflow: hidden;
-    box-shadow: 0 3px 14px rgba(40, 70, 90, 0.09);
+    box-shadow: none;
 }
 
 /* Cabeçalho da tabela */
 
 .tabela-ranking th {
     height: 52px;
-    background: #eef3f7;
-    color: #405363;
+    background: var(--paper);
+    color: var(--ink-2);
     font-size: 13px;
     font-weight: 600;
-    border-bottom: 1px solid #dce4e9;
+    border-bottom: 1px solid var(--rule-soft);
 }
 
 /* Células */
 
 .tabela-ranking td {
     height: 58px;
-    color: #4c5d6b;
+    color: var(--muted);
     font-size: 14px;
-    border-bottom: 1px solid #edf0f2;
+    border-bottom: 1px solid var(--rule-soft);
 }
 
 .tabela-ranking tr:last-child td {
@@ -131,7 +131,7 @@
 /* Hover */
 
 .tabela-ranking tr.mat-row:hover {
-    background: #f6f9fb;
+    background: var(--paper);
 }
 
 /* Alinhamento */
@@ -150,7 +150,7 @@
 
 .tabela-ranking td:last-child {
     font-weight: 600;
-    color: #344f63;
+    color: var(--ink-2);
 }
 
 /* Telemóveis */

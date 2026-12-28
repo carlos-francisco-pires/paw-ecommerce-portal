@@ -3,7 +3,7 @@
   margin: 0 auto;
   padding: 48px 24px 64px;
   min-height: calc(100vh - 64px);
-  background: var(--bg-main, #f8fafc);
+  background: var(--paper);
   box-sizing: border-box;
 }
 
@@ -12,7 +12,7 @@
   margin: 0 0 24px;
   font-size: 28px;
   font-weight: 700;
-  color: var(--text-main, #0f172a);
+  color: var(--ink);
   letter-spacing: -0.02em;
 }
 
@@ -20,13 +20,13 @@
   margin: 40px 0 16px;
   font-size: 20px;
   font-weight: 600;
-  color: var(--text-main, #0f172a);
+  color: var(--ink);
   letter-spacing: -0.01em;
 }
 
 /* Mensagem de Carregamento */
 .dashboard-container>p {
-  color: var(--text-muted, #64748b);
+  color: var(--muted);
   font-size: 15px;
   font-weight: 500;
   text-align: center;
@@ -47,10 +47,10 @@
   align-items: flex-start;
   justify-content: center;
   padding: 24px 28px;
-  border-radius: var(--radius-lg, 16px);
-  background: var(--bg-card, #ffffff) !important;
-  border: 1px solid var(--border-color, #e2e8f0);
-  box-shadow: var(--shadow-sm, 0 1px 3px rgba(0, 0, 0, 0.05));
+  border-radius: var(--radius-panel);
+  background: var(--surface) !important;
+  border: 1px solid var(--rule);
+  box-shadow: none;
   box-sizing: border-box;
   transition: transform 0.2s cubic-bezier(0.4, 0, 0.2, 1),
     box-shadow 0.2s cubic-bezier(0.4, 0, 0.2, 1);
@@ -58,7 +58,7 @@
 
 .stat-card:hover {
   transform: translateY(-2px);
-  box-shadow: var(--shadow-md, 0 10px 25px -5px rgba(15, 23, 42, 0.08));
+  box-shadow: none;
 }
 
 /* Ocultar / Esconder qualquer mat-icon no cartão */
@@ -77,27 +77,27 @@
   font-size: 32px;
   line-height: 1.1;
   font-weight: 700;
-  color: var(--text-main, #0f172a);
+  color: var(--ink);
   letter-spacing: -0.02em;
 }
 
 .label {
   font-size: 13.5px;
   font-weight: 500;
-  color: var(--text-muted, #64748b);
+  color: var(--muted);
 }
 
 /* Cartão Estado Vazio */
 mat-card {
-  border-radius: var(--radius-lg, 16px);
-  border: 1px solid var(--border-color, #e2e8f0);
-  background: var(--bg-card, #ffffff);
-  box-shadow: var(--shadow-sm, 0 1px 3px rgba(0, 0, 0, 0.05));
+  border-radius: var(--radius-panel);
+  border: 1px solid var(--rule);
+  background: var(--surface);
+  box-shadow: none;
 }
 
 mat-card-content {
   padding: 32px;
-  color: var(--text-muted, #64748b);
+  color: var(--muted);
   font-size: 14.5px;
   text-align: center;
 }
@@ -109,35 +109,35 @@ mat-card-content {
   width: 100%;
   border-collapse: separate;
   border-spacing: 0;
-  background: var(--bg-card, #ffffff);
-  border-radius: var(--radius-lg, 16px);
-  border: 1px solid var(--border-color, #e2e8f0);
-  box-shadow: var(--shadow-sm, 0 1px 3px rgba(0, 0, 0, 0.05));
+  background: var(--surface);
+  border-radius: var(--radius-panel);
+  border: 1px solid var(--rule);
+  box-shadow: none;
   overflow: hidden;
 }
 
 .tabela-ranking th.mat-mdc-header-cell {
   padding: 16px 24px;
-  background: #f1f5f9;
-  color: var(--text-muted, #64748b);
+  background: var(--paper);
+  color: var(--muted);
   font-size: 12px;
   font-weight: 600;
   text-transform: uppercase;
   letter-spacing: 0.05em;
-  border-bottom: 1px solid var(--border-color, #e2e8f0);
+  border-bottom: 1px solid var(--rule);
 }
 
 .tabela-ranking td.mat-mdc-cell {
   padding: 18px 24px;
-  color: var(--text-main, #0f172a);
+  color: var(--ink);
   font-size: 14px;
-  border-bottom: 1px solid var(--border-color, #e2e8f0);
+  border-bottom: 1px solid var(--rule);
   transition: background-color 0.2s ease;
 }
 
 .tabela-ranking td.mat-mdc-cell:nth-child(2) {
   font-weight: 600;
-  color: var(--primary, #4f46e5);
+  color: var(--primary);
 }
 
 .tabela-ranking tr.mat-mdc-row:last-child td.mat-mdc-cell {
@@ -145,7 +145,7 @@ mat-card-content {
 }
 
 .tabela-ranking tr.mat-mdc-row:hover td.mat-mdc-cell {
-  background-color: #f8fafc;
+  background-color: var(--paper);
 }
 
 @media (max-width: 768px) {

@@ -3,18 +3,18 @@
   margin: 0 auto;
   padding: 40px 30px;
   min-height: calc(100vh - 64px);
-  background: #dce8f2;
+  background: var(--paper);
 }
 
 .manage-container h1 {
   margin: 0 0 30px;
   font-size: 30px;
   font-weight: 600;
-  color: #263746;
+  color: var(--ink);
 }
 
 .manage-container>p {
-  color: #607080;
+  color: var(--muted);
   font-size: 15px;
 }
 
@@ -22,30 +22,30 @@
 
 .tabela-utilizadores {
   width: 100%;
-  background: #ffffff;
+  background: var(--surface);
   border-radius: 12px;
   overflow: hidden;
-  box-shadow: 0 3px 14px rgba(40, 70, 90, 0.09);
+  box-shadow: none;
 }
 
 /* Cabeçalho */
 
 .tabela-utilizadores th {
   height: 52px;
-  background: #eef3f7;
-  color: #405363;
+  background: var(--paper);
+  color: var(--ink-2);
   font-size: 13px;
   font-weight: 600;
-  border-bottom: 1px solid #dce4e9;
+  border-bottom: 1px solid var(--rule-soft);
 }
 
 /* Células */
 
 .tabela-utilizadores td {
   height: 60px;
-  color: #4c5d6b;
+  color: var(--muted);
   font-size: 14px;
-  border-bottom: 1px solid #edf0f2;
+  border-bottom: 1px solid var(--rule-soft);
 }
 
 .tabela-utilizadores tr td {
@@ -55,7 +55,7 @@
 /* Efeito ao passar por cima */
 
 .tabela-utilizadores tr.mat-row {
-  background: #f6f9fb;
+  background: var(--paper);
 }
 
 /* Estado — badges */
@@ -70,13 +70,13 @@
 }
 
 .estado-aprovado {
-  background: #e7f3eb;
-  color: #39704c;
+  background: var(--primary-soft);
+  color: var(--primary);
 }
 
 .estado-pendente {
-  background: #fff3df;
-  color: #93651d;
+  background: var(--warn-soft);
+  color: var(--warn);
 }
 
 /* Botão */

@@ -1,50 +1,110 @@
-<mat-toolbar color="primary" class="navbar">
-  <a routerLink="/" class="logo">
-    <img *ngIf="logotipoLoja()" [src]="logotipoLoja() | imageUrl" class="logo-imagem" [alt]="nomeLoja()" />
-    <span *ngIf="!logotipoLoja()">{{ nomeLoja() }}</span>
-  </a>
+<header class="cabecalho">
+  <div class="cabecalho-linha">
+    <a routerLink="/" class="logo">
+      @if (logotipoLoja()) {
+        <img [src]="logotipoLoja() | imageUrl" class="logo-imagem" [alt]="nomeLoja()" />
+      } @else {
+        <mat-icon class="logo-marca" aria-hidden="true">memory</mat-icon>
+        <span class="logo-nome">{{ nomeLoja() }}</span>
+      }
+    </a>
 
-  <span class="spacer"></span>
+    <form class="pesquisa" role="search" (ngSubmit)="pesquisar()">
+      <label for="pesquisa-cabecalho" class="sr-only">Pesquisar produtos</label>
+      <input
+        id="pesquisa-cabecalho"
+        type="search"
+        name="pesquisa"
+        [(ngModel)]="pesquisa"
+        placeholder="Pesquisar por nome ou EAN"
+        autocomplete="off"
+      />
+      <button type="submit" class="pesquisa-botao">Pesquisar</button>
+    </form>
 
-  <!-- Desktop: links in the toolbar (hidden at 960 px and below) -->
-  <nav class="links-desktop">
+    <!-- Desktop: text links and the account (hidden at 768 px and below) -->
+    <nav class="links" aria-label="Navegação principal">
+      @for (link of links(); track link.rota) {
+        <a [routerLink]="link.rota" routerLinkActive="ativo" class="link">{{ link.texto }}</a>
+      }
+
+      @if (estaLogado()) {
+        <button type="button" class="link link-conta" [matMenuTriggerFor]="menuConta">
+          {{ textoConta() }}
+          <mat-icon aria-hidden="true">expand_more</mat-icon>
+        </button>
+      } @else {
+        <a routerLink="/login" routerLinkActive="ativo" class="link">Entrar</a>
+        <a routerLink="/register" class="link link-registar">Registar</a>
+      }
+    </nav>
+
     <a
-      mat-button
-      *ngFor="let link of links()"
-      [routerLink]="link.rota"
-      [class.destaque]="link.destaque"
+      routerLink="/carrinho"
+      class="carrinho"
+      [attr.aria-label]="'Carrinho, ' + totalItensCarrinho() + ' artigos'"
     >
-      <mat-icon *ngIf="link.icone">{{ link.icone }}</mat-icon>
-      {{ link.texto }}
-      <span *ngIf="link.rota === '/carrinho' && totalItensCarrinho() > 0" class="badge">
-        {{ totalItensCarrinho() }}
-      </span>
+      <mat-icon aria-hidden="true">shopping_cart</mat-icon>
+      <span class="carrinho-texto">Carrinho</span>
+      @if (totalItensCarrinho() > 0) {
+        <span class="contador" aria-hidden="true">{{ totalItensCarrinho() }}</span>
+      }
     </a>
-    <button mat-button (click)="logout()" *ngIf="estaLogado()">Sair</button>
-  </nav>
 
-  <!-- Small screens: the same links inside a menu (mat-menu closes on click) -->
-  <button
-    mat-icon-button
-    class="botao-menu"
-    [matMenuTriggerFor]="menuNavegacao"
-    aria-label="Abrir menu de navegação"
-  >
-    <mat-icon>menu</mat-icon>
-    <span *ngIf="totalItensCarrinho() > 0" class="badge badge-menu">{{ totalItensCarrinho() }}</span>
+    <!-- Small screens: the same links inside a menu (mat-menu closes on click) -->
+    <button
+      mat-icon-button
+      class="botao-menu"
+      [matMenuTriggerFor]="menuNavegacao"
+      aria-label="Abrir menu de navegação"
+    >
+      <mat-icon>menu</mat-icon>
+    </button>
+  </div>
+</header>
+
+<mat-menu #menuConta="matMenu" xPosition="before">
+  <a mat-menu-item routerLink="/perfil">
+    <mat-icon>account_circle</mat-icon>
+    <span>Perfil</span>
+  </a>
+  <a mat-menu-item routerLink="/alterar-password">
+    <mat-icon>lock</mat-icon>
+    <span>Alterar password</span>
+  </a>
+  <button mat-menu-item (click)="logout()">
+    <mat-icon>logout</mat-icon>
+    <span>Sair</span>
   </button>
+</mat-menu>
 
-  <mat-menu #menuNavegacao="matMenu" xPosition="before" class="menu-navegacao">
-    <a mat-menu-item *ngFor="let link of links()" [routerLink]="link.rota">
-      <mat-icon>{{ link.icone || 'chevron_right' }}</mat-icon>
+<mat-menu #menuNavegacao="matMenu" xPosition="before">
+  @for (link of links(); track link.rota) {
+    <a mat-menu-item [routerLink]="link.rota">
       <span>{{ link.texto }}</span>
-      <span *ngIf="link.rota === '/carrinho' && totalItensCarrinho() > 0" class="badge">
-        {{ totalItensCarrinho() }}
-      </span>
     </a>
-    <button mat-menu-item (click)="logout()" *ngIf="estaLogado()">
+  }
+  @if (estaLogado()) {
+    <a mat-menu-item routerLink="/perfil">
+      <mat-icon>account_circle</mat-icon>
+      <span>Perfil ({{ textoConta() }})</span>
+    </a>
+    <a mat-menu-item routerLink="/alterar-password">
+      <mat-icon>lock</mat-icon>
+      <span>Alterar password</span>
+    </a>
+    <button mat-menu-item (click)="logout()">
       <mat-icon>logout</mat-icon>
       <span>Sair</span>
     </button>
-  </mat-menu>
-</mat-toolbar>
+  } @else {
+    <a mat-menu-item routerLink="/login">
+      <mat-icon>login</mat-icon>
+      <span>Entrar</span>
+    </a>
+    <a mat-menu-item routerLink="/register">
+      <mat-icon>person_add</mat-icon>
+      <span>Registar</span>
+    </a>
+  }
+</mat-menu>
