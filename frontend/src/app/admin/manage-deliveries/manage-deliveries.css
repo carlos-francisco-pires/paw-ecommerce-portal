@@ -1,7 +1,7 @@
 .manage-container {
   min-height: calc(100vh - 64px);
   padding: 40px 60px 60px;
-  background: #d7e8f5;
+  background: var(--paper);
   box-sizing: border-box;
 }
 
@@ -9,14 +9,14 @@
   margin: 0 0 30px;
   font-size: 30px;
   font-weight: 600;
-  color: #17324d;
+  color: var(--ink);
 }
 
 .manage-container h2 {
   margin: 40px 0 18px;
   font-size: 22px;
   font-weight: 600;
-  color: #17324d;
+  color: var(--ink);
 }
 
 /* FORMULÁRIO */
@@ -24,8 +24,8 @@
 .form-card {
   max-width: 700px;
   border-radius: 12px;
-  box-shadow: 0 4px 16px rgba(30, 70, 100, 0.12);
-  background: #f8fbfd;
+  box-shadow: none;
+  background: var(--paper);
 }
 
 .form-card mat-card-header {
@@ -35,7 +35,7 @@
 .form-card mat-card-title {
   font-size: 20px;
   font-weight: 600;
-  color: #17324d;
+  color: var(--ink);
 }
 
 .form-card mat-card-content {
@@ -69,8 +69,8 @@ form button[type="submit"] {
   margin: 4px 0 14px;
   padding: 10px 14px;
   border-radius: 7px;
-  background: #fde8e8;
-  color: #b42318;
+  background: var(--error-soft);
+  color: var(--error);
   font-size: 14px;
 }
 
@@ -79,24 +79,24 @@ form button[type="submit"] {
 .tabela-metodos {
   width: 100%;
   max-width: 900px;
-  background: #f8fbfd;
+  background: var(--paper);
   border-radius: 12px;
   overflow: hidden;
-  box-shadow: 0 4px 16px rgba(30, 70, 100, 0.12);
+  box-shadow: none;
 }
 
 .tabela-metodos th {
   height: 52px;
   font-size: 14px;
   font-weight: 600;
-  color: #36546d;
-  background: #edf4f8;
+  color: var(--ink-2);
+  background: var(--paper);
 }
 
 .tabela-metodos td {
   height: 58px;
   font-size: 15px;
-  color: #34495e;
+  color: var(--ink-2);
 }
 
 .tabela-metodos tr {
@@ -104,7 +104,7 @@ form button[type="submit"] {
 }
 
 .tabela-metodos tr:hover {
-  background-color: #eef6fb;
+  background-color: var(--paper);
 }
 
 /* COLUNA DO CUSTO */
@@ -129,7 +129,7 @@ form button[type="submit"] {
 /* ESTADO DE CARREGAMENTO */
 
 .manage-container>p {
-  color: #496579;
+  color: var(--muted);
   font-size: 15px;
 }
 
@@ -149,7 +149,7 @@ form button[type="submit"] {
 /* Estado (ativo / inativo) */
 
 .inativo {
-  color: #c62828;
+  color: var(--error);
 }
 
 .botao-estado {

@@ -1,16 +1,101 @@
-/* You can add global styles to this file, and also import other style files */
+/* Design tokens of the "spec sheet" interface (docs/design/README.md).
+   Every colour, size and radius in the app comes from these variables;
+   material-theme.scss maps Angular Material onto them as well. */
+:root {
+  /* Colour */
+  --paper: #f6f7f5; /* page background */
+  --surface: #ffffff; /* panels, tables, cards */
+  --ink: #18201e; /* main text, staff sidebar background */
+  --ink-2: #3d4845; /* strong secondary text */
+  --muted: #56615e; /* secondary text, labels */
+  --rule: #d5dbd8; /* panel borders */
+  --rule-soft: #e6eae8; /* row separators */
+  --field: #b9c2be; /* input borders */
+  --primary: #0b6b57; /* main action, links, positive states */
+  --primary-hover: #08543f;
+  --primary-soft: #eaf4f1; /* selected rows and chips */
+  --warn: #8a5200; /* low stock, waiting states, deadlines */
+  --warn-soft: #fdf3e1; /* background behind --warn text */
+  --error: #b3261e; /* errors, out of stock, delete */
+  --error-soft: #fbeceb; /* background behind --error text */
+  --accent-dark: #5fc4a8; /* accent on the dark sidebar */
+  --sidebar-text: #c9d2cf; /* links on the dark sidebar (AA on --ink) */
+
+  /* Type */
+  --font-sans: 'IBM Plex Sans', system-ui, -apple-system, 'Segoe UI', sans-serif;
+  --font-mono: 'IBM Plex Mono', ui-monospace, 'Cascadia Mono', monospace;
+  --text-xs: 13px;
+  --text-sm: 14px;
+  --text-md: 16px;
+  --text-lg: 20px;
+  --text-xl: 28px;
+  --weight-text: 400;
+  --weight-label: 600;
+  --weight-title: 700;
+
+  /* Space */
+  --space-1: 4px;
+  --space-2: 8px;
+  --space-3: 12px;
+  --space-4: 16px;
+  --space-5: 24px;
+  --space-6: 32px;
+
+  /* Shape and motion */
+  --radius-control: 6px; /* buttons and fields */
+  --radius-panel: 8px; /* panels */
+  --radius-chip: 13px; /* status chips */
+  --duration: 200ms; /* 150–250 ms, only in response to an action */
+  --touch-target: 44px; /* minimum on phone screens */
+}
+
+/* Prices and quantities line up in columns */
+body {
+  font-variant-numeric: tabular-nums;
+}
+
+/* Codes only: EAN, order numbers (#852B90) */
+code,
+kbd,
+samp,
+.mono {
+  font-family: var(--font-mono);
+  font-variant-numeric: normal;
+}
+
+a {
+  color: var(--primary);
+}
+
+a:hover {
+  color: var(--primary-hover);
+}
+
+/* Visible focus ring on every control when using the keyboard */
+:focus-visible {
+  outline: 2px solid var(--primary);
+  outline-offset: 2px;
+}
+
+/* Material's own focus indicator follows the same colour */
+.mat-mdc-button-base:focus-visible,
+.mat-mdc-menu-item:focus-visible {
+  outline: 2px solid var(--primary);
+  outline-offset: 2px;
+}
+
 /* In-app notifications (NotificationService). Global because the snack bar
    is rendered in an overlay outside the components. */
 .snack-success {
-  --mat-snack-bar-container-color: #1b5e20;
-  --mat-snack-bar-supporting-text-color: #ffffff;
-  --mat-snack-bar-button-color: #c8e6c9;
+  --mat-snack-bar-container-color: var(--primary-hover);
+  --mat-snack-bar-supporting-text-color: var(--surface);
+  --mat-snack-bar-button-color: var(--primary-soft);
 }
 
 .snack-error {
-  --mat-snack-bar-container-color: #b71c1c;
-  --mat-snack-bar-supporting-text-color: #ffffff;
-  --mat-snack-bar-button-color: #ffcdd2;
+  --mat-snack-bar-container-color: var(--error);
+  --mat-snack-bar-supporting-text-color: var(--surface);
+  --mat-snack-bar-button-color: var(--error-soft);
 }
 
 /* Wide tables (management screens, dashboards): on small screens only the
@@ -29,5 +114,14 @@
   /* Native file inputs have a fixed intrinsic width; let them shrink */
   input[type='file'] {
     max-width: 100%;
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  *,
+  *::before,
+  *::after {
+    transition-duration: 0.01ms !important;
+    animation-duration: 0.01ms !important;
   }
 }

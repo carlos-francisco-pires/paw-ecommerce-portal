@@ -4,16 +4,16 @@
   align-items: center;
   justify-content: center;
   padding: 32px 20px;
-  background: #d7e6f0;
+  background: var(--paper);
 }
 
 .login-card {
   width: 100%;
   max-width: 420px;
   border-radius: 12px;
-  border: 1px solid #aec5d3;
-  background: #e8f1f6;
-  box-shadow: 0 4px 18px rgba(45, 75, 95, 0.15);
+  border: 1px solid var(--rule);
+  background: var(--paper);
+  box-shadow: none;
 }
 
 mat-card-header {
@@ -23,7 +23,7 @@ mat-card-header {
 mat-card-title {
   font-size: 24px;
   font-weight: 600;
-  color: #263238;
+  color: var(--ink);
 }
 
 mat-card-content {
@@ -49,15 +49,15 @@ button[type="submit"] {
   margin: 4px 0 12px;
   padding: 10px 12px;
   border-radius: 6px;
-  background: #fdecea;
-  color: #c62828;
+  background: var(--error-soft);
+  color: var(--error);
   font-size: 14px;
 }
 .aviso {
   margin: 4px 0 12px;
   padding: 10px 12px;
   border-radius: 6px;
-  background: #e3f2fd;
-  color: #0d47a1;
+  background: var(--primary-soft);
+  color: var(--primary-hover);
   font-size: 14px;
 }

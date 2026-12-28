@@ -2,7 +2,7 @@
   max-width: 900px;
   margin: 0 auto;
   padding: 35px 20px 50px;
-  background: #d7e6f0;
+  background: var(--paper);
 }
 
 /* Títulos */
@@ -11,23 +11,23 @@
   margin: 0 0 25px;
   font-size: 28px;
   font-weight: 600;
-  color: #263238;
+  color: var(--ink);
 }
 
 .manage-container h2 {
   margin: 35px 0 15px;
   font-size: 20px;
   font-weight: 500;
-  color: #37474f;
+  color: var(--ink-2);
 }
 
 /* Formulário */
 
 .form-card {
   border-radius: 10px;
-  border: 1px solid #aec5d3;
-  background: #e8f1f6;
-  box-shadow: 0 4px 14px rgba(45, 75, 95, 0.15);
+  border: 1px solid var(--rule);
+  background: var(--paper);
+  box-shadow: none;
 }
 
 .form-card mat-card-header {
@@ -37,7 +37,7 @@
 .form-card mat-card-title {
   font-size: 18px;
   font-weight: 500;
-  color: #263238;
+  color: var(--ink);
 }
 
 .form-card mat-card-content {
@@ -66,8 +66,8 @@ mat-form-field {
   margin: 0 0 10px;
   padding: 9px 11px;
   border-radius: 5px;
-  background: #fdecea;
-  color: #c62828;
+  background: var(--error-soft);
+  color: var(--error);
   font-size: 13px;
 }
 
@@ -77,26 +77,26 @@ mat-form-field {
   width: 100%;
   border-radius: 8px;
   overflow: hidden;
-  background: #e8f1f6;
-  border: 1px solid #aec5d3;
-  box-shadow: 0 4px 14px rgba(45, 75, 95, 0.15);
+  background: var(--paper);
+  border: 1px solid var(--rule);
+  box-shadow: none;
 }
 
 .tabela-categorias th {
-  background: #bfd4e1;
-  color: #37474f;
+  background: var(--paper);
+  color: var(--ink-2);
   font-size: 13px;
   font-weight: 600;
 }
 
 .tabela-categorias td {
-  color: #37474f;
+  color: var(--ink-2);
   font-size: 15px;
-  border-bottom-color: #cbdde7;
+  border-bottom-color: var(--rule);
 }
 
 .tabela-categorias tr.mat-mdc-row:hover {
-  background: #dceaf2;
+  background: var(--paper);
 }
 
 /* Coluna das ações */
@@ -110,5 +110,5 @@ mat-form-field {
 /* Carregamento */
 
 .manage-container>p {
-  color: #455a64;
+  color: var(--muted);
 }

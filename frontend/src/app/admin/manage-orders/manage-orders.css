@@ -1,7 +1,7 @@
 .manage-container {
   min-height: calc(100vh - 64px);
   padding: 35px 40px 60px;
-  background: #d7e6f0;
+  background: var(--paper);
 }
 
 /* Título */
@@ -12,7 +12,7 @@
 
   font-size: 30px;
   font-weight: 600;
-  color: #263238;
+  color: var(--ink);
 }
 
 
@@ -22,7 +22,7 @@
   max-width: 1100px;
   margin: 20px auto;
 
-  color: #546e7a;
+  color: var(--muted);
   font-size: 15px;
 }
 
@@ -39,13 +39,13 @@
   max-width: 1100px;
   margin: 0 auto;
 
-  border: 1px solid #b8ccd8;
+  border: 1px solid var(--rule);
   border-radius: 8px;
   overflow: hidden;
 
-  background: #eef5f9;
+  background: var(--paper);
 
-  box-shadow: 0 2px 7px rgba(45, 75, 95, 0.12);
+  box-shadow: none;
 }
 
 
@@ -54,8 +54,8 @@
 .tabela-encomendas th {
   padding: 15px 18px;
 
-  background: #c5d9e4;
-  color: #37474f;
+  background: var(--paper);
+  color: var(--ink-2);
 
   font-size: 13px;
   font-weight: 600;
@@ -67,10 +67,10 @@
 .tabela-encomendas td {
   padding: 14px 18px;
 
-  color: #455a64;
+  color: var(--muted);
   font-size: 14px;
 
-  border-bottom: 1px solid #d3e1e8;
+  border-bottom: 1px solid var(--rule);
 }
 
 
@@ -84,14 +84,14 @@
 /* Hover */
 
 .tabela-encomendas tbody tr:hover {
-  background: #e4eff4;
+  background: var(--paper);
 }
 
 
 /* ID da encomenda */
 
 .tabela-encomendas td:first-child {
-  color: #263238;
+  color: var(--ink);
   font-weight: 600;
 }
 
@@ -99,7 +99,7 @@
 /* Total */
 
 .tabela-encomendas td:nth-child(3) {
-  color: #263238;
+  color: var(--ink);
   font-weight: 600;
 }
 
@@ -143,12 +143,12 @@
 
 .cliente-email {
   font-size: 12px;
-  color: #607d8b;
+  color: var(--muted);
 }
 
 /* Estado sem ação da loja (à espera de estafeta) */
 
 .sem-acoes {
   font-size: 12px;
-  color: #607d8b;
+  color: var(--muted);
 }

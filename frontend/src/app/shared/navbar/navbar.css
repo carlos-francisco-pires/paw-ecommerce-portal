@@ -1,8 +1,8 @@
 .navbar {
-  background-color: var(--bg-card, #ffffff) !important;
-  color: var(--text-main, #0f172a) !important;
-  border-bottom: 1px solid var(--border-color, #e2e8f0);
-  box-shadow: var(--shadow-sm, 0 1px 3px rgba(0, 0, 0, 0.05));
+  background-color: var(--surface) !important;
+  color: var(--ink) !important;
+  border-bottom: 1px solid var(--rule);
+  box-shadow: none;
   padding: 0 24px !important;
   height: 64px;
   display: flex;
@@ -18,7 +18,7 @@
   display: flex;
   align-items: center;
   text-decoration: none;
-  color: var(--text-main, #0f172a);
+  color: var(--ink);
   font-weight: 700;
   font-size: 18px;
   letter-spacing: -0.02em;
@@ -44,12 +44,12 @@
 /* Links e Botões de Navegação */
 .navbar a[mat-button],
 .navbar button[mat-button] {
-  color: var(--text-muted, #64748b) !important;
+  color: var(--muted) !important;
   font-size: 14px !important;
   font-weight: 500 !important;
   height: 40px;
   padding: 0 14px !important;
-  border-radius: var(--radius-md, 8px) !important;
+  border-radius: var(--radius-control) !important;
   transition: all 0.2s ease !important;
   display: inline-flex;
   align-items: center;
@@ -59,8 +59,8 @@
 
 .navbar a[mat-button]:hover,
 .navbar button[mat-button]:hover {
-  color: var(--text-main, #0f172a) !important;
-  background-color: #f1f5f9 !important;
+  color: var(--ink) !important;
+  background-color: var(--paper) !important;
 }
 
 /* Ícones nos botões */
@@ -68,18 +68,18 @@
   font-size: 18px !important;
   width: 18px !important;
   height: 18px !important;
-  color: var(--text-muted, #64748b);
+  color: var(--muted);
   transition: color 0.2s ease;
 }
 
 .navbar a[mat-button]:hover mat-icon {
-  color: var(--primary, #4f46e5);
+  color: var(--primary);
 }
 
 /* Badge do Carrinho */
 .badge {
-  background-color: var(--primary, #4f46e5);
-  color: #ffffff;
+  background-color: var(--primary);
+  color: var(--surface);
   font-size: 11px;
   font-weight: 700;
   padding: 2px 7px;
@@ -90,14 +90,14 @@
 
 /* Botão de Destaque / Registo */
 .navbar a.destaque {
-  background-color: var(--primary, #4f46e5) !important;
-  color: #ffffff !important;
+  background-color: var(--primary) !important;
+  color: var(--surface) !important;
   font-weight: 600 !important;
 }
 
 .navbar a.destaque:hover {
-  background-color: var(--primary-hover, #4338ca) !important;
-  color: #ffffff !important;
+  background-color: var(--primary-hover) !important;
+  color: var(--surface) !important;
 }
 
 
@@ -112,14 +112,14 @@
 .botao-menu {
   display: none !important;
   position: relative;
-  color: var(--text-main, #0f172a) !important;
+  color: var(--ink) !important;
 }
 
 .botao-menu mat-icon {
   font-size: 24px !important;
   width: 24px !important;
   height: 24px !important;
-  color: var(--text-main, #0f172a);
+  color: var(--ink);
 }
 
 .badge-menu {

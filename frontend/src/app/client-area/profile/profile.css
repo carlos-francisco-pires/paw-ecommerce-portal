@@ -3,7 +3,7 @@
   margin: 0 auto;
   padding: 48px 24px 64px;
   min-height: calc(100vh - 64px);
-  background: var(--bg-main, #f8fafc);
+  background: var(--paper);
   box-sizing: border-box;
 }
 
@@ -12,7 +12,7 @@
   margin: 0 0 24px;
   font-size: 28px;
   font-weight: 700;
-  color: var(--text-main, #0f172a);
+  color: var(--ink);
   letter-spacing: -0.02em;
 }
 
@@ -20,13 +20,13 @@
   margin: 40px 0 16px;
   font-size: 18px;
   font-weight: 600;
-  color: var(--text-main, #0f172a);
+  color: var(--ink);
   letter-spacing: -0.01em;
 }
 
 /* Estado de Carregamento */
 .profile-container>p {
-  color: var(--text-muted, #64748b);
+  color: var(--muted);
   font-size: 15px;
   font-weight: 500;
   text-align: center;
@@ -35,10 +35,10 @@
 
 /* Cartão de Perfil */
 .profile-card {
-  border-radius: var(--radius-lg, 16px);
-  background: var(--bg-card, #ffffff);
-  border: 1px solid var(--border-color, #e2e8f0);
-  box-shadow: var(--shadow-sm, 0 1px 3px rgba(0, 0, 0, 0.05));
+  border-radius: var(--radius-panel);
+  background: var(--surface);
+  border: 1px solid var(--rule);
+  box-shadow: none;
   overflow: hidden;
 }
 
@@ -52,7 +52,7 @@
   justify-content: space-between;
   align-items: center;
   padding: 18px 0;
-  border-bottom: 1px solid var(--border-color, #e2e8f0);
+  border-bottom: 1px solid var(--rule);
 }
 
 .campo:last-child {
@@ -62,24 +62,24 @@
 .campo .label {
   font-size: 13.5px;
   font-weight: 500;
-  color: var(--text-muted, #64748b);
+  color: var(--muted);
 }
 
 .campo strong {
   font-size: 14.5px;
   font-weight: 600;
-  color: var(--text-main, #0f172a);
+  color: var(--ink);
   text-align: right;
 }
 
 /* Destaque para o Tipo de Conta (Role) */
 .campo strong.role {
   text-transform: capitalize;
-  background-color: #f1f5f9;
+  background-color: var(--paper);
   padding: 4px 12px;
   border-radius: 20px;
   font-size: 13px;
-  color: var(--primary, #4f46e5);
+  color: var(--primary);
 }
 
 .perfil-links {
@@ -99,7 +99,7 @@
   padding: 0 20px;
   font-size: 14px;
   font-weight: 600;
-  border-radius: var(--radius-md, 8px);
+  border-radius: var(--radius-control);
   text-decoration: none;
   box-shadow: none !important;
   transition: all 0.2s cubic-bezier(0.4, 0, 0.2, 1);
@@ -107,27 +107,27 @@
 
 /* Botão Principal */
 .perfil-links a[mat-raised-button] {
-  background-color: #ffffff !important;
-  color: var(--text-main, #0f172a) !important;
-  border: 1px solid var(--border-color, #e2e8f0);
+  background-color: var(--surface) !important;
+  color: var(--ink) !important;
+  border: 1px solid var(--rule);
 }
 
 .perfil-links a[mat-raised-button]:hover {
-  background-color: #f8fafc !important;
-  border-color: #cbd5e1;
+  background-color: var(--paper) !important;
+  border-color: var(--rule);
   transform: translateY(-1px);
 }
 
 /* Botão Secundário (Alterar Password) */
 .perfil-links a[mat-stroked-button] {
   background-color: transparent !important;
-  color: var(--text-muted, #64748b) !important;
-  border: 1px dashed var(--border-color, #cbd5e1);
+  color: var(--muted) !important;
+  border: 1px dashed var(--rule);
 }
 
 .perfil-links a[mat-stroked-button]:hover {
-  background-color: #f1f5f9 !important;
-  color: var(--text-main, #0f172a) !important;
+  background-color: var(--paper) !important;
+  color: var(--ink) !important;
 }
 
 /* Ícones dos botões */
@@ -135,7 +135,7 @@
   font-size: 20px;
   width: 20px;
   height: 20px;
-  color: var(--primary, #4f46e5);
+  color: var(--primary);
 }
 
 /* Formulário de edição */

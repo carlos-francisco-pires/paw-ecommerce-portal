@@ -2,7 +2,7 @@
   max-width: 1000px;
   margin: 0 auto;
   padding: 35px 20px 50px;
-  background: #d7e6f0;
+  background: var(--paper);
 }
 
 /* Títulos */
@@ -11,23 +11,23 @@
   margin: 0 0 25px;
   font-size: 28px;
   font-weight: 600;
-  color: #263238;
+  color: var(--ink);
 }
 
 .manage-container h2 {
   margin: 40px 0 15px;
   font-size: 20px;
   font-weight: 500;
-  color: #37474f;
+  color: var(--ink-2);
 }
 
 /* Card do formulário */
 
 .form-card {
   border-radius: 10px;
-  border: 1px solid #aec5d3;
-  background: #e8f1f6;
-  box-shadow: 0 4px 14px rgba(45, 75, 95, 0.15);
+  border: 1px solid var(--rule);
+  background: var(--paper);
+  box-shadow: none;
 }
 
 .form-card mat-card-header {
@@ -37,7 +37,7 @@
 .form-card mat-card-title {
   font-size: 19px;
   font-weight: 500;
-  color: #263238;
+  color: var(--ink);
 }
 
 .form-card mat-card-content {
@@ -77,7 +77,7 @@ textarea {
   align-items: center;
   gap: 9px;
   cursor: pointer;
-  color: #37474f;
+  color: var(--ink-2);
   font-size: 14px;
 }
 
@@ -95,28 +95,28 @@ textarea {
   gap: 15px;
   margin: 8px 0;
   padding: 12px 14px;
-  border: 1px solid #bfd4e1;
+  border: 1px solid var(--rule);
   border-radius: 7px;
-  background: #edf5f9;
+  background: var(--paper);
 }
 
 .upload-linha label {
   min-width: 190px;
-  color: #455a64;
+  color: var(--muted);
   font-size: 14px;
   font-weight: 500;
 }
 
 .upload-linha input[type="file"] {
   font-size: 13px;
-  color: #455a64;
+  color: var(--muted);
 }
 
 /* Imagens atuais (edição) */
 
 .imagens-atuais p {
   margin: 4px 0 8px;
-  color: #455a64;
+  color: var(--muted);
   font-size: 14px;
 }
 
@@ -131,13 +131,13 @@ textarea {
   width: 70px;
   height: 70px;
   object-fit: contain;
-  border: 1px solid #bfd4e1;
+  border: 1px solid var(--rule);
   border-radius: 6px;
-  background: #fff;
+  background: var(--surface);
 }
 
 .miniatura.destaque {
-  border: 2px solid #1976d2;
+  border: 2px solid var(--primary);
 }
 
 /* Erro */
@@ -146,8 +146,8 @@ textarea {
   margin: 12px 0;
   padding: 9px 11px;
   border-radius: 5px;
-  background: #fdecea;
-  color: #c62828;
+  background: var(--error-soft);
+  color: var(--error);
   font-size: 13px;
 }
 
@@ -167,26 +167,26 @@ textarea {
   width: 100%;
   border-radius: 8px;
   overflow: hidden;
-  background: #e8f1f6;
-  border: 1px solid #aec5d3;
-  box-shadow: 0 4px 14px rgba(45, 75, 95, 0.15);
+  background: var(--paper);
+  border: 1px solid var(--rule);
+  box-shadow: none;
 }
 
 .tabela-produtos th {
-  background: #bfd4e1;
-  color: #37474f;
+  background: var(--paper);
+  color: var(--ink-2);
   font-size: 13px;
   font-weight: 600;
 }
 
 .tabela-produtos td {
-  color: #37474f;
+  color: var(--ink-2);
   font-size: 14px;
-  border-bottom-color: #cbdde7;
+  border-bottom-color: var(--rule);
 }
 
 .tabela-produtos tr.mat-mdc-row:hover {
-  background: #dceaf2;
+  background: var(--paper);
 }
 
 /* Pesquisa e paginação */
@@ -212,8 +212,8 @@ textarea {
 .paginador {
   margin-top: 10px;
   border-radius: 8px;
-  background: #e8f1f6;
-  border: 1px solid #aec5d3;
+  background: var(--paper);
+  border: 1px solid var(--rule);
 }
 
 /* Colunas */
@@ -238,7 +238,7 @@ textarea {
 /* Mensagem de carregamento */
 
 .manage-container>p {
-  color: #455a64;
+  color: var(--muted);
 }
 /* Small screens: the upload label goes above the file input */
 @media (max-width: 600px) {

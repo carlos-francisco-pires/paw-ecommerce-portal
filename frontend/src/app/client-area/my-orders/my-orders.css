@@ -1,7 +1,7 @@
 .orders-container {
   min-height: calc(100vh - 64px);
   padding: 35px 40px 60px;
-  background: #d7e6f0;
+  background: var(--paper);
 }
 
 /* Título */
@@ -11,7 +11,7 @@
   margin: 0 auto 28px;
   font-size: 30px;
   font-weight: 600;
-  color: #263238;
+  color: var(--ink);
 }
 
 /* Mensagens */
@@ -19,7 +19,7 @@
 .orders-container>p {
   max-width: 1000px;
   margin: 20px auto;
-  color: #546e7a;
+  color: var(--muted);
 }
 
 /* Encomenda */
@@ -29,10 +29,10 @@
   margin: 0 auto 16px;
 
   border-radius: 8px;
-  background: #eef5f9;
-  border: 1px solid #b8ccd8;
+  background: var(--paper);
+  border: 1px solid var(--rule);
 
-  box-shadow: 0 2px 7px rgba(45, 75, 95, 0.12);
+  box-shadow: none;
 }
 
 /* Cabeçalho */
@@ -44,13 +44,13 @@
 .encomenda-card mat-card-title {
   font-size: 17px;
   font-weight: 600;
-  color: #263238;
+  color: var(--ink);
 }
 
 .encomenda-card mat-card-subtitle {
   margin-top: 5px;
   font-size: 13px;
-  color: #607d8b;
+  color: var(--muted);
 }
 
 /* Conteúdo */
@@ -66,10 +66,10 @@
 
   padding: 9px 0;
 
-  color: #455a64;
+  color: var(--muted);
   font-size: 14px;
 
-  border-bottom: 1px solid #d3e1e8;
+  border-bottom: 1px solid var(--rule);
 }
 
 .item-linha:last-child {
@@ -85,9 +85,9 @@
   padding-top: 12px;
   margin-top: 5px;
 
-  border-top: 1px solid #b8ccd8;
+  border-top: 1px solid var(--rule);
 
-  color: #263238;
+  color: var(--ink);
   font-size: 16px;
 }
 

@@ -3,7 +3,7 @@
   margin: 0 auto;
   padding: 48px 24px 64px;
   min-height: calc(100vh - 64px);
-  background: var(--bg-main, #f8fafc);
+  background: var(--paper);
   box-sizing: border-box;
 }
 
@@ -12,36 +12,36 @@
   margin: 0 0 24px;
   font-size: 28px;
   font-weight: 700;
-  color: var(--text-main, #0f172a);
+  color: var(--ink);
   letter-spacing: -0.02em;
 }
 
 /* Mensagem de estado vazio */
 .compare-container>p {
-  color: var(--text-muted, #64748b);
+  color: var(--muted);
   font-size: 15px;
   font-weight: 500;
   text-align: center;
   padding: 60px 0;
-  background: var(--bg-card, #ffffff);
-  border-radius: var(--radius-lg, 16px);
-  border: 1px solid var(--border-color, #e2e8f0);
+  background: var(--surface);
+  border-radius: var(--radius-panel);
+  border: 1px solid var(--rule);
 }
 
 /* Botão de Limpar */
 .botao-limpar {
   margin-bottom: 20px !important;
-  border-radius: var(--radius-md, 8px) !important;
+  border-radius: var(--radius-control) !important;
   font-weight: 600 !important;
-  border-color: #fecaca !important;
-  color: var(--danger-text, #991b1b) !important;
-  background-color: #ffffff !important;
+  border-color: var(--error) !important;
+  color: var(--error) !important;
+  background-color: var(--surface) !important;
   transition: all 0.2s ease !important;
 }
 
 .botao-limpar:hover {
-  background-color: var(--danger-bg, #fef2f2) !important;
-  border-color: #fca5a5 !important;
+  background-color: var(--error-soft) !important;
+  border-color: var(--error) !important;
 }
 
 /* Tabela de Comparação */
@@ -50,10 +50,10 @@
   table-layout: fixed;
   border-collapse: separate;
   border-spacing: 0;
-  background: var(--bg-card, #ffffff);
-  border-radius: var(--radius-lg, 16px);
-  border: 1px solid var(--border-color, #e2e8f0);
-  box-shadow: var(--shadow-sm, 0 1px 3px rgba(0, 0, 0, 0.05));
+  background: var(--surface);
+  border-radius: var(--radius-panel);
+  border: 1px solid var(--rule);
+  box-shadow: none;
   overflow: hidden;
 }
 
@@ -61,8 +61,8 @@
 .tabela-comparacao tr td:first-child,
 .tabela-comparacao tr th:first-child {
   width: 180px;
-  background: #f1f5f9;
-  color: var(--text-muted, #64748b);
+  background: var(--paper);
+  color: var(--muted);
   font-weight: 600;
   font-size: 13px;
   text-transform: uppercase;
@@ -74,12 +74,12 @@
 /* Cabeçalho dos Produtos */
 .tabela-comparacao th {
   padding: 16px 20px;
-  background: #f8fafc;
-  color: var(--text-main, #0f172a);
+  background: var(--paper);
+  color: var(--ink);
   font-size: 15px;
   font-weight: 700;
   text-align: center;
-  border-bottom: 1px solid var(--border-color, #e2e8f0);
+  border-bottom: 1px solid var(--rule);
   position: relative;
   vertical-align: middle;
 }
@@ -98,21 +98,21 @@
   font-size: 18px;
   width: 18px;
   height: 18px;
-  color: var(--text-muted, #64748b);
+  color: var(--muted);
 }
 
 .tabela-comparacao th button[mat-icon-button]:hover mat-icon {
-  color: var(--danger-text, #991b1b);
+  color: var(--error);
 }
 
 /* Células Gerais */
 .tabela-comparacao td {
   padding: 16px 20px;
-  color: var(--text-main, #0f172a);
+  color: var(--ink);
   font-size: 14px;
   text-align: center;
-  border-bottom: 1px solid var(--border-color, #e2e8f0);
-  border-left: 1px solid var(--border-color, #e2e8f0);
+  border-bottom: 1px solid var(--rule);
+  border-left: 1px solid var(--rule);
   vertical-align: top;
 }
 
@@ -134,7 +134,7 @@
 .tabela-comparacao tr:nth-child(3) td:not(:first-child) {
   font-size: 18px;
   font-weight: 700;
-  color: var(--primary, #4f46e5);
+  color: var(--primary);
   vertical-align: middle;
 }
 
@@ -146,7 +146,7 @@
   /* Esconde o excesso de texto */
   text-overflow: ellipsis;
   position: relative;
-  color: var(--text-muted, #64748b);
+  color: var(--muted);
   font-size: 13.5px;
   line-height: 1.5;
   text-align: left;
@@ -160,8 +160,8 @@
   /* Expande ao passar o rato */
   overflow-y: auto;
   /* Permite scroll se for excessivamente longo */
-  color: var(--text-main, #0f172a);
-  background-color: #f8fafc;
+  color: var(--ink);
+  background-color: var(--paper);
 }
 
 @media (max-width: 768px) {
