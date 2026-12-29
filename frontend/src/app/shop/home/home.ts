@@ -1,11 +1,11 @@
-import { Component, DestroyRef, OnInit, inject, signal } from '@angular/core';
-import { takeUntilDestroyed } from '@angular/core/rxjs-interop';
-import { ActivatedRoute } from '@angular/router';
-import { AuthService } from '../../core/auth.service';
+import { Component, DestroyRef, OnInit, computed, inject, signal } from '@angular/core';
+import { takeUntilDestroyed, toSignal } from '@angular/core/rxjs-interop';
+import { ActivatedRoute, Router } from '@angular/router';
 import { ProductService } from '../product';
 import { CategoryService } from '../../admin/category';
 import { ComparisonService } from '../comparison';
-import { StoreService } from '../../admin/store';
+import { CartService, mensagemLimiteStock } from '../cart';
+import { AcaoPrincipal, EstadoStock, TEXTO_ACAO, acaoPrincipal, estadoStock } from '../catalogue';
 import { NotificationService } from '../../core/notification.service';
 import { Category, Product } from '../../models';
 
@@ -18,10 +18,17 @@ import { Category, Product } from '../../models';
 export class Home implements OnInit {
   private readonly route = inject(ActivatedRoute);
   private readonly destroyRef = inject(DestroyRef);
+  private readonly router = inject(Router);
+  private readonly cart = inject(CartService);
 
   readonly produtos = signal<Product[]>([]);
   readonly categorias = signal<Category[]>([]);
   readonly carregando = signal(true);
+
+  private readonly comparison = inject(ComparisonService);
+  /** Products ticked for comparison (also shown in the header link). */
+  readonly aComparar = toSignal(this.comparison.produtos$, { initialValue: [] });
+  readonly idsAComparar = computed(() => new Set(this.aComparar().map((p) => p._id)));
 
   search = '';
   categoriaSelecionada = '';
@@ -29,39 +36,22 @@ export class Home implements OnInit {
 
   readonly paginaAtual = signal(1);
   readonly totalPaginas = signal(1);
+  readonly total = signal(0);
   limite = 6;
 
-  // Same default as the navbar until the store settings load
-  readonly nomeLoja = signal('Loja PAW');
-
   constructor(
-    public authService: AuthService,
     private product: ProductService,
     private categoryService: CategoryService,
-    public comparison: ComparisonService,
-    private storeService: StoreService,
     private notification: NotificationService,
   ) {}
 
   ngOnInit() {
-    this.carregarLoja();
     this.carregarCategorias();
 
     // The search field of the header opens this page with ?pesquisa=<text>
     this.route.queryParamMap.pipe(takeUntilDestroyed(this.destroyRef)).subscribe((params) => {
       this.search = params.get('pesquisa') ?? '';
       this.aoMudarFiltros();
-    });
-  }
-
-  carregarLoja() {
-    this.storeService.ver().subscribe({
-      next: (resposta) => {
-        if (resposta?.nome) {
-          this.nomeLoja.set(resposta.nome);
-        }
-      },
-      error: (err) => console.error('Erro ao carregar dados da loja', err),
     });
   }
 
@@ -89,6 +79,7 @@ export class Home implements OnInit {
         next: (resposta) => {
           this.produtos.set(resposta.produtos);
           this.totalPaginas.set(resposta.totalPaginas);
+          this.total.set(resposta.total);
           this.carregando.set(false);
         },
         error: (err) => {
@@ -110,13 +101,55 @@ export class Home implements OnInit {
     }
   }
 
-  aoComparar(produto: Product, evento: Event) {
-    evento.stopPropagation();
+  estadoStock(produto: Product): EstadoStock {
+    return estadoStock(produto.stock);
+  }
+
+  acao(produto: Product): AcaoPrincipal {
+    return acaoPrincipal(produto);
+  }
+
+  textoAcao(produto: Product): string {
+    return TEXTO_ACAO[this.acao(produto)];
+  }
+
+  /** Row button: simple products go to the cart, configurable ones open their page. */
+  aoClicarAcao(produto: Product) {
+    const acao = this.acao(produto);
+    if (acao === 'escolher') {
+      this.router.navigate(['/produtos', produto._id]);
+      return;
+    }
+    if (acao !== 'adicionar') {
+      return;
+    }
+
+    const adicionou = this.cart.adicionar({
+      produtoId: produto._id,
+      nome: produto.nome,
+      preco: produto.preco,
+      quantidade: 1,
+      configuracaoEscolhida: [],
+      stock: produto.stock,
+    });
+
+    if (adicionou) {
+      this.notification.success(`"${produto.nome}" adicionado ao carrinho`);
+    } else {
+      this.notification.error(mensagemLimiteStock(produto.nome, produto.stock));
+    }
+  }
+
+  /** Compare checkbox: adds or removes the product; a refused add unticks it again. */
+  aoMarcarComparar(produto: Product, marcado: boolean, caixa: { checked: boolean }) {
+    if (!marcado) {
+      this.comparison.remover(produto._id);
+      return;
+    }
 
     const resultado = this.comparison.adicionar(produto);
-    if (resultado.sucesso) {
-      this.notification.success(resultado.mensagem);
-    } else {
+    if (!resultado.sucesso) {
+      caixa.checked = false;
       this.notification.error(resultado.mensagem);
     }
   }
