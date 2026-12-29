@@ -1,9 +1,11 @@
 <div class="compare-container">
   <h1>Comparar Produtos</h1>
 
-  <p *ngIf="produtos().length === 0">
-    Ainda não escolheste produtos para comparar. Vai à Home e clica em "Comparar" nos produtos que
-    queres.
+  <p *ngIf="carregando()">A carregar produtos...</p>
+
+  <p *ngIf="!carregando() && produtos().length === 0">
+    Ainda não escolheste produtos para comparar. Vai ao <a routerLink="/">catálogo</a> e marca
+    <em>Comparar</em> nos produtos que queres.
   </p>
 
   <div *ngIf="produtos().length > 0">

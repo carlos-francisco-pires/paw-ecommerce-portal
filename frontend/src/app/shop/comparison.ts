@@ -28,6 +28,11 @@ export class ComparisonService {
     return { sucesso: true, mensagem: 'Produto adicionado à comparação' };
   }
 
+  /** Ids of the selected products, in the order they were added. */
+  ids(): string[] {
+    return this.produtosSubject.value.map((p) => p._id);
+  }
+
   remover(produtoId: string) {
     const novosProdutos = this.produtosSubject.value.filter((p) => p._id !== produtoId);
     this.produtosSubject.next(novosProdutos);

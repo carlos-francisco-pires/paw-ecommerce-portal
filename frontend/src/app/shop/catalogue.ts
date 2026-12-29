@@ -83,3 +83,55 @@ export function custosEntrega(metodos: DeliveryMethod[]): CustoEntrega[] {
     }))
     .sort((a, b) => a.custo - b.custo);
 }
+
+export type Ordenacao = 'relevancia' | 'preco_asc' | 'preco_desc' | 'nome';
+
+export const OPCOES_ORDENACAO: { valor: Ordenacao; texto: string }[] = [
+  { valor: 'relevancia', texto: 'Relevância' },
+  { valor: 'preco_asc', texto: 'Preço: mais baixo primeiro' },
+  { valor: 'preco_desc', texto: 'Preço: mais alto primeiro' },
+  { valor: 'nome', texto: 'Nome (A–Z)' },
+];
+
+export interface FiltrosCatalogo {
+  /** Category id; empty means all. */
+  categoria: string;
+  soComStock: boolean;
+  ordenacao: Ordenacao;
+}
+
+export const FILTROS_INICIAIS: FiltrosCatalogo = {
+  categoria: '',
+  soComStock: false,
+  ordenacao: 'relevancia',
+};
+
+/** Products left after the side filters, never changing the given list. */
+export function aplicarFiltros<T extends Pick<Product, 'categoria' | 'stock'>>(
+  produtos: T[],
+  filtros: Omit<FiltrosCatalogo, 'ordenacao'>,
+): T[] {
+  return produtos.filter(
+    (produto) =>
+      (!filtros.categoria || produto.categoria?._id === filtros.categoria) &&
+      (!filtros.soComStock || produto.stock > 0),
+  );
+}
+
+/** Sorted copy of the list; Relevância keeps the order of the API. */
+export function ordenar<T extends Pick<Product, 'preco' | 'nome'>>(
+  produtos: T[],
+  ordenacao: Ordenacao,
+): T[] {
+  const copia = [...produtos];
+  switch (ordenacao) {
+    case 'preco_asc':
+      return copia.sort((a, b) => a.preco - b.preco);
+    case 'preco_desc':
+      return copia.sort((a, b) => b.preco - a.preco);
+    case 'nome':
+      return copia.sort((a, b) => a.nome.localeCompare(b.nome, 'pt'));
+    default:
+      return copia;
+  }
+}

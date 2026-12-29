@@ -1,4 +1,11 @@
-import { acaoPrincipal, contarPorCategoria, custosEntrega, estadoStock } from './catalogue';
+import {
+  acaoPrincipal,
+  aplicarFiltros,
+  contarPorCategoria,
+  custosEntrega,
+  estadoStock,
+  ordenar,
+} from './catalogue';
 
 describe('catalogue', () => {
   describe('estadoStock', () => {
@@ -63,5 +70,40 @@ describe('catalogue counts and delivery strip', () => {
       { texto: 'Levantamento na loja', custo: 0 },
       { texto: 'Envio por transportadora', custo: 6.99 },
     ]);
+  });
+});
+
+describe('catalogue filters and sort', () => {
+  const cat = (id: string) => ({ _id: id, nome: id });
+  const produtos = [
+    { nome: 'Rato', preco: 49.9, stock: 0, categoria: cat('perifericos') },
+    { nome: 'Monitor', preco: 279.9, stock: 10, categoria: cat('monitores') },
+    { nome: 'Teclado', preco: 89.9, stock: 2, categoria: cat('perifericos') },
+  ];
+
+  it('combines the category and the in-stock filter', () => {
+    expect(aplicarFiltros(produtos, { categoria: '', soComStock: false })).toHaveLength(3);
+    expect(
+      aplicarFiltros(produtos, { categoria: 'perifericos', soComStock: false }).map((p) => p.nome),
+    ).toEqual(['Rato', 'Teclado']);
+    expect(
+      aplicarFiltros(produtos, { categoria: 'perifericos', soComStock: true }).map((p) => p.nome),
+    ).toEqual(['Teclado']);
+  });
+
+  it('sorts by price and name without changing the original list', () => {
+    expect(ordenar(produtos, 'preco_asc').map((p) => p.nome)).toEqual([
+      'Rato',
+      'Teclado',
+      'Monitor',
+    ]);
+    expect(ordenar(produtos, 'preco_desc').map((p) => p.nome)).toEqual([
+      'Monitor',
+      'Teclado',
+      'Rato',
+    ]);
+    expect(ordenar(produtos, 'nome').map((p) => p.nome)).toEqual(['Monitor', 'Rato', 'Teclado']);
+    expect(ordenar(produtos, 'relevancia')).toEqual(produtos);
+    expect(produtos[0].nome).toBe('Rato');
   });
 });

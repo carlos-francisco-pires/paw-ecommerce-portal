@@ -10,12 +10,17 @@ import {
   AcaoPrincipal,
   CustoEntrega,
   EstadoStock,
+  FILTROS_INICIAIS,
   LIMITE_CATALOGO,
+  OPCOES_ORDENACAO,
+  Ordenacao,
   TEXTO_ACAO,
   acaoPrincipal,
+  aplicarFiltros,
   contarPorCategoria,
   custosEntrega,
   estadoStock,
+  ordenar,
 } from '../catalogue';
 import { NotificationService } from '../../core/notification.service';
 import { Category, Product } from '../../models';
@@ -50,21 +55,40 @@ export class Home implements OnInit {
 
   readonly pesquisa = signal('');
   /** Selected category id; empty means all. */
-  readonly categoria = signal('');
-  sort = '';
+  readonly categoria = signal(FILTROS_INICIAIS.categoria);
+  readonly soComStock = signal(FILTROS_INICIAIS.soComStock);
+  readonly ordenacao = signal<Ordenacao>(FILTROS_INICIAIS.ordenacao);
+  readonly opcoesOrdenacao = OPCOES_ORDENACAO;
 
   /** Products ticked for comparison (also shown in the header link). */
   readonly aComparar = toSignal(this.comparison.produtos$, { initialValue: [] });
   readonly idsAComparar = computed(() => new Set(this.aComparar().map((p) => p._id)));
 
-  readonly contagens = computed(() => contarPorCategoria(this.todos()));
+  /** Ids for the comparison page link (/comparar?ids=a,b). */
+  readonly idsParaLink = computed(() =>
+    this.aComparar()
+      .map((p) => p._id)
+      .join(','),
+  );
 
-  readonly produtos = computed(() => {
-    const categoria = this.categoria();
-    return categoria
-      ? this.todos().filter((produto) => produto.categoria?._id === categoria)
-      : this.todos();
-  });
+  /** Search and stock filter, before the category: what the chips count. */
+  private readonly semCategoria = computed(() =>
+    aplicarFiltros(this.todos(), { categoria: '', soComStock: this.soComStock() }),
+  );
+  readonly contagens = computed(() => contarPorCategoria(this.semCategoria()));
+  readonly totalSemCategoria = computed(() => this.semCategoria().length);
+
+  readonly produtos = computed(() =>
+    ordenar(
+      aplicarFiltros(this.semCategoria(), { categoria: this.categoria(), soComStock: false }),
+      this.ordenacao(),
+    ),
+  );
+
+  /** True when a search or a filter is active (offers "Limpar pesquisa e filtros"). */
+  readonly temFiltros = computed(
+    () => this.pesquisa() !== '' || this.categoria() !== '' || this.soComStock(),
+  );
 
   ngOnInit() {
     this.carregarCategorias();
@@ -97,7 +121,6 @@ export class Home implements OnInit {
     this.product
       .listar({
         search: this.pesquisa() || undefined,
-        sort: this.sort || undefined,
         limit: LIMITE_CATALOGO,
       })
       .subscribe({
@@ -114,6 +137,16 @@ export class Home implements OnInit {
 
   escolherCategoria(id: string) {
     this.categoria.set(id);
+  }
+
+  /** Empty state: clears the search of the header and every filter. */
+  limparTudo() {
+    this.categoria.set(FILTROS_INICIAIS.categoria);
+    this.soComStock.set(FILTROS_INICIAIS.soComStock);
+    this.ordenacao.set(FILTROS_INICIAIS.ordenacao);
+    if (this.pesquisa()) {
+      this.router.navigate(['/'], { queryParams: { pesquisa: null } });
+    }
   }
 
   contagem(id: string): number {
