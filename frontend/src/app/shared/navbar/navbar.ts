@@ -1,6 +1,7 @@
 import { Component, OnInit, computed, signal, DestroyRef, inject } from '@angular/core';
 import { takeUntilDestroyed } from '@angular/core/rxjs-interop';
-import { Router } from '@angular/router';
+import { NavigationEnd, Router } from '@angular/router';
+import { filter } from 'rxjs';
 import { Title } from '@angular/platform-browser';
 import { AuthService } from '../../core/auth.service';
 import { CartService } from '../../shop/cart';
@@ -35,7 +36,7 @@ export class Navbar implements OnInit {
   );
   readonly textoConta = computed(() => textoConta(this.nomeAtual()));
 
-  pesquisa = '';
+  readonly pesquisa = signal('');
 
   constructor(
     private authService: AuthService,
@@ -63,6 +64,18 @@ export class Navbar implements OnInit {
       .pipe(takeUntilDestroyed(this.destroyRef))
       .subscribe((nome) => this.nomeAtual.set(nome));
 
+    // Keep the search field in step with ?pesquisa= (for example when the
+    // catalogue clears the search, or on Back)
+    this.router.events
+      .pipe(
+        filter((evento) => evento instanceof NavigationEnd),
+        takeUntilDestroyed(this.destroyRef),
+      )
+      .subscribe(() => {
+        const termo = this.router.parseUrl(this.router.url).queryParamMap.get('pesquisa');
+        this.pesquisa.set(termo ?? '');
+      });
+
     this.storeService.ver().subscribe({
       next: (resposta) => {
         if (resposta) {
@@ -78,7 +91,7 @@ export class Navbar implements OnInit {
 
   /** Opens the catalogue filtered by the text (name or EAN); empty clears the filter. */
   pesquisar() {
-    const termo = this.pesquisa.trim();
+    const termo = this.pesquisa().trim();
     this.router.navigate(['/'], { queryParams: { pesquisa: termo || null } });
   }
 

@@ -15,7 +15,8 @@
         id="pesquisa-cabecalho"
         type="search"
         name="pesquisa"
-        [(ngModel)]="pesquisa"
+        [ngModel]="pesquisa()"
+        (ngModelChange)="pesquisa.set($event)"
         placeholder="Pesquisar por nome ou EAN"
         autocomplete="off"
       />

@@ -23,9 +23,10 @@ The application supports four user roles (customer, store staff, delivery courie
 ## Features
 
 **Customers**
-- Browse the catalogue with search (by name or EAN), category filter, price sorting and pagination
+- Browse the catalogue as a list that shows each product's price, stock (*Em stock*, *Últimas N unidades*, *Esgotado*) and main action; the delivery costs and the cancellation rule are shown above it, and the category chips show how many products each has
+- Search by name or EAN from the header, filter by category or *Só com stock* and sort by price or name without reloading the page; add simple products to the cart straight from the list (configurable ones open their page to choose the options)
 - Product details with configurable options (each option can add an extra cost to the price)
-- Compare products side by side
+- Tick *Comparar* on up to 5 products of the same category and compare them side by side (the comparison link keeps the products in its address, so it can be reloaded or shared)
 - Shopping cart that keeps each product configuration on its own line (with its options and price) and never goes above the available stock
 - Checkout with a choice of delivery method (login required; after logging in you return to the checkout, and a confirmation shows the order number with a link to My Orders)
 - Follow the status and delivery method of their orders (prices in euros, plain-word labels such as "Em preparação") and cancel an order (after confirming in a dialog) while it is pending, or up to 10 minutes after the store confirms it (as long as its preparation has not started)
@@ -65,7 +66,7 @@ Taken with the demo data from `npm run seed` (see [Getting started](#getting-sta
 
 | Catalogue | Product page with options |
 |---|---|
-| ![Catalogue with search, filters and pagination](docs/screenshots/01-catalogue.png) | ![Product page with configurable options](docs/screenshots/02-product.png) |
+| ![Catalogue with delivery costs, category chips, filters and stock messages](docs/screenshots/01-catalogue.png) | ![Product page with configurable options](docs/screenshots/02-product.png) |
 | **Cart** | **Checkout** |
 | ![Shopping cart](docs/screenshots/03-cart.png) | ![Checkout with the delivery method](docs/screenshots/04-checkout.png) |
 | **Customer dashboard** | **Store staff dashboard** |
@@ -208,7 +209,8 @@ The production `apiUrl` is relative: the host that serves the frontend must forw
 
 - [ ] Automated tests for the remaining API routes (products, store, deliveries) and for the frontend components
 - [ ] Online demo deployment
-- [ ] Redesign each screen with the new visual identity (catalogue, product page, checkout, orders, sign in, management and courier screens: stories US26–US34)
+- [ ] Redesign each screen with the new visual identity (product page, checkout, orders, sign in, management and courier screens: stories US27–US34)
+- [ ] Filter, count and paginate the catalogue on the server once it grows past a few hundred products (today the page loads up to 500 products that match the search and filters them in the browser)
 - [ ] Deactivate a product (hide it from the shop) instead of only setting its stock to 0 when it is part of orders
 
 ## Author

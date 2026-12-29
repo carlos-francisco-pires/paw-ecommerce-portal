@@ -1,101 +1,136 @@
-<div class="home-container">
-  <div class="hero">
-    <h1>Bem-vindo à {{ nomeLoja() }}</h1>
-    <p>A Melhor Loja de Material Informático</p>
-  </div>
+<!-- Delivery costs first: most shoppers look for them before anything else -->
+<section class="faixa-entrega" aria-label="Custos de entrega">
+  <ul>
+    @for (entrega of entregas(); track entrega.texto) {
+      <li>
+        {{ entrega.texto }}:
+        <strong>{{ entrega.custo === 0 ? 'grátis' : (entrega.custo | currency) }}</strong>
+      </li>
+    }
+    <li>Podes cancelar até 10 minutos depois de a loja confirmar</li>
+  </ul>
+</section>
 
-  <div class="status-card" *ngIf="authService.isLoggedIn()">
-    <p>
-      Sessão iniciada como <strong>{{ authService.getRole() }}</strong>
-    </p>
-    <button mat-stroked-button color="warn" (click)="authService.logout()">Terminar sessão</button>
-  </div>
+<div class="catalogo">
+  <header class="catalogo-titulo">
+    <h1>Material informático</h1>
+    <p>{{ produtos().length }} {{ produtos().length === 1 ? 'produto' : 'produtos' }}</p>
+  </header>
 
-  <div class="status-card" *ngIf="!authService.isLoggedIn()">
-    <p>Ainda não tens sessão iniciada.</p>
-    <a mat-raised-button color="primary" routerLink="/login"> Iniciar Sessão </a>
-  </div>
+  <mat-chip-listbox
+    class="chips"
+    aria-label="Categorias"
+    hideSingleSelectionIndicator
+    [value]="categoria()"
+    (change)="escolherCategoria($event.value ?? '')"
+  >
+    <mat-chip-option value="">
+      Todas <span class="chip-contagem">{{ totalSemCategoria() }}</span>
+    </mat-chip-option>
+    @for (cat of categorias(); track cat._id) {
+      <mat-chip-option [value]="cat._id">
+        {{ cat.nome }} <span class="chip-contagem">{{ contagem(cat._id) }}</span>
+      </mat-chip-option>
+    }
+  </mat-chip-listbox>
 
-  <h2>Produtos</h2>
+  <div class="catalogo-corpo">
+    <aside class="filtros" aria-label="Filtros">
+      <h2 class="filtros-titulo">Filtrar</h2>
+      <mat-checkbox [checked]="soComStock()" (change)="soComStock.set($event.checked)">
+        Só com stock
+      </mat-checkbox>
 
-  <div class="filtros">
-    <mat-form-field appearance="outline">
-      <mat-label>Pesquisar</mat-label>
-      <input
-        matInput
-        [(ngModel)]="search"
-        (keyup.enter)="aoMudarFiltros()"
-        placeholder="Nome ou EAN"
-      />
-    </mat-form-field>
+      <mat-form-field appearance="outline" subscriptSizing="dynamic" class="filtros-ordenar">
+        <mat-label>Ordenar por</mat-label>
+        <mat-select [value]="ordenacao()" (selectionChange)="ordenacao.set($event.value)">
+          @for (opcao of opcoesOrdenacao; track opcao.valor) {
+            <mat-option [value]="opcao.valor">{{ opcao.texto }}</mat-option>
+          }
+        </mat-select>
+      </mat-form-field>
 
-    <mat-form-field appearance="outline">
-      <mat-label>Categoria</mat-label>
-      <mat-select [(ngModel)]="categoriaSelecionada" (selectionChange)="aoMudarFiltros()">
-        <mat-option value="">Todas</mat-option>
-        <mat-option *ngFor="let categoria of categorias()" [value]="categoria._id">
-          {{ categoria.nome }}
-        </mat-option>
-      </mat-select>
-    </mat-form-field>
+      <div class="filtros-comparar" aria-live="polite">
+        @if (aComparar().length > 0) {
+          <p>
+            <strong>{{ aComparar().length }}</strong> para comparar
+          </p>
+          <a [routerLink]="['/comparar']" [queryParams]="{ ids: idsParaLink() }">
+            Comparar selecionados
+          </a>
+        } @else {
+          <p>Marca <em>Comparar</em> em até 5 produtos da mesma categoria.</p>
+        }
+      </div>
+    </aside>
 
-    <mat-form-field appearance="outline">
-      <mat-label>Ordenar por</mat-label>
-      <mat-select [(ngModel)]="sort" (selectionChange)="aoMudarFiltros()">
-        <mat-option value="">Relevância</mat-option>
-        <mat-option value="price_asc">Preço: mais baixo primeiro</mat-option>
-        <mat-option value="price_desc">Preço: mais alto primeiro</mat-option>
-      </mat-select>
-    </mat-form-field>
+    <section class="catalogo-lista">
+      @if (carregando()) {
+        <p class="estado-lista">A carregar produtos...</p>
+      } @else if (produtos().length === 0) {
+        <div class="vazio">
+          <p class="vazio-titulo">Nenhum produto corresponde à pesquisa e aos filtros.</p>
+          @if (pesquisa()) {
+            <p>
+              Pesquisaste por <strong>"{{ pesquisa() }}"</strong>.
+            </p>
+          }
+          @if (temFiltros()) {
+            <button mat-flat-button class="botao-limpar" (click)="limparTudo()">
+              Limpar pesquisa e filtros
+            </button>
+          }
+        </div>
+      } @else {
+        <ul class="lista" aria-label="Produtos">
+          @for (produto of produtos(); track produto._id) {
+            <li class="linha">
+              <a class="linha-imagem" [routerLink]="['/produtos', produto._id]" tabindex="-1">
+                @if (produto.imagemDestaque) {
+                  <img [src]="produto.imagemDestaque | imageUrl" alt="" loading="lazy" />
+                } @else {
+                  <mat-icon aria-hidden="true">inventory_2</mat-icon>
+                }
+              </a>
 
-    <button mat-raised-button color="primary" (click)="aoMudarFiltros()">Pesquisar</button>
-  </div>
+              <div class="linha-info">
+                @if (produto.categoria) {
+                  <span class="linha-categoria">{{ produto.categoria.nome }}</span>
+                }
+                <a class="linha-nome" [routerLink]="['/produtos', produto._id]">{{
+                  produto.nome
+                }}</a>
+                <p class="linha-specs">{{ produto.descricao }}</p>
+                <mat-checkbox
+                  #caixa
+                  class="linha-comparar"
+                  [checked]="idsAComparar().has(produto._id)"
+                  (change)="aoMarcarComparar(produto, $event.checked, caixa)"
+                >
+                  Comparar
+                </mat-checkbox>
+              </div>
 
-  <p *ngIf="carregando()">A carregar produtos...</p>
-
-  <p *ngIf="!carregando() && produtos().length === 0">Nenhum produto encontrado.</p>
-
-  <div class="produtos-grid">
-    <mat-card
-      *ngFor="let produto of produtos()"
-      class="produto-card"
-      [routerLink]="['/produtos', produto._id]"
-    >
-      <img
-        *ngIf="produto.imagemDestaque"
-        [src]="produto.imagemDestaque | imageUrl"
-        class="produto-imagem-card"
-      />
-      <mat-card-header>
-        <mat-card-title>{{ produto.nome }}</mat-card-title>
-      </mat-card-header>
-      <mat-card-content>
-        <p>{{ produto.descricao }}</p>
-        <p class="preco">{{ produto.preco | currency }}</p>
-        <p class="stock" *ngIf="produto.stock > 0">Em stock: {{ produto.stock }}</p>
-        <p class="stock sem-stock" *ngIf="produto.stock === 0">Sem stock</p>
-        <button mat-stroked-button (click)="aoComparar(produto, $event)">Comparar</button>
-      </mat-card-content>
-    </mat-card>
-  </div>
-
-  <div class="paginacao" *ngIf="totalPaginas() > 1">
-    <button
-      mat-icon-button
-      (click)="irParaPagina(paginaAtual() - 1)"
-      [disabled]="paginaAtual() === 1"
-    >
-      <mat-icon>chevron_left</mat-icon>
-    </button>
-
-    <span>Página {{ paginaAtual() }} de {{ totalPaginas() }}</span>
-
-    <button
-      mat-icon-button
-      (click)="irParaPagina(paginaAtual() + 1)"
-      [disabled]="paginaAtual() === totalPaginas()"
-    >
-      <mat-icon>chevron_right</mat-icon>
-    </button>
+              <div class="linha-compra">
+                <span class="linha-preco">{{ produto.preco | currency }}</span>
+                <span class="linha-stock" [attr.data-stock]="estadoStock(produto).tipo">
+                  {{ estadoStock(produto).texto }}
+                </span>
+                <button
+                  mat-flat-button
+                  class="linha-acao"
+                  [class.linha-acao-desativada]="acao(produto) === 'sem-stock'"
+                  [disabled]="acao(produto) === 'sem-stock'"
+                  [attr.aria-label]="textoAcao(produto) + ': ' + produto.nome"
+                  (click)="aoClicarAcao(produto)"
+                >
+                  {{ textoAcao(produto) }}
+                </button>
+              </div>
+            </li>
+          }
+        </ul>
+      }
+    </section>
   </div>
 </div>
