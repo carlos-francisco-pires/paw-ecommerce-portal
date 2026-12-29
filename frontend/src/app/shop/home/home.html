@@ -1,40 +1,48 @@
+<!-- Delivery costs first: most shoppers look for them before anything else -->
+<section class="faixa-entrega" aria-label="Custos de entrega">
+  <ul>
+    @for (entrega of entregas(); track entrega.texto) {
+      <li>
+        {{ entrega.texto }}:
+        <strong>{{ entrega.custo === 0 ? 'grátis' : (entrega.custo | currency) }}</strong>
+      </li>
+    }
+    <li>Podes cancelar até 10 minutos depois de a loja confirmar</li>
+  </ul>
+</section>
+
 <div class="catalogo">
   <header class="catalogo-titulo">
     <h1>Material informático</h1>
-    <p>{{ total() }} {{ total() === 1 ? 'produto' : 'produtos' }}</p>
+    <p>{{ produtos().length }} {{ produtos().length === 1 ? 'produto' : 'produtos' }}</p>
   </header>
+
+  <mat-chip-listbox
+    class="chips"
+    aria-label="Categorias"
+    hideSingleSelectionIndicator
+    [value]="categoria()"
+    (change)="escolherCategoria($event.value ?? '')"
+  >
+    <mat-chip-option value="">
+      Todas <span class="chip-contagem">{{ todos().length }}</span>
+    </mat-chip-option>
+    @for (cat of categorias(); track cat._id) {
+      <mat-chip-option [value]="cat._id">
+        {{ cat.nome }} <span class="chip-contagem">{{ contagem(cat._id) }}</span>
+      </mat-chip-option>
+    }
+  </mat-chip-listbox>
 
   <div class="filtros">
     <mat-form-field appearance="outline">
-      <mat-label>Pesquisar</mat-label>
-      <input
-        matInput
-        [(ngModel)]="search"
-        (keyup.enter)="aoMudarFiltros()"
-        placeholder="Nome ou EAN"
-      />
-    </mat-form-field>
-
-    <mat-form-field appearance="outline">
-      <mat-label>Categoria</mat-label>
-      <mat-select [(ngModel)]="categoriaSelecionada" (selectionChange)="aoMudarFiltros()">
-        <mat-option value="">Todas</mat-option>
-        <mat-option *ngFor="let categoria of categorias()" [value]="categoria._id">
-          {{ categoria.nome }}
-        </mat-option>
-      </mat-select>
-    </mat-form-field>
-
-    <mat-form-field appearance="outline">
       <mat-label>Ordenar por</mat-label>
-      <mat-select [(ngModel)]="sort" (selectionChange)="aoMudarFiltros()">
+      <mat-select [(ngModel)]="sort" (selectionChange)="carregarProdutos()">
         <mat-option value="">Relevância</mat-option>
         <mat-option value="price_asc">Preço: mais baixo primeiro</mat-option>
         <mat-option value="price_desc">Preço: mais alto primeiro</mat-option>
       </mat-select>
     </mat-form-field>
-
-    <button mat-raised-button color="primary" (click)="aoMudarFiltros()">Pesquisar</button>
   </div>
 
   @if (carregando()) {
@@ -89,26 +97,4 @@
       }
     </ul>
   }
-
-  <div class="paginacao" *ngIf="totalPaginas() > 1">
-    <button
-      mat-icon-button
-      (click)="irParaPagina(paginaAtual() - 1)"
-      [disabled]="paginaAtual() === 1"
-      aria-label="Página anterior"
-    >
-      <mat-icon>chevron_left</mat-icon>
-    </button>
-
-    <span>Página {{ paginaAtual() }} de {{ totalPaginas() }}</span>
-
-    <button
-      mat-icon-button
-      (click)="irParaPagina(paginaAtual() + 1)"
-      [disabled]="paginaAtual() === totalPaginas()"
-      aria-label="Página seguinte"
-    >
-      <mat-icon>chevron_right</mat-icon>
-    </button>
-  </div>
 </div>

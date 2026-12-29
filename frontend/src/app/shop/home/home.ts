@@ -5,10 +5,26 @@ import { ProductService } from '../product';
 import { CategoryService } from '../../admin/category';
 import { ComparisonService } from '../comparison';
 import { CartService, mensagemLimiteStock } from '../cart';
-import { AcaoPrincipal, EstadoStock, TEXTO_ACAO, acaoPrincipal, estadoStock } from '../catalogue';
+import { DeliveryService } from '../delivery';
+import {
+  AcaoPrincipal,
+  CustoEntrega,
+  EstadoStock,
+  LIMITE_CATALOGO,
+  TEXTO_ACAO,
+  acaoPrincipal,
+  contarPorCategoria,
+  custosEntrega,
+  estadoStock,
+} from '../catalogue';
 import { NotificationService } from '../../core/notification.service';
 import { Category, Product } from '../../models';
 
+/**
+ * Catalogue (docs/design/01-catalogue.png). It loads every product that
+ * matches the search of the header once, then filters and counts them here,
+ * so the chips and filters update the list without another request.
+ */
 @Component({
   selector: 'app-home',
   standalone: false,
@@ -20,47 +36,58 @@ export class Home implements OnInit {
   private readonly destroyRef = inject(DestroyRef);
   private readonly router = inject(Router);
   private readonly cart = inject(CartService);
+  private readonly product = inject(ProductService);
+  private readonly categoryService = inject(CategoryService);
+  private readonly deliveryService = inject(DeliveryService);
+  private readonly notification = inject(NotificationService);
+  private readonly comparison = inject(ComparisonService);
 
-  readonly produtos = signal<Product[]>([]);
+  /** Products that match the search (before the category filter). */
+  readonly todos = signal<Product[]>([]);
   readonly categorias = signal<Category[]>([]);
+  readonly entregas = signal<CustoEntrega[]>([]);
   readonly carregando = signal(true);
 
-  private readonly comparison = inject(ComparisonService);
+  readonly pesquisa = signal('');
+  /** Selected category id; empty means all. */
+  readonly categoria = signal('');
+  sort = '';
+
   /** Products ticked for comparison (also shown in the header link). */
   readonly aComparar = toSignal(this.comparison.produtos$, { initialValue: [] });
   readonly idsAComparar = computed(() => new Set(this.aComparar().map((p) => p._id)));
 
-  search = '';
-  categoriaSelecionada = '';
-  sort = '';
+  readonly contagens = computed(() => contarPorCategoria(this.todos()));
 
-  readonly paginaAtual = signal(1);
-  readonly totalPaginas = signal(1);
-  readonly total = signal(0);
-  limite = 6;
-
-  constructor(
-    private product: ProductService,
-    private categoryService: CategoryService,
-    private notification: NotificationService,
-  ) {}
+  readonly produtos = computed(() => {
+    const categoria = this.categoria();
+    return categoria
+      ? this.todos().filter((produto) => produto.categoria?._id === categoria)
+      : this.todos();
+  });
 
   ngOnInit() {
     this.carregarCategorias();
+    this.carregarEntregas();
 
     // The search field of the header opens this page with ?pesquisa=<text>
     this.route.queryParamMap.pipe(takeUntilDestroyed(this.destroyRef)).subscribe((params) => {
-      this.search = params.get('pesquisa') ?? '';
-      this.aoMudarFiltros();
+      this.pesquisa.set(params.get('pesquisa') ?? '');
+      this.carregarProdutos();
     });
   }
 
   carregarCategorias() {
     this.categoryService.listar().subscribe({
-      next: (resposta) => {
-        this.categorias.set(resposta);
-      },
+      next: (resposta) => this.categorias.set(resposta),
       error: (err) => console.error('Erro ao carregar categorias', err),
+    });
+  }
+
+  carregarEntregas() {
+    this.deliveryService.listarMetodos().subscribe({
+      next: (metodos) => this.entregas.set(custosEntrega(metodos)),
+      error: (err) => console.error('Erro ao carregar métodos de entrega', err),
     });
   }
 
@@ -69,17 +96,13 @@ export class Home implements OnInit {
 
     this.product
       .listar({
-        search: this.search || undefined,
-        categoria: this.categoriaSelecionada || undefined,
+        search: this.pesquisa() || undefined,
         sort: this.sort || undefined,
-        page: this.paginaAtual(),
-        limit: this.limite,
+        limit: LIMITE_CATALOGO,
       })
       .subscribe({
         next: (resposta) => {
-          this.produtos.set(resposta.produtos);
-          this.totalPaginas.set(resposta.totalPaginas);
-          this.total.set(resposta.total);
+          this.todos.set(resposta.produtos);
           this.carregando.set(false);
         },
         error: (err) => {
@@ -89,16 +112,12 @@ export class Home implements OnInit {
       });
   }
 
-  aoMudarFiltros() {
-    this.paginaAtual.set(1);
-    this.carregarProdutos();
+  escolherCategoria(id: string) {
+    this.categoria.set(id);
   }
 
-  irParaPagina(pagina: number) {
-    if (pagina >= 1 && pagina <= this.totalPaginas()) {
-      this.paginaAtual.set(pagina);
-      this.carregarProdutos();
-    }
+  contagem(id: string): number {
+    return this.contagens().get(id) ?? 0;
   }
 
   estadoStock(produto: Product): EstadoStock {

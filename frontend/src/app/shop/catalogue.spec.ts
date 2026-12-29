@@ -1,4 +1,4 @@
-import { acaoPrincipal, estadoStock } from './catalogue';
+import { acaoPrincipal, contarPorCategoria, custosEntrega, estadoStock } from './catalogue';
 
 describe('catalogue', () => {
   describe('estadoStock', () => {
@@ -34,5 +34,34 @@ describe('catalogue', () => {
       expect(acaoPrincipal({ stock: 0, configuravel: false })).toBe('sem-stock');
       expect(acaoPrincipal({ stock: 0, configuravel: true })).toBe('sem-stock');
     });
+  });
+});
+
+describe('catalogue counts and delivery strip', () => {
+  it('counts the products of each category', () => {
+    const cat = (id: string) => ({ _id: id, nome: id });
+    const contagem = contarPorCategoria([
+      { categoria: cat('a') },
+      { categoria: cat('b') },
+      { categoria: cat('a') },
+      { categoria: null },
+    ]);
+
+    expect(contagem.get('a')).toBe(2);
+    expect(contagem.get('b')).toBe(1);
+    expect(contagem.has('c')).toBe(false);
+  });
+
+  it('lists only active delivery methods, cheapest first', () => {
+    const linhas = custosEntrega([
+      { _id: '1', nome: 'transportadora', custo: 6.99, ativo: true },
+      { _id: '2', nome: 'estafeta', custo: 4.99, ativo: false },
+      { _id: '3', nome: 'levantamento_loja', custo: 0 },
+    ]);
+
+    expect(linhas).toEqual([
+      { texto: 'Levantamento na loja', custo: 0 },
+      { texto: 'Envio por transportadora', custo: 6.99 },
+    ]);
   });
 });

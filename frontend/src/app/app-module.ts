@@ -20,6 +20,7 @@ import { MatToolbarModule } from '@angular/material/toolbar';
 import { MatMenuModule } from '@angular/material/menu';
 import { MatDialogModule } from '@angular/material/dialog';
 import { MatCheckboxModule } from '@angular/material/checkbox';
+import { MatChipsModule } from '@angular/material/chips';
 import { FormsModule } from '@angular/forms';
 
 import { AppRoutingModule } from './app-routing-module';
@@ -104,6 +105,7 @@ registerLocaleData(localePt);
     MatMenuModule,
     MatDialogModule,
     MatCheckboxModule,
+    MatChipsModule,
     FormsModule,
   ],
   providers: [
