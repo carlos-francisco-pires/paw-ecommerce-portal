@@ -57,7 +57,7 @@ router.get("/", productController.listarProdutos);
  *           type: string
  *     responses:
  *       200:
- *         description: Produto encontrado
+ *         description: Produto encontrado (inclui especificacoes, a ficha técnica, que pode estar vazia)
  *       404:
  *         description: Produto não encontrado
  */
@@ -99,6 +99,12 @@ router.get("/:id", productController.obterProduto);
  *               configuravel:
  *                 type: boolean
  *                 example: false
+ *               especificacoes:
+ *                 type: string
+ *                 description: >
+ *                   Opcional. Ficha técnica em JSON, uma lista de { nome, valor }
+ *                   (máximo 40; nome até 60 e valor até 200 caracteres).
+ *                 example: '[{"nome":"Ligação","valor":"Bluetooth 5.0"}]'
  *               imagemDestaque:
  *                 type: string
  *                 format: binary
@@ -111,7 +117,7 @@ router.get("/:id", productController.obterProduto);
  *       201:
  *         description: Produto criado com sucesso
  *       400:
- *         description: Imagem com mais de 2 MB ou ficheiro que não é uma imagem
+ *         description: Imagem com mais de 2 MB, ficheiro que não é uma imagem ou especificações inválidas
  *       403:
  *         description: Sem permissão não é loja ou admin
  */
@@ -172,6 +178,11 @@ router.post(
  *               opcoesConfiguracao:
  *                 type: string
  *                 description: Lista de opções em JSON
+ *               especificacoes:
+ *                 type: string
+ *                 description: >
+ *                   Ficha técnica em JSON, uma lista de { nome, valor }. Enviar
+ *                   "[]" apaga a ficha; sem o campo, a ficha atual mantém-se.
  *               imagemDestaque:
  *                 type: string
  *                 format: binary
@@ -184,7 +195,7 @@ router.post(
  *       200:
  *         description: Produto atualizado
  *       400:
- *         description: Imagem inválida ou com mais de 2 MB, ou opções de configuração inválidas
+ *         description: Imagem inválida ou com mais de 2 MB, ou opções de configuração ou especificações inválidas
  *       404:
  *         description: Produto não encontrado
  */

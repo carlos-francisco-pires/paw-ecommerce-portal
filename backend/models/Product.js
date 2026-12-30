@@ -16,6 +16,28 @@ const opcaoConfiguracaoSchema = new mongoose.Schema(
   { _id: false }
 );
 
+// One row of the "Ficha técnica" table on the product page (e.g. Processador:
+// AMD Ryzen 7). Optional: products without specs simply hide the table.
+const especificacaoSchema = new mongoose.Schema(
+  {
+    nome: {
+      type: String,
+      required: true,
+      trim: true,
+      maxlength: [60, "O nome de uma especificação tem no máximo 60 caracteres"],
+    },
+    valor: {
+      type: String,
+      required: true,
+      trim: true,
+      maxlength: [200, "O valor de uma especificação tem no máximo 200 caracteres"],
+    },
+  },
+  { _id: false }
+);
+
+const MAXIMO_ESPECIFICACOES = 40;
+
 const productSchema = new mongoose.Schema(
   {
     ean: { type: String, required: true, unique: true },
@@ -32,6 +54,14 @@ const productSchema = new mongoose.Schema(
     imagensAdicionais: [{ type: String }],
     configuravel: { type: Boolean, default: false },
     opcoesConfiguracao: [opcaoConfiguracaoSchema],
+    especificacoes: {
+      type: [especificacaoSchema],
+      default: [],
+      validate: {
+        validator: (lista) => lista.length <= MAXIMO_ESPECIFICACOES,
+        message: `Um produto tem no máximo ${MAXIMO_ESPECIFICACOES} especificações`,
+      },
+    },
   },
   { timestamps: true }
 );
