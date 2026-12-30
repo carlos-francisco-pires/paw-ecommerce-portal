@@ -53,25 +53,31 @@
         <h1>{{ p.nome }}</h1>
         <p class="ean">EAN {{ p.ean }}</p>
 
-        <p class="preco">{{ precoFinal() | currency }}</p>
-        <p class="preco-nota">IVA incluído.</p>
+        <!-- Read out when an option changes the price -->
+        <div aria-live="polite">
+          <p class="preco">{{ precoFinal() | currency }}</p>
+          <p class="preco-nota">{{ notaPreco() }}</p>
+        </div>
 
-        @if (p.configuravel) {
-          @for (opcao of p.opcoesConfiguracao; track opcao.nome) {
-            <mat-form-field appearance="outline" class="opcao">
-              <mat-label>{{ opcao.nome }}</mat-label>
-              <mat-select (selectionChange)="aoEscolherOpcao(opcao.nome, $event.value)">
-                @for (valor of opcao.valores; track valor.nome) {
-                  <mat-option [value]="valor.nome">
-                    {{ valor.nome }}
-                    @if (valor.precoExtra) {
-                      (+{{ valor.precoExtra | currency }})
-                    }
-                  </mat-option>
-                }
-              </mat-select>
-            </mat-form-field>
-          }
+        @for (opcao of opcoes(); track opcao.nome) {
+          <div class="opcao">
+            <span class="opcao-nome" [id]="'opcao-' + $index">{{ opcao.nome }}</span>
+            <mat-radio-group
+              class="opcao-cartoes"
+              [attr.aria-labelledby]="'opcao-' + $index"
+              [value]="escolha()[opcao.nome]"
+              (change)="aoEscolherOpcao(opcao.nome, $event.value)"
+            >
+              @for (valor of opcao.valores; track valor.nome) {
+                <mat-radio-button class="cartao" [value]="valor.nome">
+                  <span class="cartao-valor">{{ valor.nome }}</span>
+                  <span class="cartao-extra">
+                    {{ valor.precoExtra ? '+' + (valor.precoExtra | currency) : 'Incluído' }}
+                  </span>
+                </mat-radio-button>
+              }
+            </mat-radio-group>
+          </div>
         }
 
         <p class="stock" [attr.data-stock]="stock().tipo">

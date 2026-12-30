@@ -1,4 +1,26 @@
-import { limitarQuantidade, stockDetalhe } from './product-page';
+import { ProductOption } from '../models';
+import {
+  configuracaoDoCarrinho,
+  escolhaInicial,
+  limitarQuantidade,
+  notaPreco,
+  precoComOpcoes,
+  stockDetalhe,
+} from './product-page';
+
+const OPCOES: ProductOption[] = [
+  {
+    nome: 'Memória RAM',
+    valores: [
+      { nome: '16 GB', precoExtra: 0 },
+      { nome: '32 GB', precoExtra: 120 },
+    ],
+  },
+  {
+    nome: 'Armazenamento',
+    valores: [{ nome: '512 GB SSD' }, { nome: '1 TB SSD', precoExtra: 90 }],
+  },
+];
 
 describe('product page', () => {
   describe('limitarQuantidade', () => {
@@ -40,6 +62,41 @@ describe('product page', () => {
     it('says "Esgotado" at 0 or an invalid value', () => {
       expect(stockDetalhe(0).tipo).toBe('esgotado');
       expect(stockDetalhe(Number.NaN).texto).toBe('Esgotado');
+    });
+  });
+
+  describe('options', () => {
+    it('start on the first value of each option', () => {
+      expect(escolhaInicial(OPCOES)).toEqual({ 'Memória RAM': '16 GB', Armazenamento: '512 GB SSD' });
+      expect(escolhaInicial([{ nome: 'Vazia', valores: [] }])).toEqual({});
+      expect(escolhaInicial(undefined)).toEqual({});
+    });
+
+    it('add the extra cost of the chosen values to the price', () => {
+      const inicial = escolhaInicial(OPCOES);
+      expect(precoComOpcoes(749.99, OPCOES, inicial)).toBe(749.99);
+      expect(precoComOpcoes(749.99, OPCOES, { ...inicial, 'Memória RAM': '32 GB' })).toBe(869.99);
+      expect(
+        precoComOpcoes(749.99, OPCOES, { 'Memória RAM': '32 GB', Armazenamento: '1 TB SSD' }),
+      ).toBe(959.99);
+    });
+
+    it('ignore values that are not in the product', () => {
+      expect(precoComOpcoes(100, OPCOES, { 'Memória RAM': '64 GB' })).toBe(100);
+    });
+
+    it('say in the note which configuration the price is for', () => {
+      expect(notaPreco(OPCOES, { 'Memória RAM': '32 GB', Armazenamento: '512 GB SSD' })).toBe(
+        'IVA incluído. Preço com Memória RAM: 32 GB, Armazenamento: 512 GB SSD.',
+      );
+      expect(notaPreco([], {})).toBe('IVA incluído.');
+    });
+
+    it('send the chosen configuration to the cart in the order of the options', () => {
+      expect(configuracaoDoCarrinho(OPCOES, { Armazenamento: '1 TB SSD', 'Memória RAM': '16 GB' })).toEqual([
+        { nome: 'Memória RAM', valorEscolhido: '16 GB' },
+        { nome: 'Armazenamento', valorEscolhido: '1 TB SSD' },
+      ]);
     });
   });
 });

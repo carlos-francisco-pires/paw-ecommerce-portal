@@ -2,7 +2,15 @@ import { Component, OnInit, computed, inject, signal } from '@angular/core';
 import { ActivatedRoute, Router } from '@angular/router';
 import { ProductService } from '../product';
 import { CartService, mensagemLimiteStock } from '../cart';
-import { limitarQuantidade, stockDetalhe } from '../product-page';
+import {
+  EscolhaOpcoes,
+  configuracaoDoCarrinho,
+  escolhaInicial,
+  limitarQuantidade,
+  notaPreco,
+  precoComOpcoes,
+  stockDetalhe,
+} from '../product-page';
 import { NotificationService } from '../../core/notification.service';
 import { Product } from '../../models';
 
@@ -29,8 +37,20 @@ export class ProductDetail implements OnInit {
   readonly imagemAtual = signal('');
   readonly quantidade = signal(1);
 
-  configuracaoEscolhida: { [nomeOpcao: string]: string } = {};
-  readonly precoFinal = signal(0);
+  /** Chosen value of each option; starts on the first value of each one. */
+  readonly escolha = signal<EscolhaOpcoes>({});
+
+  /** Options shown as cards (only for configurable products). */
+  readonly opcoes = computed(() => {
+    const produto = this.produto();
+    return produto?.configuravel ? (produto.opcoesConfiguracao ?? []) : [];
+  });
+
+  /** Price and note follow the chosen options at once. */
+  readonly precoFinal = computed(() =>
+    precoComOpcoes(this.produto()?.preco ?? 0, this.opcoes(), this.escolha()),
+  );
+  readonly notaPreco = computed(() => notaPreco(this.opcoes(), this.escolha()));
 
   /** Main image first, then the extra ones (each shown once). */
   readonly imagens = computed(() => {
@@ -57,7 +77,7 @@ export class ProductDetail implements OnInit {
       next: (resposta) => {
         this.produto.set(resposta);
         this.imagemAtual.set(this.imagens()[0] ?? '');
-        this.precoFinal.set(resposta.preco);
+        this.escolha.set(escolhaInicial(this.opcoes()));
         this.carregando.set(false);
       },
       error: (err) => {
@@ -77,31 +97,7 @@ export class ProductDetail implements OnInit {
   }
 
   aoEscolherOpcao(nomeOpcao: string, valorEscolhido: string) {
-    this.configuracaoEscolhida[nomeOpcao] = valorEscolhido;
-
-    this.recalcularPreco();
-  }
-
-  recalcularPreco() {
-    const produto = this.produto();
-    if (!produto) {
-      return;
-    }
-    let preco = produto.preco;
-
-    for (const opcao of produto.opcoesConfiguracao ?? []) {
-      const valorEscolhido = this.configuracaoEscolhida[opcao.nome];
-
-      if (valorEscolhido) {
-        const valor = opcao.valores.find((v) => v.nome === valorEscolhido);
-
-        if (valor) {
-          preco += valor.precoExtra ?? 0;
-        }
-      }
-    }
-
-    this.precoFinal.set(preco);
+    this.escolha.update((atual) => ({ ...atual, [nomeOpcao]: valorEscolhido }));
   }
 
   adicionarAoCarrinho() {
@@ -110,17 +106,12 @@ export class ProductDetail implements OnInit {
       return;
     }
 
-    const configuracaoParaEnviar = Object.keys(this.configuracaoEscolhida).map((nomeOpcao) => ({
-      nome: nomeOpcao,
-      valorEscolhido: this.configuracaoEscolhida[nomeOpcao],
-    }));
-
     const adicionou = this.cart.adicionar({
       produtoId: produto._id,
       nome: produto.nome,
       preco: this.precoFinal(),
       quantidade: this.quantidade(),
-      configuracaoEscolhida: configuracaoParaEnviar,
+      configuracaoEscolhida: configuracaoDoCarrinho(this.opcoes(), this.escolha()),
       stock: produto.stock,
     });
 

@@ -131,8 +131,90 @@
   color: var(--muted);
 }
 
+/* Options as selectable cards (mat-radio-group): the radio circle is only
+   visually hidden, so arrows, Tab and screen readers still work */
+
 .opcao {
-  width: 100%;
+  margin-bottom: var(--space-4);
+}
+
+.opcao-nome {
+  display: block;
+  margin-bottom: var(--space-2);
+  font-size: var(--text-sm);
+  font-weight: var(--weight-label);
+}
+
+.opcao-cartoes {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(140px, 1fr));
+  gap: var(--space-2);
+}
+
+.cartao {
+  position: relative;
+  display: block;
+  background: var(--surface);
+  border: 1px solid var(--rule);
+  border-radius: var(--radius-control);
+  transition:
+    border-color var(--duration),
+    background-color var(--duration);
+}
+
+.cartao:hover {
+  border-color: var(--field);
+}
+
+.cartao.mat-mdc-radio-checked {
+  border-color: var(--primary);
+  box-shadow: inset 0 0 0 1px var(--primary);
+}
+
+.cartao.cdk-keyboard-focused {
+  outline: 2px solid var(--primary);
+  outline-offset: 2px;
+}
+
+.cartao ::ng-deep .mdc-form-field {
+  display: block;
+}
+
+.cartao ::ng-deep .mdc-radio {
+  position: absolute;
+  width: 1px;
+  height: 1px;
+  padding: 0;
+  overflow: hidden;
+  opacity: 0;
+}
+
+/* The whole card is the clickable label */
+.cartao ::ng-deep .mdc-label {
+  display: flex;
+  flex-direction: column;
+  justify-content: center;
+  gap: 2px;
+  min-height: var(--touch-target);
+  padding: var(--space-3);
+  cursor: pointer;
+  box-sizing: border-box;
+}
+
+.cartao-valor,
+.cartao-extra {
+  display: block;
+}
+
+.cartao-valor {
+  font-size: var(--text-sm);
+  font-weight: var(--weight-label);
+  color: var(--ink);
+}
+
+.cartao-extra {
+  font-size: var(--text-xs);
+  color: var(--muted);
 }
 
 .stock {
