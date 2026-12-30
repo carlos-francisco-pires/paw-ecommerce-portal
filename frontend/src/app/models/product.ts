@@ -11,6 +11,12 @@ export interface ProductOption {
   valores: ProductOptionValue[];
 }
 
+// One row of the "Ficha técnica" table (e.g. Processador: 8 núcleos)
+export interface ProductSpec {
+  nome: string;
+  valor: string;
+}
+
 export interface Product extends MongoDocument {
   ean: string;
   nome: string;
@@ -23,6 +29,7 @@ export interface Product extends MongoDocument {
   imagensAdicionais?: string[];
   configuravel?: boolean;
   opcoesConfiguracao?: ProductOption[];
+  especificacoes?: ProductSpec[];
 }
 
 // One page of GET /api/products

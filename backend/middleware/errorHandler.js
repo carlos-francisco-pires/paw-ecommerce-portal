@@ -13,9 +13,10 @@ const { TAMANHO_MAXIMO_MB } = require("./upload");
 
 const MENSAGEM_ERRO_INTERNO = "Erro interno do servidor";
 
-// Readable Portuguese message for one failed field of a ValidationError
-function mensagemDoCampo(erro) {
-  const campo = erro.path;
+// Readable Portuguese message for one failed field of a ValidationError.
+// "campo" is the full path (e.g. especificacoes.0.valor): inside a list of
+// subdocuments erro.path is only the last part, which does not say which row.
+function mensagemDoCampo(erro, campo) {
   switch (erro.kind) {
     case "required":
       return `O campo ${campo} é obrigatório`;
@@ -35,9 +36,9 @@ function mensagemDoCampo(erro) {
 }
 
 function respostaValidacao(err) {
-  const erros = Object.values(err.errors).map((erro) => ({
-    campo: erro.path,
-    mensagem: mensagemDoCampo(erro),
+  const erros = Object.entries(err.errors).map(([campo, erro]) => ({
+    campo,
+    mensagem: mensagemDoCampo(erro, campo),
   }));
   return {
     message: `Dados inválidos: ${erros.map((e) => e.mensagem).join("; ")}`,

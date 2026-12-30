@@ -41,6 +41,8 @@ const METODOS_ENTREGA = [
   { nome: "transportadora", custo: 6.99, ativo: true },
 ];
 
+// Products with "especificacoes" show the "Ficha técnica" table on their page;
+// the headset and the webcam have none, so the table stays hidden there.
 const PRODUTOS = [
   {
     ean: "5600000000011",
@@ -55,6 +57,17 @@ const PRODUTOS = [
       { nome: "Memória RAM", valores: [{ nome: "16 GB", precoExtra: 0 }, { nome: "32 GB", precoExtra: 120 }] },
       { nome: "Armazenamento", valores: [{ nome: "512 GB SSD", precoExtra: 0 }, { nome: "1 TB SSD", precoExtra: 90 }] },
     ],
+    especificacoes: [
+      { nome: "Processador", valor: "8 núcleos, até 4,5 GHz" },
+      { nome: "Memória RAM", valor: "16 GB DDR5 (até 32 GB)" },
+      { nome: "Armazenamento", valor: "SSD NVMe 512 GB (até 1 TB)" },
+      { nome: "Ecrã", valor: '14", 2240 × 1400, IPS, 300 nits' },
+      { nome: "Gráfica", valor: "Integrada" },
+      { nome: "Ligações", valor: "2 × USB-C, 2 × USB-A, HDMI 1.4, leitor de cartões" },
+      { nome: "Bateria", valor: "57 Wh, até 10 horas" },
+      { nome: "Peso", valor: "1,46 kg" },
+      { nome: "Teclado", valor: "Português, retroiluminado" },
+    ],
   },
   {
     ean: "5600000000028",
@@ -68,6 +81,16 @@ const PRODUTOS = [
     opcoesConfiguracao: [
       { nome: "Placa gráfica", valores: [{ nome: "RTX 4060", precoExtra: 0 }, { nome: "RTX 4070", precoExtra: 250 }] },
     ],
+    especificacoes: [
+      { nome: "Processador", valor: "14 núcleos, até 5,0 GHz" },
+      { nome: "Memória RAM", valor: "32 GB DDR5" },
+      { nome: "Armazenamento", valor: "SSD NVMe 1 TB" },
+      { nome: "Ecrã", valor: '16", 2560 × 1600, 165 Hz' },
+      { nome: "Gráfica", valor: "RTX 4060 8 GB (ou RTX 4070)" },
+      { nome: "Ligações", valor: "USB-C com Thunderbolt 4, 3 × USB-A, HDMI 2.1, RJ45" },
+      { nome: "Bateria", valor: "90 Wh" },
+      { nome: "Peso", valor: "2,4 kg" },
+    ],
   },
   {
     ean: "5600000000035",
@@ -77,6 +100,13 @@ const PRODUTOS = [
     categoria: "Portáteis",
     preco: 549.9,
     stock: 0,
+    especificacoes: [
+      { nome: "Processador", valor: "6 núcleos, até 4,4 GHz" },
+      { nome: "Memória RAM", valor: "8 GB DDR4" },
+      { nome: "Armazenamento", valor: "SSD 256 GB" },
+      { nome: "Ecrã", valor: '15,6", 1920 × 1080, IPS' },
+      { nome: "Peso", valor: "1,7 kg" },
+    ],
   },
   {
     ean: "5600000000042",
@@ -86,6 +116,12 @@ const PRODUTOS = [
     categoria: "Componentes",
     preco: 289.9,
     stock: 15,
+    especificacoes: [
+      { nome: "Núcleos / threads", valor: "8 / 16" },
+      { nome: "Frequência", valor: "3,8 GHz (até 5,1 GHz)" },
+      { nome: "Socket", valor: "AM5" },
+      { nome: "TDP", valor: "65 W" },
+    ],
   },
   {
     ean: "5600000000059",
@@ -95,6 +131,12 @@ const PRODUTOS = [
     categoria: "Componentes",
     preco: 329.0,
     stock: 6,
+    especificacoes: [
+      { nome: "Memória", valor: "8 GB GDDR6" },
+      { nome: "Saídas", valor: "3 × DisplayPort 1.4, 1 × HDMI 2.1" },
+      { nome: "Consumo", valor: "160 W" },
+      { nome: "Comprimento", valor: "240 mm" },
+    ],
   },
   {
     ean: "5600000000066",
@@ -108,6 +150,12 @@ const PRODUTOS = [
     opcoesConfiguracao: [
       { nome: "Capacidade", valores: [{ nome: "1 TB", precoExtra: 0 }, { nome: "2 TB", precoExtra: 70 }] },
     ],
+    especificacoes: [
+      { nome: "Formato", valor: "M.2 2280" },
+      { nome: "Interface", valor: "PCIe 4.0 x4 NVMe" },
+      { nome: "Leitura sequencial", valor: "até 7000 MB/s" },
+      { nome: "Escrita sequencial", valor: "até 6000 MB/s" },
+    ],
   },
   {
     ean: "5600000000073",
@@ -117,6 +165,12 @@ const PRODUTOS = [
     categoria: "Componentes",
     preco: 119.9,
     stock: 0,
+    especificacoes: [
+      { nome: "Capacidade", valor: "32 GB (2 × 16 GB)" },
+      { nome: "Tipo", valor: "DDR5" },
+      { nome: "Frequência", valor: "6000 MHz" },
+      { nome: "Latência", valor: "CL30" },
+    ],
   },
   {
     ean: "5600000000080",
@@ -130,6 +184,12 @@ const PRODUTOS = [
     opcoesConfiguracao: [
       { nome: "Switches", valores: [{ nome: "Red (lineares)", precoExtra: 0 }, { nome: "Brown (táteis)", precoExtra: 5 }] },
     ],
+    especificacoes: [
+      { nome: "Layout", valor: "Português (PT)" },
+      { nome: "Switches", valor: "Red (lineares) ou Brown (táteis)" },
+      { nome: "Iluminação", valor: "RGB por tecla" },
+      { nome: "Ligação", valor: "USB-C, cabo amovível" },
+    ],
   },
   {
     ean: "5600000000097",
@@ -139,6 +199,12 @@ const PRODUTOS = [
     categoria: "Periféricos",
     preco: 49.9,
     stock: 30,
+    especificacoes: [
+      { nome: "Sensor", valor: "Ótico, até 26 000 DPI" },
+      { nome: "Ligação", valor: "Sem fios 2,4 GHz e Bluetooth" },
+      { nome: "Bateria", valor: "até 70 horas" },
+      { nome: "Peso", valor: "63 g" },
+    ],
   },
   {
     ean: "5600000000103",
@@ -166,6 +232,12 @@ const PRODUTOS = [
     categoria: "Monitores",
     preco: 279.9,
     stock: 10,
+    especificacoes: [
+      { nome: "Tamanho", valor: '27"' },
+      { nome: "Resolução", valor: "2560 × 1440 (QHD)" },
+      { nome: "Painel", valor: "IPS, 144 Hz, 1 ms" },
+      { nome: "Ligações", valor: "2 × HDMI 2.0, 1 × DisplayPort 1.4" },
+    ],
   },
   {
     ean: "5600000000134",
@@ -175,6 +247,12 @@ const PRODUTOS = [
     categoria: "Monitores",
     preco: 449.0,
     stock: 3,
+    especificacoes: [
+      { nome: "Tamanho", valor: '34", curvo 1500R' },
+      { nome: "Resolução", valor: "3440 × 1440" },
+      { nome: "Painel", valor: "VA, 100 Hz" },
+      { nome: "Ligações", valor: "2 × HDMI 2.0, 1 × DisplayPort 1.4, USB-C 65 W" },
+    ],
   },
 ];
 
@@ -254,10 +332,11 @@ async function main() {
 
   const semStock = produtos.filter((p) => p.stock === 0).length;
   const configuraveis = produtos.filter((p) => p.configuravel).length;
+  const comFicha = produtos.filter((p) => p.especificacoes.length > 0).length;
 
   console.log("\nDados de demonstração carregados:");
   console.log(`  Categorias:         ${categorias.length}`);
-  console.log(`  Produtos:           ${produtos.length} (${configuraveis} configuráveis, ${semStock} sem stock)`);
+  console.log(`  Produtos:           ${produtos.length} (${configuraveis} configuráveis, ${semStock} sem stock, ${comFicha} com ficha técnica)`);
   console.log(`  Métodos de entrega: ${metodos.length}`);
   console.log(`  Loja:               ${LOJA.nome}`);
   console.log("\nContas de demonstração (só para dados de demo):");

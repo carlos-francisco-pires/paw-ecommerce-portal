@@ -1,10 +1,26 @@
-import { Component, OnInit, signal } from '@angular/core';
-import { ActivatedRoute } from '@angular/router';
+import { Component, OnInit, computed, inject, signal } from '@angular/core';
+import { ActivatedRoute, Router } from '@angular/router';
 import { ProductService } from '../product';
+import { DeliveryService } from '../delivery';
 import { CartService, mensagemLimiteStock } from '../cart';
+import {
+  EscolhaOpcoes,
+  LinhaEntrega,
+  configuracaoDoCarrinho,
+  escolhaInicial,
+  limitarQuantidade,
+  linhasEntrega,
+  notaPreco,
+  precoComOpcoes,
+  stockDetalhe,
+} from '../product-page';
 import { NotificationService } from '../../core/notification.service';
 import { Product } from '../../models';
 
+/**
+ * Product page (docs/design/02-product.png): the gallery on the left and the
+ * decision on the right (price, options, stock, quantity and add to cart).
+ */
 @Component({
   selector: 'app-product-detail',
   standalone: false,
@@ -12,105 +28,118 @@ import { Product } from '../../models';
   templateUrl: './product-detail.html',
 })
 export class ProductDetail implements OnInit {
+  private readonly route = inject(ActivatedRoute);
+  private readonly router = inject(Router);
+  private readonly product = inject(ProductService);
+  private readonly delivery = inject(DeliveryService);
+  private readonly cart = inject(CartService);
+  private readonly notification = inject(NotificationService);
+
   readonly produto = signal<Product | null>(null);
   readonly carregando = signal(true);
-  readonly adicionado = signal(false);
 
   readonly imagemAtual = signal('');
+  readonly quantidade = signal(1);
+  readonly entregas = signal<LinhaEntrega[]>([]);
 
-  configuracaoEscolhida: { [nomeOpcao: string]: string } = {};
-  readonly precoFinal = signal(0);
+  /** Chosen value of each option; starts on the first value of each one. */
+  readonly escolha = signal<EscolhaOpcoes>({});
 
-  constructor(
-    private route: ActivatedRoute,
-    private product: ProductService,
-    private cart: CartService,
-    private notification: NotificationService,
-  ) {}
+  /** Options shown as cards (only for configurable products). */
+  readonly opcoes = computed(() => {
+    const produto = this.produto();
+    return produto?.configuravel ? (produto.opcoesConfiguracao ?? []) : [];
+  });
+
+  /** Price and note follow the chosen options at once. */
+  readonly precoFinal = computed(() =>
+    precoComOpcoes(this.produto()?.preco ?? 0, this.opcoes(), this.escolha()),
+  );
+  readonly notaPreco = computed(() => notaPreco(this.opcoes(), this.escolha()));
+
+  /** Main image first, then the extra ones (each shown once). */
+  readonly imagens = computed(() => {
+    const produto = this.produto();
+    if (!produto) {
+      return [];
+    }
+    const todas = [produto.imagemDestaque, ...(produto.imagensAdicionais ?? [])];
+    return [...new Set(todas.filter((imagem): imagem is string => !!imagem))];
+  });
+
+  /** "Ficha técnica" rows; the section is hidden when there are none. */
+  readonly especificacoes = computed(() => this.produto()?.especificacoes ?? []);
+
+  readonly stock = computed(() => stockDetalhe(this.produto()?.stock ?? 0));
+  readonly esgotado = computed(() => this.stock().tipo === 'esgotado');
 
   ngOnInit() {
+    this.delivery.listarMetodos().subscribe({
+      next: (metodos) => this.entregas.set(linhasEntrega(metodos)),
+      error: (err) => console.error('Erro ao carregar métodos de entrega', err),
+    });
+
     const id = this.route.snapshot.paramMap.get('id');
 
-    if (id) {
-      this.product.verUm(id).subscribe({
-        next: (resposta) => {
-          this.produto.set(resposta);
-
-          this.imagemAtual.set(resposta.imagemDestaque);
-
-          this.precoFinal.set(resposta.preco);
-
-          this.carregando.set(false);
-        },
-
-        error: (err) => {
-          console.error('Erro ao carregar produto', err);
-
-          this.carregando.set(false);
-        },
-      });
-    } else {
+    if (!id) {
       this.carregando.set(false);
+      return;
     }
+
+    this.product.verUm(id).subscribe({
+      next: (resposta) => {
+        this.produto.set(resposta);
+        this.imagemAtual.set(this.imagens()[0] ?? '');
+        this.escolha.set(escolhaInicial(this.opcoes()));
+        this.carregando.set(false);
+      },
+      error: (err) => {
+        console.error('Erro ao carregar produto', err);
+        this.carregando.set(false);
+      },
+    });
   }
 
   selecionarImagem(imagem: string) {
     this.imagemAtual.set(imagem);
   }
 
-  aoEscolherOpcao(nomeOpcao: string, valorEscolhido: string) {
-    this.configuracaoEscolhida[nomeOpcao] = valorEscolhido;
-
-    this.recalcularPreco();
+  /** Quantity stepper and field: always between 1 and the stock. */
+  mudarQuantidade(valor: number) {
+    this.quantidade.set(limitarQuantidade(valor, this.produto()?.stock ?? 0));
   }
 
-  recalcularPreco() {
-    let preco = this.produto().preco;
-
-    for (const opcao of this.produto().opcoesConfiguracao) {
-      const valorEscolhido = this.configuracaoEscolhida[opcao.nome];
-
-      if (valorEscolhido) {
-        const valor = opcao.valores.find((v) => v.nome === valorEscolhido);
-
-        if (valor) {
-          preco += valor.precoExtra;
-        }
-      }
-    }
-
-    this.precoFinal.set(preco);
+  aoEscolherOpcao(nomeOpcao: string, valorEscolhido: string) {
+    this.escolha.update((atual) => ({ ...atual, [nomeOpcao]: valorEscolhido }));
   }
 
   adicionarAoCarrinho() {
-    const configuracaoParaEnviar = Object.keys(this.configuracaoEscolhida).map((nomeOpcao) => ({
-      nome: nomeOpcao,
-      valorEscolhido: this.configuracaoEscolhida[nomeOpcao],
-    }));
-
-    const adicionou = this.cart.adicionar({
-      produtoId: this.produto()._id,
-
-      nome: this.produto().nome,
-
-      preco: this.precoFinal(),
-
-      quantidade: 1,
-
-      configuracaoEscolhida: configuracaoParaEnviar,
-
-      stock: this.produto().stock,
-    });
-
-    if (!adicionou) {
-      this.notification.error(mensagemLimiteStock(this.produto().nome, this.produto().stock));
+    const produto = this.produto();
+    if (!produto || this.esgotado()) {
       return;
     }
 
-    this.adicionado.set(true);
+    const adicionou = this.cart.adicionar({
+      produtoId: produto._id,
+      nome: produto.nome,
+      preco: this.precoFinal(),
+      quantidade: this.quantidade(),
+      configuracaoEscolhida: configuracaoDoCarrinho(this.opcoes(), this.escolha()),
+      stock: produto.stock,
+    });
 
-    setTimeout(() => {
-      this.adicionado.set(false);
-    }, 2000);
+    if (!adicionou) {
+      this.notification.error(mensagemLimiteStock(produto.nome, produto.stock));
+      return;
+    }
+
+    const quantidade = this.quantidade();
+    const texto =
+      quantidade === 1
+        ? `"${produto.nome}" adicionado ao carrinho`
+        : `${quantidade} × "${produto.nome}" adicionados ao carrinho`;
+    this.notification.successWithAction(texto, 'Ver carrinho', () =>
+      this.router.navigate(['/carrinho']),
+    );
   }
 }

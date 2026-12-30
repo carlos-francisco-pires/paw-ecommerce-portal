@@ -1,90 +1,171 @@
-<div class="detail-container">
-  <p *ngIf="carregando()">A carregar produto...</p>
-
-  <div *ngIf="!carregando() && !produto()">
+@if (carregando()) {
+  <p class="estado">A carregar produto...</p>
+} @else if (!produto()) {
+  <div class="estado">
     <p>Produto não encontrado.</p>
+    <a routerLink="/">Voltar ao catálogo</a>
   </div>
+} @else {
+  @let p = produto()!;
+  <div class="pagina">
+    <nav class="migalhas" aria-label="Caminho">
+      <a routerLink="/">Catálogo</a>
+      @if (p.categoria) {
+        <span aria-hidden="true">/</span>
+        <a routerLink="/" [queryParams]="{ categoria: p.categoria._id }">{{ p.categoria.nome }}</a>
+      }
+      <span aria-hidden="true">/</span>
+      <span aria-current="page">{{ p.nome }}</span>
+    </nav>
 
-  <mat-card *ngIf="!carregando() && produto()" class="detail-card">
-    <div class="produto-layout">
-      <!-- Galeria de imagens -->
-      <div class="galeria">
-        <div class="miniaturas">
-          <!-- Imagem principal -->
-          <img
-            *ngIf="produto().imagemDestaque"
-            [src]="produto().imagemDestaque | imageUrl"
-            [class.selecionada]="imagemAtual() === produto().imagemDestaque"
-            (click)="selecionarImagem(produto().imagemDestaque)"
-            alt="{{ produto().nome }}"
-          />
-
-          <!-- Imagens adicionais -->
-          <img
-            *ngFor="let imagem of produto().imagensAdicionais"
-            [src]="imagem | imageUrl"
-            [class.selecionada]="imagemAtual() === imagem"
-            (click)="selecionarImagem(imagem)"
-            alt="{{ produto().nome }}"
-          />
+    <div class="produto">
+      <!-- Gallery: the big image, then the thumbnails below it -->
+      <section class="galeria" aria-label="Imagens do produto">
+        <div class="imagem-principal">
+          @if (imagemAtual()) {
+            <img [src]="imagemAtual() | imageUrl" [alt]="p.nome" />
+          } @else {
+            <mat-icon aria-hidden="true">inventory_2</mat-icon>
+          }
         </div>
 
-        <!-- Imagem grande -->
-        <div class="imagem-principal" *ngIf="imagemAtual()">
-          <img [src]="imagemAtual() | imageUrl" alt="{{ produto().nome }}" />
+        @if (imagens().length > 1) {
+          <ul class="miniaturas">
+            @for (imagem of imagens(); track imagem; let i = $index) {
+              <li>
+                <button
+                  type="button"
+                  [class.selecionada]="imagemAtual() === imagem"
+                  [attr.aria-pressed]="imagemAtual() === imagem"
+                  [attr.aria-label]="'Ver imagem ' + (i + 1) + ' de ' + imagens().length"
+                  (click)="selecionarImagem(imagem)"
+                >
+                  <img [src]="imagem | imageUrl" alt="" />
+                </button>
+              </li>
+            }
+          </ul>
+        }
+      </section>
+
+      <!-- Decision panel -->
+      <section class="decisao" aria-label="Comprar">
+        <h1>{{ p.nome }}</h1>
+        <p class="ean">EAN {{ p.ean }}</p>
+
+        <!-- Read out when an option changes the price -->
+        <div aria-live="polite">
+          <p class="preco">{{ precoFinal() | currency }}</p>
+          <p class="preco-nota">{{ notaPreco() }}</p>
         </div>
-      </div>
 
-      <!-- Informação do produto -->
-      <div class="produto-info">
-        <div class="categoria">
-          {{ produto().categoria?.nome }}
-        </div>
+        @for (opcao of opcoes(); track opcao.nome) {
+          <div class="opcao">
+            <span class="opcao-nome" [id]="'opcao-' + $index">{{ opcao.nome }}</span>
+            <mat-radio-group
+              class="opcao-cartoes"
+              [attr.aria-labelledby]="'opcao-' + $index"
+              [value]="escolha()[opcao.nome]"
+              (change)="aoEscolherOpcao(opcao.nome, $event.value)"
+            >
+              @for (valor of opcao.valores; track valor.nome) {
+                <mat-radio-button class="cartao" [value]="valor.nome">
+                  <span class="cartao-valor">{{ valor.nome }}</span>
+                  <span class="cartao-extra">
+                    {{ valor.precoExtra ? '+' + (valor.precoExtra | currency) : 'Incluído' }}
+                  </span>
+                </mat-radio-button>
+              }
+            </mat-radio-group>
+          </div>
+        }
 
-        <h1>{{ produto().nome }}</h1>
-
-        <p class="descricao">
-          {{ produto().descricao }}
+        <p class="stock" [attr.data-stock]="stock().tipo">
+          <mat-icon aria-hidden="true">{{ esgotado() ? 'block' : 'check' }}</mat-icon>
+          {{ stock().texto }}
         </p>
 
-        <div class="separador"></div>
-
-        <div class="config-section" *ngIf="produto().configuravel">
-          <h3>Configura o teu produto</h3>
-
-          <div *ngFor="let opcao of produto().opcoesConfiguracao" class="opcao-linha">
-            <mat-form-field appearance="outline" class="full-width">
-              <mat-label>{{ opcao.nome }}</mat-label>
-              <mat-select (selectionChange)="aoEscolherOpcao(opcao.nome, $event.value)">
-                <mat-option *ngFor="let valor of opcao.valores" [value]="valor.nome">
-                  {{ valor.nome }}
-                  <span *ngIf="valor.precoExtra > 0"> (+{{ valor.precoExtra | currency }})</span>
-                </mat-option>
-              </mat-select>
-            </mat-form-field>
+        <div class="compra">
+          <div class="quantidade" role="group" aria-label="Quantidade">
+            <button
+              type="button"
+              aria-label="Menos uma unidade"
+              [disabled]="esgotado() || quantidade() <= 1"
+              (click)="mudarQuantidade(quantidade() - 1)"
+            >
+              <mat-icon aria-hidden="true">remove</mat-icon>
+            </button>
+            <input
+              type="number"
+              inputmode="numeric"
+              min="1"
+              [max]="p.stock"
+              aria-label="Quantidade"
+              [disabled]="esgotado()"
+              [value]="quantidade()"
+              (change)="mudarQuantidade(+$any($event.target).value); $any($event.target).value = quantidade()"
+            />
+            <button
+              type="button"
+              aria-label="Mais uma unidade"
+              [disabled]="esgotado() || quantidade() >= p.stock"
+              (click)="mudarQuantidade(quantidade() + 1)"
+            >
+              <mat-icon aria-hidden="true">add</mat-icon>
+            </button>
           </div>
+
+          <button
+            mat-flat-button
+            class="botao-carrinho"
+            [disabled]="esgotado()"
+            (click)="adicionarAoCarrinho()"
+          >
+            {{ esgotado() ? 'Sem stock' : 'Adicionar ao carrinho' }}
+          </button>
         </div>
 
-        <p class="preco">{{ precoFinal() | currency }}</p>
+        @if (entregas().length > 0) {
+          <section class="entrega" aria-labelledby="entrega-titulo">
+            <h2 id="entrega-titulo">Entrega</h2>
+            <ul>
+              @for (entrega of entregas(); track entrega.texto) {
+                <li>
+                  <span>{{ entrega.texto }}</span>
+                  <strong>{{ entrega.custo === 0 ? 'Grátis' : (entrega.custo | currency) }}</strong>
+                </li>
+              }
+            </ul>
+          </section>
+        }
 
-        <p class="stock" *ngIf="produto().stock > 0">● Em stock — {{ produto().stock }} unidades</p>
+        <p class="regras">
+          Podes cancelar até 10 minutos depois de a loja confirmar a encomenda.
+          @if (p.categoria) {
+            <a routerLink="/" [queryParams]="{ categoria: p.categoria._id }">
+              Comparar com outros {{ p.categoria.nome | lowercase }}
+            </a>
+          }
+        </p>
 
-        <p class="stock sem-stock" *ngIf="produto().stock === 0">● Sem stock disponível</p>
-
-        <button
-          mat-raised-button
-          color="primary"
-          class="botao-carrinho"
-          [disabled]="produto().stock === 0"
-          (click)="adicionarAoCarrinho()"
-        >
-          Adicionar ao carrinho
-        </button>
-
-        <p *ngIf="adicionado()" class="sucesso">✓ Produto adicionado ao carrinho!</p>
-
-        <p class="ean">EAN: {{ produto().ean }}</p>
-      </div>
+        <p class="descricao">{{ p.descricao }}</p>
+      </section>
     </div>
-  </mat-card>
-</div>
+
+    @if (especificacoes().length > 0) {
+      <section class="ficha" aria-labelledby="ficha-titulo">
+        <h2 id="ficha-titulo">Ficha técnica</h2>
+        <table>
+          <tbody>
+            @for (especificacao of especificacoes(); track $index) {
+              <tr>
+                <th scope="row">{{ especificacao.nome }}</th>
+                <td>{{ especificacao.valor }}</td>
+              </tr>
+            }
+          </tbody>
+        </table>
+      </section>
+    }
+  </div>
+}

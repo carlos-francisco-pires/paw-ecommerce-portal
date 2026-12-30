@@ -8,6 +8,31 @@ function escapeRegex(texto) {
   return texto.replace(/[.*+?^${}()|[\]\\]/g, "\\$&");
 }
 
+// multipart/form-data sends every field as text, so lists such as the
+// configuration options and the specifications arrive as JSON strings.
+// Returns false when the text is not a JSON list (the caller answers 400).
+const MENSAGEM_LISTA_INVALIDA = {
+  opcoesConfiguracao: "Opções de configuração inválidas",
+  especificacoes: "Especificações inválidas",
+};
+
+function lerListasJson(dados) {
+  for (const campo of Object.keys(MENSAGEM_LISTA_INVALIDA)) {
+    if (typeof dados[campo] !== "string") continue;
+    try {
+      dados[campo] = JSON.parse(dados[campo]);
+    } catch {
+      return MENSAGEM_LISTA_INVALIDA[campo];
+    }
+  }
+  for (const campo of Object.keys(MENSAGEM_LISTA_INVALIDA)) {
+    if (dados[campo] !== undefined && !Array.isArray(dados[campo])) {
+      return MENSAGEM_LISTA_INVALIDA[campo];
+    }
+  }
+  return null;
+}
+
 exports.listarProdutos = async (req, res, next) => {
   try {
     const { search, categoria, sort, page = 1, limit = 12 } = req.query;
@@ -72,15 +97,10 @@ exports.criarProduto = async (req, res, next) => {
         (f) => `/uploads/${f.filename}`
       );
     }
-    if (dados.opcoesConfiguracao) {
-      try {
-        dados.opcoesConfiguracao = JSON.parse(dados.opcoesConfiguracao);
-      } catch {
-        await apagarFicheiros(novosFicheiros);
-        return res
-          .status(400)
-          .json({ message: "Opções de configuração inválidas" });
-      }
+    const erroLista = lerListasJson(dados);
+    if (erroLista) {
+      await apagarFicheiros(novosFicheiros);
+      return res.status(400).json({ message: erroLista });
     }
     if (dados.configuravel !== undefined) {
       dados.configuravel = dados.configuravel === "true";
@@ -100,16 +120,10 @@ exports.atualizarProduto = async (req, res, next) => {
   try {
     const dados = { ...req.body };
 
-    // multipart/form-data sends every field as text
-    if (typeof dados.opcoesConfiguracao === "string") {
-      try {
-        dados.opcoesConfiguracao = JSON.parse(dados.opcoesConfiguracao);
-      } catch {
-        await apagarFicheiros(novosFicheiros);
-        return res
-          .status(400)
-          .json({ message: "Opções de configuração inválidas" });
-      }
+    const erroLista = lerListasJson(dados);
+    if (erroLista) {
+      await apagarFicheiros(novosFicheiros);
+      return res.status(400).json({ message: erroLista });
     }
     if (typeof dados.configuravel === "string") {
       dados.configuravel = dados.configuravel === "true";

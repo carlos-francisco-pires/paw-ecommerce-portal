@@ -1,291 +1,421 @@
-.detail-container {
-  min-height: calc(100vh - 64px);
-  padding: 40px;
-  background: var(--paper);
-}
+/* Product page (docs/design/02-product.png). Values come from the design
+   tokens in styles.css. */
 
-.detail-container>p {
+.estado {
+  margin: var(--space-6) auto;
   text-align: center;
-  margin-top: 60px;
   color: var(--muted);
 }
 
+.estado a {
+  color: var(--primary);
+}
 
-/* Card principal */
-
-.detail-card {
-  max-width: 1100px;
+.pagina {
+  max-width: 1200px;
   margin: 0 auto;
-
-  border-radius: 10px;
-  border: 1px solid var(--rule);
-  background: var(--paper);
-
-  box-shadow: none;
+  padding: var(--space-5) var(--space-6) var(--space-6);
+  color: var(--ink);
 }
 
+/* Breadcrumb */
 
-/* Layout */
+.migalhas {
+  display: flex;
+  flex-wrap: wrap;
+  gap: var(--space-1);
+  margin-bottom: var(--space-4);
+  font-size: var(--text-xs);
+  color: var(--muted);
+}
 
-.produto-layout {
+.migalhas a {
+  color: var(--primary);
+}
+
+/* Two columns: gallery and decision */
+
+.produto {
   display: grid;
-  grid-template-columns: 55% 45%;
-  min-height: 520px;
+  grid-template-columns: minmax(0, 1fr) minmax(0, 1fr);
+  gap: var(--space-6);
+  align-items: start;
 }
 
-
-/* =========================
-   GALERIA
-   ========================= */
-
-.galeria {
-  display: flex;
-  gap: 20px;
-  padding: 30px;
-
-  border-right: 1px solid var(--rule);
-}
-
-
-/* Miniaturas */
-
-.miniaturas {
-  width: 75px;
-
-  display: flex;
-  flex-direction: column;
-  gap: 12px;
-}
-
-.miniaturas img {
-  width: 68px;
-  height: 68px;
-
-  object-fit: contain;
-
-  padding: 5px;
-
-  border: 1px solid var(--rule);
-  border-radius: 6px;
-
-  background: var(--paper);
-
-  cursor: pointer;
-
-  transition: border-color 0.15s ease,
-    box-shadow 0.15s ease;
-}
-
-.miniaturas img:hover {
-  border-color: var(--field);
-}
-
-.miniaturas img.selecionada {
-  border: 2px solid var(--primary);
-}
-
-
-/* Imagem principal */
+/* Gallery */
 
 .imagem-principal {
-  flex: 1;
-
+  aspect-ratio: 4 / 3;
   display: flex;
   align-items: center;
   justify-content: center;
-
-  min-width: 0;
+  background: var(--surface);
+  border: 1px solid var(--rule);
+  border-radius: var(--radius-panel);
+  overflow: hidden;
 }
 
 .imagem-principal img {
   width: 100%;
-  max-width: 430px;
-  height: 400px;
+  height: 100%;
+  object-fit: contain;
+  padding: var(--space-5);
+  box-sizing: border-box;
+}
 
+.imagem-principal mat-icon {
+  width: 64px;
+  height: 64px;
+  font-size: 64px;
+  color: var(--field);
+}
+
+.miniaturas {
+  display: flex;
+  gap: var(--space-3);
+  margin: var(--space-3) 0 0;
+  padding: 0;
+  list-style: none;
+}
+
+.miniaturas button {
+  width: 64px;
+  height: 52px;
+  padding: var(--space-1);
+  background: var(--surface);
+  border: 1px solid var(--rule);
+  border-radius: var(--radius-control);
+  cursor: pointer;
+  transition: border-color var(--duration);
+}
+
+.miniaturas button:hover {
+  border-color: var(--field);
+}
+
+.miniaturas button.selecionada {
+  border: 2px solid var(--primary);
+}
+
+.miniaturas img {
+  width: 100%;
+  height: 100%;
   object-fit: contain;
 }
 
+/* Decision panel */
 
-/* =========================
-   INFORMAÇÃO
-   ========================= */
-
-.produto-info {
-  padding: 40px 40px 35px;
-
-  display: flex;
-  flex-direction: column;
-  align-items: flex-start;
-}
-
-
-/* Categoria */
-
-.categoria {
-  margin-bottom: 12px;
-
-  font-size: 13px;
-  font-weight: 500;
-
-  color: var(--muted);
-  text-transform: uppercase;
-  letter-spacing: 0.5px;
-}
-
-
-/* Nome */
-
-.produto-info h1 {
+.decisao h1 {
   margin: 0;
-
-  color: var(--ink);
-
-  font-size: 28px;
-  line-height: 1.25;
-  font-weight: 600;
+  font-size: var(--text-xl);
+  font-weight: var(--weight-title);
+  line-height: 1.2;
 }
 
-
-/* Descrição */
-
-.descricao {
-  margin: 22px 0 0;
-
+.ean {
+  margin: var(--space-1) 0 0;
+  font-family: var(--font-mono);
+  font-size: var(--text-xs);
   color: var(--muted);
-
-  font-size: 15px;
-  line-height: 1.6;
 }
-
-
-/* Separador */
-
-.separador {
-  width: 100%;
-
-  margin: 25px 0 20px;
-
-  border-top: 1px solid var(--rule);
-}
-
-
-/* Preço */
 
 .preco {
-  margin: 0 0 12px;
-
-  color: var(--ink);
-
-  font-size: 30px;
-  font-weight: 600;
+  margin: var(--space-5) 0 0;
+  font-size: var(--text-xl);
+  font-weight: var(--weight-title);
 }
 
+.preco-nota {
+  margin: var(--space-1) 0 var(--space-4);
+  font-size: var(--text-xs);
+  color: var(--muted);
+}
 
-/* Stock */
+/* Options as selectable cards (mat-radio-group): the radio circle is only
+   visually hidden, so arrows, Tab and screen readers still work */
+
+.opcao {
+  margin-bottom: var(--space-4);
+}
+
+.opcao-nome {
+  display: block;
+  margin-bottom: var(--space-2);
+  font-size: var(--text-sm);
+  font-weight: var(--weight-label);
+}
+
+.opcao-cartoes {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(140px, 1fr));
+  gap: var(--space-2);
+}
+
+.cartao {
+  position: relative;
+  display: block;
+  background: var(--surface);
+  border: 1px solid var(--rule);
+  border-radius: var(--radius-control);
+  transition:
+    border-color var(--duration),
+    background-color var(--duration);
+}
+
+.cartao:hover {
+  border-color: var(--field);
+}
+
+.cartao.mat-mdc-radio-checked {
+  border-color: var(--primary);
+  box-shadow: inset 0 0 0 1px var(--primary);
+}
+
+.cartao.cdk-keyboard-focused {
+  outline: 2px solid var(--primary);
+  outline-offset: 2px;
+}
+
+.cartao ::ng-deep .mdc-form-field {
+  display: block;
+}
+
+.cartao ::ng-deep .mdc-radio {
+  position: absolute;
+  width: 1px;
+  height: 1px;
+  padding: 0;
+  overflow: hidden;
+  opacity: 0;
+}
+
+/* The whole card is the clickable label */
+.cartao ::ng-deep .mdc-label {
+  display: flex;
+  flex-direction: column;
+  justify-content: center;
+  gap: 2px;
+  min-height: var(--touch-target);
+  padding: var(--space-3);
+  cursor: pointer;
+  box-sizing: border-box;
+}
+
+.cartao-valor,
+.cartao-extra {
+  display: block;
+}
+
+.cartao-valor {
+  font-size: var(--text-sm);
+  font-weight: var(--weight-label);
+  color: var(--ink);
+}
+
+.cartao-extra {
+  font-size: var(--text-xs);
+  color: var(--muted);
+}
 
 .stock {
-  margin: 0 0 22px;
-
+  display: flex;
+  align-items: center;
+  gap: var(--space-1);
+  margin: var(--space-3) 0;
+  font-size: var(--text-sm);
+  font-weight: var(--weight-label);
   color: var(--primary);
-
-  font-size: 14px;
-  font-weight: 500;
 }
 
-.sem-stock {
+.stock mat-icon {
+  width: 18px;
+  height: 18px;
+  font-size: 18px;
+}
+
+.stock[data-stock='poucas'] {
+  color: var(--warn);
+}
+
+.stock[data-stock='esgotado'] {
   color: var(--error);
 }
 
+/* Quantity and add to cart */
 
-/* Botão */
+.compra {
+  display: flex;
+  gap: var(--space-2);
+}
+
+.quantidade {
+  display: flex;
+  align-items: center;
+  flex: none;
+  height: var(--touch-target);
+  background: var(--surface);
+  border: 1px solid var(--field);
+  border-radius: var(--radius-control);
+}
+
+.quantidade button {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  width: var(--touch-target);
+  height: 100%;
+  padding: 0;
+  background: none;
+  border: 0;
+  color: var(--ink);
+  cursor: pointer;
+}
+
+.quantidade button:disabled {
+  color: var(--field);
+  cursor: default;
+}
+
+.quantidade button mat-icon {
+  width: 18px;
+  height: 18px;
+  font-size: 18px;
+}
+
+.quantidade input {
+  width: 3ch;
+  border: 0;
+  background: none;
+  font: inherit;
+  font-size: var(--text-sm);
+  text-align: center;
+  color: var(--ink);
+  -moz-appearance: textfield;
+}
+
+.quantidade input::-webkit-outer-spin-button,
+.quantidade input::-webkit-inner-spin-button {
+  -webkit-appearance: none;
+  margin: 0;
+}
 
 .botao-carrinho {
-  width: 100%;
-  max-width: 300px;
-
-  height: 48px;
-
-  font-size: 15px;
-  font-weight: 500;
+  flex: 1;
+  height: var(--touch-target);
 }
 
+/* Delivery box and rules */
 
-/* Mensagem de sucesso */
-
-.sucesso {
-  margin: 12px 0 0;
-
-  color: var(--primary);
-
-  font-size: 14px;
-  font-weight: 500;
+.entrega {
+  margin-top: var(--space-3);
+  background: var(--surface);
+  border: 1px solid var(--rule);
+  border-radius: var(--radius-panel);
 }
 
+.entrega h2 {
+  margin: 0;
+  padding: var(--space-3) var(--space-3);
+  font-size: var(--text-sm);
+  font-weight: var(--weight-label);
+  border-bottom: 1px solid var(--rule-soft);
+}
 
-/* EAN */
+.entrega ul {
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
 
-.ean {
-  margin: auto 0 0;
+.entrega li {
+  display: flex;
+  justify-content: space-between;
+  gap: var(--space-3);
+  padding: var(--space-3);
+  font-size: var(--text-sm);
+}
 
+.entrega li + li {
+  border-top: 1px solid var(--rule-soft);
+}
+
+.entrega strong {
+  font-weight: var(--weight-title);
+  white-space: nowrap;
+}
+
+.regras {
+  margin: var(--space-3) 0 0;
+  font-size: var(--text-xs);
+  line-height: 1.5;
   color: var(--muted);
-
-  font-size: 12px;
 }
 
+.regras a {
+  color: var(--primary);
+}
 
-/* =========================
-   TELEMÓVEL
-   ========================= */
+.descricao {
+  margin: var(--space-5) 0 0;
+  font-size: var(--text-sm);
+  line-height: 1.5;
+  color: var(--ink-2);
+}
+
+/* Specifications ("Ficha técnica") */
+
+.ficha {
+  max-width: 800px;
+  margin-top: var(--space-6);
+}
+
+.ficha h2 {
+  margin: 0 0 var(--space-3);
+  font-size: var(--text-lg);
+  font-weight: var(--weight-label);
+}
+
+.ficha table {
+  width: 100%;
+  border-collapse: separate;
+  border-spacing: 0;
+  background: var(--surface);
+  border: 1px solid var(--rule);
+  border-radius: var(--radius-panel);
+  font-size: var(--text-sm);
+}
+
+.ficha th,
+.ficha td {
+  padding: var(--space-3);
+  text-align: left;
+  vertical-align: top;
+}
+
+.ficha th {
+  width: 33%;
+  font-weight: var(--weight-text);
+  color: var(--muted);
+}
+
+.ficha tr + tr th,
+.ficha tr + tr td {
+  border-top: 1px solid var(--rule-soft);
+}
+
+/* Phones: one column, the decision under the gallery */
 
 @media (max-width: 800px) {
-
-  .detail-container {
-    padding: 25px 15px;
+  .pagina {
+    padding: var(--space-4);
   }
 
-  .produto-layout {
-    grid-template-columns: 1fr;
+  .produto {
+    grid-template-columns: minmax(0, 1fr);
+    gap: var(--space-5);
   }
 
-  .galeria {
-    border-right: none;
-    border-bottom: 1px solid var(--rule);
-
-    padding: 25px;
+  .decisao h1 {
+    font-size: var(--text-lg);
   }
-
-  .produto-info {
-    padding: 30px 25px;
-  }
-
-  .imagem-principal img {
-    height: 320px;
-  }
-
-}
-
-
-@media (max-width: 500px) {
-
-  .galeria {
-    flex-direction: column-reverse;
-  }
-
-  .miniaturas {
-    width: 100%;
-    flex-direction: row;
-  }
-
-  .produto-info h1 {
-    font-size: 23px;
-  }
-
-  .preco {
-    font-size: 26px;
-  }
-
-  .botao-carrinho {
-    max-width: none;
-  }
-
 }
