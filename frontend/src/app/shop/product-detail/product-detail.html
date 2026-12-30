@@ -12,7 +12,7 @@
       <a routerLink="/">Catálogo</a>
       @if (p.categoria) {
         <span aria-hidden="true">/</span>
-        <span>{{ p.categoria.nome }}</span>
+        <a routerLink="/" [queryParams]="{ categoria: p.categoria._id }">{{ p.categoria.nome }}</a>
       }
       <span aria-hidden="true">/</span>
       <span aria-current="page">{{ p.nome }}</span>
@@ -125,8 +125,47 @@
           </button>
         </div>
 
+        @if (entregas().length > 0) {
+          <section class="entrega" aria-labelledby="entrega-titulo">
+            <h2 id="entrega-titulo">Entrega</h2>
+            <ul>
+              @for (entrega of entregas(); track entrega.texto) {
+                <li>
+                  <span>{{ entrega.texto }}</span>
+                  <strong>{{ entrega.custo === 0 ? 'Grátis' : (entrega.custo | currency) }}</strong>
+                </li>
+              }
+            </ul>
+          </section>
+        }
+
+        <p class="regras">
+          Podes cancelar até 10 minutos depois de a loja confirmar a encomenda.
+          @if (p.categoria) {
+            <a routerLink="/" [queryParams]="{ categoria: p.categoria._id }">
+              Comparar com outros {{ p.categoria.nome | lowercase }}
+            </a>
+          }
+        </p>
+
         <p class="descricao">{{ p.descricao }}</p>
       </section>
     </div>
+
+    @if (especificacoes().length > 0) {
+      <section class="ficha" aria-labelledby="ficha-titulo">
+        <h2 id="ficha-titulo">Ficha técnica</h2>
+        <table>
+          <tbody>
+            @for (especificacao of especificacoes(); track $index) {
+              <tr>
+                <th scope="row">{{ especificacao.nome }}</th>
+                <td>{{ especificacao.valor }}</td>
+              </tr>
+            }
+          </tbody>
+        </table>
+      </section>
+    }
   </div>
 }

@@ -1,12 +1,15 @@
 import { Component, OnInit, computed, inject, signal } from '@angular/core';
 import { ActivatedRoute, Router } from '@angular/router';
 import { ProductService } from '../product';
+import { DeliveryService } from '../delivery';
 import { CartService, mensagemLimiteStock } from '../cart';
 import {
   EscolhaOpcoes,
+  LinhaEntrega,
   configuracaoDoCarrinho,
   escolhaInicial,
   limitarQuantidade,
+  linhasEntrega,
   notaPreco,
   precoComOpcoes,
   stockDetalhe,
@@ -28,6 +31,7 @@ export class ProductDetail implements OnInit {
   private readonly route = inject(ActivatedRoute);
   private readonly router = inject(Router);
   private readonly product = inject(ProductService);
+  private readonly delivery = inject(DeliveryService);
   private readonly cart = inject(CartService);
   private readonly notification = inject(NotificationService);
 
@@ -36,6 +40,7 @@ export class ProductDetail implements OnInit {
 
   readonly imagemAtual = signal('');
   readonly quantidade = signal(1);
+  readonly entregas = signal<LinhaEntrega[]>([]);
 
   /** Chosen value of each option; starts on the first value of each one. */
   readonly escolha = signal<EscolhaOpcoes>({});
@@ -62,10 +67,18 @@ export class ProductDetail implements OnInit {
     return [...new Set(todas.filter((imagem): imagem is string => !!imagem))];
   });
 
+  /** "Ficha técnica" rows; the section is hidden when there are none. */
+  readonly especificacoes = computed(() => this.produto()?.especificacoes ?? []);
+
   readonly stock = computed(() => stockDetalhe(this.produto()?.stock ?? 0));
   readonly esgotado = computed(() => this.stock().tipo === 'esgotado');
 
   ngOnInit() {
+    this.delivery.listarMetodos().subscribe({
+      next: (metodos) => this.entregas.set(linhasEntrega(metodos)),
+      error: (err) => console.error('Erro ao carregar métodos de entrega', err),
+    });
+
     const id = this.route.snapshot.paramMap.get('id');
 
     if (!id) {

@@ -94,9 +94,14 @@ export class Home implements OnInit {
     this.carregarCategorias();
     this.carregarEntregas();
 
-    // The search field of the header opens this page with ?pesquisa=<text>
+    // The search field of the header opens this page with ?pesquisa=<text>,
+    // and the product page links to a category with ?categoria=<id>
     this.route.queryParamMap.pipe(takeUntilDestroyed(this.destroyRef)).subscribe((params) => {
       this.pesquisa.set(params.get('pesquisa') ?? '');
+      const categoria = params.get('categoria');
+      if (categoria !== null) {
+        this.categoria.set(categoria);
+      }
       this.carregarProdutos();
     });
   }

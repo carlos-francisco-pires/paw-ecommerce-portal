@@ -1,8 +1,9 @@
-import { ProductOption } from '../models';
+import { DeliveryMethod, ProductOption } from '../models';
 import {
   configuracaoDoCarrinho,
   escolhaInicial,
   limitarQuantidade,
+  linhasEntrega,
   notaPreco,
   precoComOpcoes,
   stockDetalhe,
@@ -96,6 +97,27 @@ describe('product page', () => {
       expect(configuracaoDoCarrinho(OPCOES, { Armazenamento: '1 TB SSD', 'Memória RAM': '16 GB' })).toEqual([
         { nome: 'Memória RAM', valorEscolhido: '16 GB' },
         { nome: 'Armazenamento', valorEscolhido: '1 TB SSD' },
+      ]);
+    });
+  });
+
+  describe('linhasEntrega', () => {
+    const metodos: DeliveryMethod[] = [
+      { _id: '1', nome: 'estafeta', custo: 4.99, ativo: true },
+      { _id: '2', nome: 'levantamento_loja', custo: 0, ativo: true },
+      { _id: '3', nome: 'transportadora', custo: 6.99, ativo: false },
+    ];
+
+    it('lists the active methods with their cost, cheapest first', () => {
+      expect(linhasEntrega(metodos)).toEqual([
+        { texto: 'Levantamento na loja', custo: 0 },
+        { texto: 'Estafeta, em mãos na tua morada', custo: 4.99 },
+      ]);
+    });
+
+    it('treats a method without the active flag as active', () => {
+      expect(linhasEntrega([{ _id: '4', nome: 'transportadora', custo: 6.99 }])).toEqual([
+        { texto: 'Transportadora, na tua morada', custo: 6.99 },
       ]);
     });
   });

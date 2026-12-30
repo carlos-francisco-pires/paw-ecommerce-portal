@@ -304,11 +304,103 @@
   height: var(--touch-target);
 }
 
+/* Delivery box and rules */
+
+.entrega {
+  margin-top: var(--space-3);
+  background: var(--surface);
+  border: 1px solid var(--rule);
+  border-radius: var(--radius-panel);
+}
+
+.entrega h2 {
+  margin: 0;
+  padding: var(--space-3) var(--space-3);
+  font-size: var(--text-sm);
+  font-weight: var(--weight-label);
+  border-bottom: 1px solid var(--rule-soft);
+}
+
+.entrega ul {
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+
+.entrega li {
+  display: flex;
+  justify-content: space-between;
+  gap: var(--space-3);
+  padding: var(--space-3);
+  font-size: var(--text-sm);
+}
+
+.entrega li + li {
+  border-top: 1px solid var(--rule-soft);
+}
+
+.entrega strong {
+  font-weight: var(--weight-title);
+  white-space: nowrap;
+}
+
+.regras {
+  margin: var(--space-3) 0 0;
+  font-size: var(--text-xs);
+  line-height: 1.5;
+  color: var(--muted);
+}
+
+.regras a {
+  color: var(--primary);
+}
+
 .descricao {
   margin: var(--space-5) 0 0;
   font-size: var(--text-sm);
   line-height: 1.5;
   color: var(--ink-2);
+}
+
+/* Specifications ("Ficha técnica") */
+
+.ficha {
+  max-width: 800px;
+  margin-top: var(--space-6);
+}
+
+.ficha h2 {
+  margin: 0 0 var(--space-3);
+  font-size: var(--text-lg);
+  font-weight: var(--weight-label);
+}
+
+.ficha table {
+  width: 100%;
+  border-collapse: separate;
+  border-spacing: 0;
+  background: var(--surface);
+  border: 1px solid var(--rule);
+  border-radius: var(--radius-panel);
+  font-size: var(--text-sm);
+}
+
+.ficha th,
+.ficha td {
+  padding: var(--space-3);
+  text-align: left;
+  vertical-align: top;
+}
+
+.ficha th {
+  width: 33%;
+  font-weight: var(--weight-text);
+  color: var(--muted);
+}
+
+.ficha tr + tr th,
+.ficha tr + tr td {
+  border-top: 1px solid var(--rule-soft);
 }
 
 /* Phones: one column, the decision under the gallery */

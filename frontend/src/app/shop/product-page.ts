@@ -1,6 +1,6 @@
 // Rules of the product page (docs/design/02-product.png), kept apart from the
 // component so they can be tested without rendering the page.
-import { ProductOption } from '../models';
+import { DeliveryMethod, DeliveryMethodName, ProductOption } from '../models';
 import { OpcaoEscolhida } from './cart';
 import { LIMITE_POUCAS_UNIDADES } from './catalogue';
 
@@ -76,4 +76,24 @@ export function configuracaoDoCarrinho(
   return opcoes
     .filter((opcao) => escolha[opcao.nome])
     .map((opcao) => ({ nome: opcao.nome, valorEscolhido: escolha[opcao.nome] }));
+}
+
+// How each delivery method reads in the delivery box of the page
+const TEXTO_ENTREGA: Record<DeliveryMethodName, string> = {
+  estafeta: 'Estafeta, em mãos na tua morada',
+  levantamento_loja: 'Levantamento na loja',
+  transportadora: 'Transportadora, na tua morada',
+};
+
+export interface LinhaEntrega {
+  texto: string;
+  custo: number;
+}
+
+/** Rows of the delivery box: every active method with its cost, cheapest first. */
+export function linhasEntrega(metodos: DeliveryMethod[]): LinhaEntrega[] {
+  return metodos
+    .filter((metodo) => metodo.ativo !== false)
+    .map((metodo) => ({ texto: TEXTO_ENTREGA[metodo.nome] ?? metodo.nome, custo: metodo.custo }))
+    .sort((a, b) => a.custo - b.custo);
 }
