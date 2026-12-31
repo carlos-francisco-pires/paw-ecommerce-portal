@@ -79,7 +79,7 @@ export function configuracaoDoCarrinho(
 }
 
 // How each delivery method reads in the delivery box of the page
-const TEXTO_ENTREGA: Record<DeliveryMethodName, string> = {
+export const TEXTO_ENTREGA: Record<DeliveryMethodName, string> = {
   estafeta: 'Estafeta, em mãos na tua morada',
   levantamento_loja: 'Levantamento na loja',
   transportadora: 'Transportadora, na tua morada',

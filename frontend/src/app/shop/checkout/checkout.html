@@ -43,19 +43,30 @@
         <div class="passo">
           <section class="conteudo" aria-labelledby="titulo-entrega">
             <h1 id="titulo-entrega">Entrega</h1>
-            <mat-form-field appearance="outline" class="campo-entrega">
-              <mat-label>Escolhe o método</mat-label>
-              <mat-select
-                [value]="metodoEscolhidoId()"
-                (selectionChange)="metodoEscolhidoId.set($event.value)"
-              >
-                @for (metodo of metodosEntrega(); track metodo._id) {
-                  <mat-option [value]="metodo._id">
-                    {{ metodo.nome | label: 'deliveryMethod' }} — {{ metodo.custo | currency }}
-                  </mat-option>
-                }
-              </mat-select>
-            </mat-form-field>
+            <mat-radio-group
+              class="metodos"
+              aria-labelledby="titulo-entrega"
+              [value]="metodoEscolhidoId()"
+              (change)="metodoEscolhidoId.set($event.value)"
+            >
+              @for (opcao of opcoesEntrega(); track opcao.id) {
+                <mat-radio-button class="cartao" [value]="opcao.id">
+                  <span class="cartao-linha">
+                    <span class="cartao-texto">{{ opcao.texto }}</span>
+                    <strong class="cartao-custo">{{ opcao.custo === 0 ? 'Grátis' : (opcao.custo | currency) }}</strong>
+                  </span>
+                  @if (opcao.aoDomicilio && morada()) {
+                    <span class="cartao-morada">Entrega em: {{ morada() }}</span>
+                  }
+                </mat-radio-button>
+              } @empty {
+                <p class="sem-metodos">De momento não há métodos de entrega disponíveis.</p>
+              }
+            </mat-radio-group>
+            <p class="nota-morada">
+              A morada é a do teu perfil.
+              <a routerLink="/perfil">Alterar no perfil</a>
+            </p>
             <button mat-button type="button" class="voltar" (click)="voltar()">Voltar ao carrinho</button>
           </section>
           <ng-container
@@ -68,6 +79,37 @@
         <div class="passo">
           <section class="conteudo" aria-labelledby="titulo-confirmar">
             <h1 id="titulo-confirmar">Confirmar</h1>
+            <section class="revisao" aria-labelledby="revisao-produtos">
+              <h2 id="revisao-produtos">Produtos</h2>
+              <ul>
+                @for (item of itens(); track item.chave) {
+                  <li>
+                    <div>
+                      <p class="nome">{{ item.quantidade }} × {{ item.nome }}</p>
+                      <p class="detalhe">{{ descricaoOpcoes(item) }}</p>
+                    </div>
+                    <span class="valor">{{ item.preco * item.quantidade | currency }}</span>
+                  </li>
+                }
+              </ul>
+            </section>
+            @if (opcaoEscolhida(); as opcao) {
+              <section class="revisao" aria-labelledby="revisao-entrega">
+                <h2 id="revisao-entrega">Entrega</h2>
+                <ul>
+                  <li>
+                    <div>
+                      <p class="nome">{{ opcao.texto }}</p>
+                      @if (opcao.aoDomicilio && morada()) {
+                        <p class="detalhe">{{ morada() }}</p>
+                      }
+                    </div>
+                    <span class="valor">{{ opcao.custo === 0 ? 'Grátis' : (opcao.custo | currency) }}</span>
+                  </li>
+                </ul>
+              </section>
+            }
+            <p class="regra">Podes cancelar até 10 minutos depois de a loja confirmar a encomenda.</p>
             <button mat-button type="button" class="voltar" (click)="voltar()">Voltar à entrega</button>
           </section>
           <ng-container
@@ -92,7 +134,7 @@
         <dt>Entrega</dt>
         <dd>
           @if (resumo().custoEntrega === null) {
-            Escolhes no passo seguinte
+            {{ passoAtual() === passoCarrinho ? 'Escolhes no passo seguinte' : 'Escolhe um método' }}
           } @else if (resumo().custoEntrega === 0) {
             Grátis
           } @else {

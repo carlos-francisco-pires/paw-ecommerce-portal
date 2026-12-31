@@ -30,6 +30,19 @@ h1 {
   padding: 0 var(--space-2);
 }
 
+.passos ::ng-deep .mat-step-header:hover,
+.passos ::ng-deep .mat-step-header.cdk-program-focused,
+.passos ::ng-deep .mat-step-header.cdk-mouse-focused {
+  background: none;
+}
+
+.passos ::ng-deep .mat-step-header.cdk-keyboard-focused {
+  background: none;
+  outline: 2px solid var(--primary);
+  outline-offset: -2px;
+  border-radius: var(--radius-control);
+}
+
 .passos ::ng-deep .mat-stepper-horizontal-line {
   margin: 0;
   min-width: var(--space-4);
@@ -76,8 +89,148 @@ h1 {
   color: var(--primary);
 }
 
-.campo-entrega {
-  width: 100%;
+/* Entrega: methods as radio cards (same card style as the product page) */
+
+.metodos {
+  display: grid;
+  gap: var(--space-2);
+}
+
+.cartao {
+  position: relative;
+  display: block;
+  background: var(--surface);
+  border: 1px solid var(--rule);
+  border-radius: var(--radius-control);
+  transition:
+    border-color var(--duration),
+    background-color var(--duration);
+}
+
+.cartao:hover {
+  border-color: var(--field);
+}
+
+.cartao.mat-mdc-radio-checked {
+  border-color: var(--primary);
+  box-shadow: inset 0 0 0 1px var(--primary);
+}
+
+.cartao.cdk-keyboard-focused {
+  outline: 2px solid var(--primary);
+  outline-offset: 2px;
+}
+
+.cartao ::ng-deep .mdc-form-field {
+  display: block;
+}
+
+.cartao ::ng-deep .mdc-radio {
+  position: absolute;
+  width: 1px;
+  height: 1px;
+  padding: 0;
+  overflow: hidden;
+  opacity: 0;
+}
+
+/* The whole card is the clickable label */
+.cartao ::ng-deep .mdc-label {
+  display: flex;
+  flex-direction: column;
+  gap: 2px;
+  min-height: var(--touch-target);
+  padding: var(--space-3) var(--space-4);
+  cursor: pointer;
+  box-sizing: border-box;
+}
+
+.cartao-linha {
+  display: flex;
+  justify-content: space-between;
+  gap: var(--space-3);
+  font-size: var(--text-sm);
+  color: var(--ink);
+}
+
+.cartao-texto {
+  font-weight: var(--weight-label);
+}
+
+.cartao-custo {
+  font-variant-numeric: tabular-nums;
+}
+
+.cartao-morada {
+  font-size: var(--text-xs);
+  color: var(--muted);
+}
+
+.sem-metodos,
+.nota-morada,
+.regra {
+  font-size: var(--text-xs);
+  color: var(--muted);
+}
+
+.nota-morada a {
+  color: var(--primary);
+}
+
+/* Confirmar: what will be ordered */
+
+.revisao {
+  margin-bottom: var(--space-4);
+  background: var(--surface);
+  border: 1px solid var(--rule);
+  border-radius: var(--radius-panel);
+}
+
+.revisao h2 {
+  margin: 0;
+  padding: var(--space-3) var(--space-4);
+  font-size: var(--text-sm);
+  font-weight: var(--weight-label);
+  border-bottom: 1px solid var(--rule-soft);
+}
+
+.revisao ul {
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+
+.revisao li {
+  display: flex;
+  justify-content: space-between;
+  gap: var(--space-3);
+  padding: var(--space-3) var(--space-4);
+}
+
+.revisao li + li {
+  border-top: 1px solid var(--rule-soft);
+}
+
+.revisao p {
+  margin: 0;
+}
+
+.revisao .nome {
+  font-size: var(--text-sm);
+  font-weight: var(--weight-label);
+}
+
+.revisao .detalhe {
+  margin-top: 2px;
+  font-size: var(--text-xs);
+  color: var(--muted);
+}
+
+.revisao .valor {
+  white-space: nowrap;
+  font-size: var(--text-sm);
+  font-weight: var(--weight-title);
+  font-variant-numeric: tabular-nums;
 }
 
 /* Summary */

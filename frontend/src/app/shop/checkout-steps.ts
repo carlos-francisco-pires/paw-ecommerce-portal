@@ -1,7 +1,8 @@
 // Pure rules of the cart and checkout flow (docs/design/03-cart-checkout.png),
 // kept out of the components so they can be unit tested.
-import { DeliveryMethod } from '../models';
+import { DeliveryMethod, DeliveryMethodName } from '../models';
 import { ItemCarrinho } from './cart';
+import { TEXTO_ENTREGA } from './product-page';
 
 /** Index of each step of the flow, in the order the stepper shows them. */
 export const PASSO_CARRINHO = 0;
@@ -46,4 +47,33 @@ export function descricaoOpcoes(item: Pick<ItemCarrinho, 'configuracaoEscolhida'
     return 'Sem opções';
   }
   return opcoes.map((opcao) => `${opcao.nome}: ${opcao.valorEscolhido}`).join(' · ');
+}
+
+// Methods that take the order to the customer's address
+const METODOS_AO_DOMICILIO: readonly string[] = ['estafeta', 'transportadora'];
+
+/** True when the method delivers at the customer's address (not store pickup). */
+export function entregaAoDomicilio(nome: DeliveryMethodName | string): boolean {
+  return METODOS_AO_DOMICILIO.includes(nome);
+}
+
+/** A delivery method as a card of the Entrega step. */
+export interface OpcaoEntrega {
+  id: string;
+  texto: string;
+  custo: number;
+  aoDomicilio: boolean;
+}
+
+/** Cards of the Entrega step: every active method with its cost, cheapest first. */
+export function opcoesEntrega(metodos: DeliveryMethod[]): OpcaoEntrega[] {
+  return metodos
+    .filter((metodo) => metodo.ativo !== false)
+    .map((metodo) => ({
+      id: metodo._id,
+      texto: TEXTO_ENTREGA[metodo.nome] ?? metodo.nome,
+      custo: metodo.custo,
+      aoDomicilio: entregaAoDomicilio(metodo.nome),
+    }))
+    .sort((a, b) => a.custo - b.custo);
 }

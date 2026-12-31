@@ -1,6 +1,6 @@
 import { DeliveryMethod } from '../models';
 import { ItemCarrinho } from './cart';
-import { descricaoOpcoes, resumoCheckout } from './checkout-steps';
+import { descricaoOpcoes, entregaAoDomicilio, opcoesEntrega, resumoCheckout } from './checkout-steps';
 
 function linha(dados: Partial<ItemCarrinho> = {}): ItemCarrinho {
   return {
@@ -62,5 +62,29 @@ describe('descricaoOpcoes', () => {
 
   it('says "Sem opções" for a simple product', () => {
     expect(descricaoOpcoes(linha())).toBe('Sem opções');
+  });
+});
+
+describe('opcoesEntrega', () => {
+  it('lists the active methods, cheapest first, and marks the ones that go to the address', () => {
+    const metodos: DeliveryMethod[] = [
+      metodo({ _id: '1', nome: 'transportadora', custo: 6.99 }),
+      metodo({ _id: '2', nome: 'levantamento_loja', custo: 0 }),
+      metodo({ _id: '3', nome: 'estafeta', custo: 4.99 }),
+      metodo({ _id: '4', nome: 'estafeta', custo: 2, ativo: false }),
+    ];
+    expect(opcoesEntrega(metodos)).toEqual([
+      { id: '2', texto: 'Levantamento na loja', custo: 0, aoDomicilio: false },
+      { id: '3', texto: 'Estafeta, em mãos na tua morada', custo: 4.99, aoDomicilio: true },
+      { id: '1', texto: 'Transportadora, na tua morada', custo: 6.99, aoDomicilio: true },
+    ]);
+  });
+});
+
+describe('entregaAoDomicilio', () => {
+  it('is true for courier and carrier, false for store pickup', () => {
+    expect(entregaAoDomicilio('estafeta')).toBe(true);
+    expect(entregaAoDomicilio('transportadora')).toBe(true);
+    expect(entregaAoDomicilio('levantamento_loja')).toBe(false);
   });
 });

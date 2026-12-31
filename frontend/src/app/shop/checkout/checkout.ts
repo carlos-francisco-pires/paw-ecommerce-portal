@@ -7,7 +7,15 @@ import { OrderService } from '../order';
 import { DeliveryService } from '../delivery';
 import { AuthService } from '../../core/auth.service';
 import { DeliveryMethod, Order } from '../../models';
-import { PASSO_CARRINHO, PASSO_CONFIRMAR, PASSO_ENTREGA, resumoCheckout } from '../checkout-steps';
+import { UserService } from '../../admin/user';
+import {
+  PASSO_CARRINHO,
+  PASSO_CONFIRMAR,
+  PASSO_ENTREGA,
+  descricaoOpcoes,
+  opcoesEntrega,
+  resumoCheckout,
+} from '../checkout-steps';
 
 /**
  * Cart and checkout as one flow (docs/design/03-cart-checkout.png):
@@ -37,6 +45,13 @@ export class Checkout implements OnInit, OnDestroy {
   readonly passoAtual = signal(PASSO_CARRINHO);
 
   readonly autenticado = signal(false);
+  // Saved address from the profile, shown with home delivery methods
+  readonly morada = signal<string | null>(null);
+  readonly opcoesEntrega = computed(() => opcoesEntrega(this.metodosEntrega()));
+  readonly opcaoEscolhida = computed(
+    () => this.opcoesEntrega().find((opcao) => opcao.id === this.metodoEscolhidoId()) ?? null,
+  );
+  readonly descricaoOpcoes = descricaoOpcoes;
   readonly metodoEscolhido = computed(
     () => this.metodosEntrega().find((m) => m._id === this.metodoEscolhidoId()) ?? null,
   );
@@ -54,6 +69,7 @@ export class Checkout implements OnInit, OnDestroy {
     private order: OrderService,
     private delivery: DeliveryService,
     private auth: AuthService,
+    private users: UserService,
     private router: Router,
     route: ActivatedRoute,
   ) {
@@ -75,6 +91,13 @@ export class Checkout implements OnInit, OnDestroy {
       next: (resposta) => this.metodosEntrega.set(resposta.filter((m) => m.ativo !== false)),
       error: (err) => console.error('Erro ao carregar métodos de entrega', err),
     });
+
+    if (this.autenticado()) {
+      this.users.verMeu().subscribe({
+        next: (utilizador) => this.morada.set(utilizador?.morada || null),
+        error: (err) => console.error('Erro ao carregar a morada', err),
+      });
+    }
   }
 
   ngOnDestroy() {
