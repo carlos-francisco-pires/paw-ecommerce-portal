@@ -22,7 +22,7 @@
       linear
       class="passos"
       aria-label="Passos da compra"
-      [selectedIndex]="passoInicial"
+      [selectedIndex]="passoAtual()"
       (selectionChange)="passoAtual.set($event.selectedIndex); erro.set('')"
     >
       <!-- Plain numbers in the step header, also for the steps already done -->

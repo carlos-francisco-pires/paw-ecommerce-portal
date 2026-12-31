@@ -255,6 +255,52 @@ describe('CartService', () => {
       expect(guardado().map((item) => item.produtoId)).toEqual(['p2']);
     });
 
+    it('returns the removed line and its position, and undo puts it back in place', async () => {
+      const config = [{ nome: 'RAM', valorEscolhido: '32 GB' }];
+      cart.adicionar(novoItem());
+      cart.adicionar(novoItem({ produtoId: 'p2', nome: 'Portátil', quantidade: 2, configuracaoEscolhida: config }));
+      cart.adicionar(novoItem({ produtoId: 'p3', nome: 'Teclado' }));
+
+      const removida = cart.remover(chaveDaLinha('p2', config));
+      expect(removida?.posicao).toBe(1);
+      expect((await firstValueFrom(cart.itens$)).map((item) => item.produtoId)).toEqual(['p1', 'p3']);
+
+      cart.restaurar(removida!);
+
+      const itens = await firstValueFrom(cart.itens$);
+      expect(itens.map((item) => item.produtoId)).toEqual(['p1', 'p2', 'p3']);
+      expect(itens[1].quantidade).toBe(2);
+      expect(itens[1].configuracaoEscolhida).toEqual(config);
+      expect(guardado().map((item) => item.produtoId)).toEqual(['p1', 'p2', 'p3']);
+    });
+
+    it('returns null when the line does not exist', () => {
+      expect(cart.remover('nao-existe|')).toBeNull();
+    });
+
+    it('joins the units when the same configuration was added again before undo', async () => {
+      cart.adicionar(novoItem({ quantidade: 2 }));
+      const removida = cart.remover(chaveDaLinha('p1', []))!;
+      cart.adicionar(novoItem({ quantidade: 1 }));
+
+      cart.restaurar(removida);
+
+      const itens = await firstValueFrom(cart.itens$);
+      expect(itens).toHaveLength(1);
+      expect(itens[0].quantidade).toBe(3);
+    });
+
+    it('puts a line back at the end when the cart got shorter meanwhile', async () => {
+      cart.adicionar(novoItem());
+      cart.adicionar(novoItem({ produtoId: 'p2' }));
+      const removida = cart.remover(chaveDaLinha('p2', []))!;
+      cart.remover(chaveDaLinha('p1', []));
+
+      cart.restaurar(removida);
+
+      expect((await firstValueFrom(cart.itens$)).map((item) => item.produtoId)).toEqual(['p2']);
+    });
+
     it('empties the cart', async () => {
       cart.adicionar(novoItem());
       cart.adicionar(novoItem({ produtoId: 'p2' }));

@@ -47,8 +47,6 @@ export class Checkout implements OnInit, OnDestroy {
   readonly entregaPronta = computed(() => this.metodoEscolhido() !== null);
 
   private readonly passos = viewChild(MatStepper);
-  // Step opened first: /checkout starts on the delivery step
-  readonly passoInicial: number;
   private subscricao!: Subscription;
 
   constructor(
@@ -59,8 +57,10 @@ export class Checkout implements OnInit, OnDestroy {
     private router: Router,
     route: ActivatedRoute,
   ) {
-    this.passoInicial = route.snapshot.data['passo'] ?? PASSO_CARRINHO;
-    this.passoAtual.set(this.passoInicial);
+    // /checkout starts on the delivery step. The stepper is bound to
+    // passoAtual, so it reopens on the same step if it is rebuilt (for
+    // example when the last line is removed and then put back with undo).
+    this.passoAtual.set(route.snapshot.data['passo'] ?? PASSO_CARRINHO);
   }
 
   ngOnInit() {

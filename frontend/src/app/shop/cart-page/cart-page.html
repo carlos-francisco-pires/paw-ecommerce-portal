@@ -10,20 +10,35 @@
         }
       </div>
 
-      <div class="quantidade">
-        <button mat-icon-button type="button" aria-label="Menos uma unidade" (click)="diminuir(item)">
-          <mat-icon>remove</mat-icon>
+      <div class="quantidade" role="group" [attr.aria-label]="'Quantidade de ' + item.nome">
+        <button
+          type="button"
+          aria-label="Menos uma unidade"
+          [disabled]="item.quantidade <= 1"
+          (click)="diminuir(item)"
+        >
+          <mat-icon aria-hidden="true">remove</mat-icon>
         </button>
-        <span>{{ item.quantidade }}</span>
-        <button mat-icon-button type="button" aria-label="Mais uma unidade" (click)="aumentar(item)">
-          <mat-icon>add</mat-icon>
+        <span aria-live="polite">{{ item.quantidade }}</span>
+        <button
+          type="button"
+          aria-label="Mais uma unidade"
+          [disabled]="noLimite(item)"
+          (click)="aumentar(item)"
+        >
+          <mat-icon aria-hidden="true">add</mat-icon>
         </button>
       </div>
 
-      <p class="subtotal">{{ item.preco * item.quantidade | currency }}</p>
+      <div class="preco">
+        <p class="subtotal">{{ item.preco * item.quantidade | currency }}</p>
+        @if (item.quantidade > 1) {
+          <p class="unidade">{{ item.preco | currency }} / unidade</p>
+        }
+      </div>
 
-      <button mat-icon-button type="button" class="remover" aria-label="Remover" (click)="remover(item.chave)">
-        <mat-icon>delete</mat-icon>
+      <button type="button" class="remover" [attr.aria-label]="'Remover ' + item.nome" (click)="remover(item)">
+        Remover
       </button>
     </li>
   }

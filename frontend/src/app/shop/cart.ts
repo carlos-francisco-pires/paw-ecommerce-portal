@@ -22,6 +22,12 @@ export interface ItemCarrinho {
 // What a component sends to add a product (the line key is built by the service)
 export type NovoItemCarrinho = Omit<ItemCarrinho, 'chave'>;
 
+// A removed line and where it was, kept to undo the removal
+export interface LinhaRemovida {
+  linha: ItemCarrinho;
+  posicao: number;
+}
+
 const STORAGE_KEY = 'carrinho';
 
 // Builds the line key from the product id and the options sorted by name,
@@ -117,8 +123,34 @@ export class CartService {
     this.publicar([]);
   }
 
-  remover(chave: string) {
-    this.publicar(this.itensSubject.value.filter((item) => item.chave !== chave));
+  /**
+   * Removes a line and returns it with its position, so the caller can offer
+   * "Desfazer" (see restaurar). Returns null when the line does not exist.
+   */
+  remover(chave: string): LinhaRemovida | null {
+    const itens = this.itensSubject.value;
+    const posicao = itens.findIndex((item) => item.chave === chave);
+    if (posicao === -1) {
+      return null;
+    }
+    const linha = { ...itens[posicao] };
+    this.publicar(itens.filter((item) => item.chave !== chave));
+    return { linha, posicao };
+  }
+
+  /**
+   * Puts a removed line back where it was, with the same quantity and options.
+   * If the same configuration was added again meanwhile, the units are joined.
+   */
+  restaurar({ linha, posicao }: LinhaRemovida) {
+    const novosItens = this.itensSubject.value.map((item) => ({ ...item }));
+    const existente = novosItens.find((item) => item.chave === linha.chave);
+    if (existente) {
+      existente.quantidade += linha.quantidade;
+    } else {
+      novosItens.splice(Math.min(posicao, novosItens.length), 0, { ...linha });
+    }
+    this.publicar(novosItens);
   }
 
   // Returns false, and keeps the quantity, when it would go above the stock

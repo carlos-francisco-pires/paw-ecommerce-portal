@@ -31,10 +31,19 @@ export class CartPage implements OnInit, OnDestroy {
     this.subscricao.unsubscribe();
   }
 
-  remover(chave: string) {
-    this.cart.remover(chave);
+  /** Removes the line at once and offers "Desfazer" for a few seconds. */
+  remover(item: ItemCarrinho) {
+    const removida = this.cart.remover(item.chave);
+    if (!removida) {
+      return;
+    }
+    this.notification.successWithAction(`"${item.nome}" removido do carrinho`, 'Desfazer', () =>
+      this.cart.restaurar(removida),
+    );
   }
 
+  // The + button is disabled at the stock limit; the message covers a stale
+  // limit (for example another tab changed the cart)
   aumentar(item: ItemCarrinho) {
     if (!this.cart.atualizarQuantidade(item.chave, item.quantidade + 1)) {
       this.notification.error(mensagemLimiteStock(item.nome, item.stock ?? 0));
