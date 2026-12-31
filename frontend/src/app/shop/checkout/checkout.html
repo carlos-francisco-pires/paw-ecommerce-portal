@@ -1,83 +1,211 @@
-<div class="checkout-container">
-  <h1>Finalizar Compra</h1>
-
-  <mat-card *ngIf="numeroEncomenda()" class="confirmacao-card" role="status">
-    <mat-card-header>
-      <mat-card-title>Encomenda confirmada</mat-card-title>
-    </mat-card-header>
-    <mat-card-content>
-      <p>
-        Obrigado! A tua encomenda <strong>#{{ numeroEncomenda() }}</strong> foi registada.
-        Podes acompanhar o estado em As minhas Encomendas.
-      </p>
-      <div class="confirmacao-acoes">
-        <a mat-raised-button color="primary" routerLink="/minhas-encomendas">Ver as minhas encomendas</a>
-        <a mat-button routerLink="/">Continuar a comprar</a>
+<div class="checkout">
+  @if (encomenda(); as e) {
+    <section class="confirmacao" aria-labelledby="titulo-confirmacao">
+      <div class="confirmacao-topo" role="status">
+        <mat-icon class="confirmacao-icone" aria-hidden="true">check_circle</mat-icon>
+        <div>
+          <h1 id="titulo-confirmacao">Encomenda registada</h1>
+          <p>
+            Obrigado! A tua encomenda <strong class="numero">#{{ numeroCurto(e._id) }}</strong> foi
+            registada.
+          </p>
+        </div>
       </div>
-    </mat-card-content>
-  </mat-card>
 
-  <div *ngIf="itens().length === 0 && !numeroEncomenda()">
-    <p>O teu carrinho está vazio.</p>
-  </div>
-
-  <div *ngIf="itens().length > 0" class="checkout-grid">
-    <mat-card class="resumo-card">
-      <mat-card-header>
-        <mat-card-title>Resumo da Encomenda</mat-card-title>
-      </mat-card-header>
-      <mat-card-content>
-        <div *ngFor="let item of itens()" class="resumo-item">
-          <div>
-            <span>{{ item.nome }} x {{ item.quantidade }}</span>
-            <ul class="item-config" *ngIf="item.configuracaoEscolhida?.length">
-              <li *ngFor="let opcao of item.configuracaoEscolhida">
-                {{ opcao.nome }}: {{ opcao.valorEscolhido }}
-              </li>
-            </ul>
+      <dl class="confirmacao-dados">
+        @if (entregaConfirmada(); as entrega) {
+          <div class="linha">
+            <dt>Entrega</dt>
+            <dd>{{ entrega.texto }}</dd>
           </div>
-          <span>{{ item.preco * item.quantidade | currency }}</span>
+        }
+        <div class="linha total">
+          <dt>Total</dt>
+          <dd>{{ e.total | currency }}</dd>
         </div>
+      </dl>
+      <p class="iva">IVA incluído</p>
 
-        <div class="resumo-linha">
-          <span>Subtotal</span>
-          <span>{{ getTotalProdutos() | currency }}</span>
+      <p class="prazo">
+        <mat-icon aria-hidden="true">schedule</mat-icon>
+        Podes cancelar em As minhas encomendas enquanto a loja não a confirmar e até 10 minutos
+        depois de a confirmar.
+      </p>
+
+      <h2>O que acontece a seguir</h2>
+      <ol class="proximos">
+        @for (passo of proximosPassos(); track passo) {
+          <li>{{ passo }}</li>
+        }
+      </ol>
+
+      <div class="confirmacao-acoes">
+        <a mat-flat-button routerLink="/minhas-encomendas">Ver as minhas encomendas</a>
+        <a mat-stroked-button routerLink="/">Continuar a comprar</a>
+      </div>
+    </section>
+  } @else if (itens().length === 0) {
+    <section class="vazio">
+      <h1>Carrinho</h1>
+      <p>O teu carrinho está vazio.</p>
+      <a mat-stroked-button routerLink="/">Ver o catálogo</a>
+    </section>
+  } @else {
+    <mat-stepper
+      linear
+      class="passos"
+      aria-label="Passos da compra"
+      [selectedIndex]="passoAtual()"
+      (selectionChange)="passoAtual.set($event.selectedIndex); erro.set('')"
+    >
+      <!-- Plain numbers in the step header, also for the steps already done -->
+      <ng-template matStepperIcon="edit" let-index="index">{{ index + 1 }}</ng-template>
+      <ng-template matStepperIcon="done" let-index="index">{{ index + 1 }}</ng-template>
+
+      <mat-step label="Carrinho" [completed]="carrinhoPronto()">
+        <div class="passo">
+          <section class="conteudo" aria-labelledby="titulo-carrinho">
+            <h1 id="titulo-carrinho">Carrinho</h1>
+            <app-cart-page />
+          </section>
+          <ng-container *ngTemplateOutlet="painelResumo; context: { acao: 'Escolher entrega' }" />
         </div>
+      </mat-step>
 
-        <div class="resumo-linha">
-          <span>Entrega</span>
-          <span>{{ getCustoEntrega() | currency }}</span>
+      <mat-step label="Entrega" [completed]="entregaPronta()">
+        <div class="passo">
+          <section class="conteudo" aria-labelledby="titulo-entrega">
+            <h1 id="titulo-entrega">Entrega</h1>
+            <mat-radio-group
+              class="metodos"
+              aria-labelledby="titulo-entrega"
+              [value]="metodoEscolhidoId()"
+              (change)="metodoEscolhidoId.set($event.value)"
+            >
+              @for (opcao of opcoesEntrega(); track opcao.id) {
+                <mat-radio-button class="cartao" [value]="opcao.id">
+                  <span class="cartao-linha">
+                    <span class="cartao-texto">{{ opcao.texto }}</span>
+                    <strong class="cartao-custo">{{
+                      opcao.custo === 0 ? 'Grátis' : (opcao.custo | currency)
+                    }}</strong>
+                  </span>
+                  @if (opcao.aoDomicilio && morada()) {
+                    <span class="cartao-morada">Entrega em: {{ morada() }}</span>
+                  }
+                </mat-radio-button>
+              } @empty {
+                <p class="sem-metodos">De momento não há métodos de entrega disponíveis.</p>
+              }
+            </mat-radio-group>
+            <p class="nota-morada">
+              A morada é a do teu perfil.
+              <a routerLink="/perfil">Alterar no perfil</a>
+            </p>
+            <button mat-button type="button" class="voltar" (click)="voltar()">
+              Voltar ao carrinho
+            </button>
+          </section>
+          <ng-container
+            *ngTemplateOutlet="
+              painelResumo;
+              context: { acao: 'Rever encomenda', bloqueado: !entregaPronta() }
+            "
+          />
         </div>
+      </mat-step>
 
-        <div class="resumo-linha total">
-          <span>Total</span>
-          <span>{{ getTotalProdutos() + getCustoEntrega() | currency }}</span>
+      <mat-step label="Confirmar">
+        <div class="passo">
+          <section class="conteudo" aria-labelledby="titulo-confirmar">
+            <h1 id="titulo-confirmar">Confirmar</h1>
+            <section class="revisao" aria-labelledby="revisao-produtos">
+              <h2 id="revisao-produtos">Produtos</h2>
+              <ul>
+                @for (item of itens(); track item.chave) {
+                  <li>
+                    <div>
+                      <p class="nome">{{ item.quantidade }} × {{ item.nome }}</p>
+                      <p class="detalhe">{{ descricaoOpcoes(item) }}</p>
+                    </div>
+                    <span class="valor">{{ item.preco * item.quantidade | currency }}</span>
+                  </li>
+                }
+              </ul>
+            </section>
+            @if (opcaoEscolhida(); as opcao) {
+              <section class="revisao" aria-labelledby="revisao-entrega">
+                <h2 id="revisao-entrega">Entrega</h2>
+                <ul>
+                  <li>
+                    <div>
+                      <p class="nome">{{ opcao.texto }}</p>
+                      @if (opcao.aoDomicilio && morada()) {
+                        <p class="detalhe">{{ morada() }}</p>
+                      }
+                    </div>
+                    <span class="valor">{{
+                      opcao.custo === 0 ? 'Grátis' : (opcao.custo | currency)
+                    }}</span>
+                  </li>
+                </ul>
+              </section>
+            }
+            <p class="regra">
+              Podes cancelar até 10 minutos depois de a loja confirmar a encomenda.
+            </p>
+            <button mat-button type="button" class="voltar" (click)="voltar()">
+              Voltar à entrega
+            </button>
+          </section>
+          <ng-container
+            *ngTemplateOutlet="
+              painelResumo;
+              context: { acao: 'Confirmar encomenda', bloqueado: aEnviar() }
+            "
+          />
         </div>
-      </mat-card-content>
-    </mat-card>
-
-    <mat-card class="metodo-card">
-      <mat-card-header>
-        <mat-card-title>Método de Entrega</mat-card-title>
-      </mat-card-header>
-      <mat-card-content>
-        <form [formGroup]="checkoutForm">
-          <mat-form-field appearance="outline" class="full-width">
-            <mat-label>Escolhe o método</mat-label>
-            <mat-select formControlName="metodoEntrega">
-              <mat-option *ngFor="let metodo of metodosEntrega()" [value]="metodo._id">
-                {{ metodo.nome | label: 'deliveryMethod' }} — {{ metodo.custo | currency }}
-              </mat-option>
-            </mat-select>
-          </mat-form-field>
-        </form>
-
-        <p class="erro" *ngIf="erro()">{{ erro() }}</p>
-
-        <button mat-raised-button color="primary" class="full-width" (click)="finalizarCompra()">
-          Confirmar Encomenda
-        </button>
-      </mat-card-content>
-    </mat-card>
-  </div>
+      </mat-step>
+    </mat-stepper>
+  }
 </div>
+
+<!-- Summary shown on every step, with the main action of that step -->
+<ng-template #painelResumo let-acao="acao" let-bloqueado="bloqueado">
+  <aside class="resumo" aria-label="Resumo">
+    <h2>Resumo</h2>
+    <dl>
+      <div class="linha">
+        <dt>Produtos ({{ resumo().produtos }})</dt>
+        <dd>{{ resumo().subtotal | currency }}</dd>
+      </div>
+      <div class="linha">
+        <dt>Entrega</dt>
+        <dd>
+          @if (resumo().custoEntrega === null) {
+            {{
+              passoAtual() === passoCarrinho ? 'Escolhes no passo seguinte' : 'Escolhe um método'
+            }}
+          } @else if (resumo().custoEntrega === 0) {
+            Grátis
+          } @else {
+            {{ resumo().custoEntrega | currency }}
+          }
+        </dd>
+      </div>
+      <div class="linha total" aria-live="polite">
+        <dt>Total</dt>
+        <dd>{{ resumo().total | currency }}</dd>
+      </div>
+    </dl>
+    <p class="iva">IVA incluído</p>
+
+    @if (erro()) {
+      <p class="erro" role="alert">{{ erro() }}</p>
+    }
+
+    <button mat-flat-button type="button" class="acao" [disabled]="bloqueado" (click)="avancar()">
+      {{ acao }}
+    </button>
+  </aside>
+</ng-template>

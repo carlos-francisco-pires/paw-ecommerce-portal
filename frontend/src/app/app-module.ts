@@ -22,6 +22,7 @@ import { MatDialogModule } from '@angular/material/dialog';
 import { MatCheckboxModule } from '@angular/material/checkbox';
 import { MatChipsModule } from '@angular/material/chips';
 import { MatRadioModule } from '@angular/material/radio';
+import { MatStepperModule } from '@angular/material/stepper';
 import { FormsModule } from '@angular/forms';
 
 import { AppRoutingModule } from './app-routing-module';
@@ -108,6 +109,7 @@ registerLocaleData(localePt);
     MatCheckboxModule,
     MatChipsModule,
     MatRadioModule,
+    MatStepperModule,
     FormsModule,
   ],
   providers: [

@@ -1,208 +1,423 @@
-.checkout-container {
-  min-height: calc(100vh - 64px);
-  padding: 35px 40px 60px;
-  background: var(--paper);
-}
+/* Cart and checkout flow (docs/design/03-cart-checkout.png). Values come
+   from the design tokens in styles.css. */
 
-/* Título */
-
-.checkout-container h1 {
-  max-width: 1000px;
-  margin: 0 auto 28px;
-  font-size: 30px;
-  font-weight: 600;
+.checkout {
+  max-width: 1200px;
+  margin: 0 auto;
+  padding: var(--space-5) var(--space-6) var(--space-6);
   color: var(--ink);
 }
 
-/* Layout */
+h1 {
+  margin: 0 0 var(--space-4);
+  font-size: var(--text-xl);
+  font-weight: var(--weight-title);
+}
 
-.checkout-grid {
-  max-width: 1000px;
-  margin: 0 auto;
+/* Stepper: the step header sits on the right, as in the prototype */
 
+.passos {
+  background: none;
+}
+
+.passos ::ng-deep .mat-horizontal-stepper-header-container {
+  max-width: 420px;
+  margin: 0 0 var(--space-4) auto;
+}
+
+.passos ::ng-deep .mat-horizontal-stepper-header {
+  height: var(--touch-target);
+  padding: 0 var(--space-2);
+}
+
+.passos ::ng-deep .mat-step-header:hover,
+.passos ::ng-deep .mat-step-header.cdk-program-focused,
+.passos ::ng-deep .mat-step-header.cdk-mouse-focused {
+  background: none;
+}
+
+.passos ::ng-deep .mat-step-header.cdk-keyboard-focused {
+  background: none;
+  outline: 2px solid var(--primary);
+  outline-offset: -2px;
+  border-radius: var(--radius-control);
+}
+
+.passos ::ng-deep .mat-stepper-horizontal-line {
+  margin: 0;
+  min-width: var(--space-4);
+}
+
+.passos ::ng-deep .mat-horizontal-content-container {
+  padding: 0;
+}
+
+.passos ::ng-deep .mat-step-icon {
+  width: 22px;
+  height: 22px;
+  font-size: var(--text-xs);
+  color: var(--muted);
+  background: none;
+  border: 1px solid var(--field);
+}
+
+.passos ::ng-deep .mat-step-icon-selected {
+  color: var(--primary);
+  border-color: var(--primary);
+}
+
+.passos ::ng-deep .mat-step-label {
+  font-size: var(--text-xs);
+}
+
+.passos ::ng-deep .mat-step-label-selected {
+  font-weight: var(--weight-label);
+  color: var(--primary);
+}
+
+/* Each step: the content on the left, the summary on the right */
+
+.passo {
   display: grid;
-  grid-template-columns: 1.2fr 0.8fr;
-  gap: 20px;
+  grid-template-columns: minmax(0, 1fr) 300px;
+  gap: var(--space-5);
   align-items: start;
 }
 
-/* Cards */
+.voltar {
+  margin-top: var(--space-4);
+  color: var(--primary);
+}
 
-.resumo-card,
-.metodo-card {
-  border-radius: 8px;
+/* Entrega: methods as radio cards (same card style as the product page) */
+
+.metodos {
+  display: grid;
+  gap: var(--space-2);
+}
+
+.cartao {
+  position: relative;
+  display: block;
+  background: var(--surface);
   border: 1px solid var(--rule);
-  background: var(--paper);
-  box-shadow: none;
+  border-radius: var(--radius-control);
+  transition:
+    border-color var(--duration),
+    background-color var(--duration);
 }
 
-/* Cabeçalho */
-
-mat-card-header {
-  padding: 20px 22px 12px;
+.cartao:hover {
+  border-color: var(--field);
 }
 
-mat-card-title {
-  font-size: 18px;
-  font-weight: 600;
+.cartao.mat-mdc-radio-checked {
+  border-color: var(--primary);
+  box-shadow: inset 0 0 0 1px var(--primary);
+}
+
+.cartao.cdk-keyboard-focused {
+  outline: 2px solid var(--primary);
+  outline-offset: 2px;
+}
+
+.cartao ::ng-deep .mdc-form-field {
+  display: block;
+}
+
+.cartao ::ng-deep .mdc-radio {
+  position: absolute;
+  width: 1px;
+  height: 1px;
+  padding: 0;
+  overflow: hidden;
+  opacity: 0;
+}
+
+/* The whole card is the clickable label */
+.cartao ::ng-deep .mdc-label {
+  display: flex;
+  flex-direction: column;
+  gap: 2px;
+  min-height: var(--touch-target);
+  padding: var(--space-3) var(--space-4);
+  cursor: pointer;
+  box-sizing: border-box;
+}
+
+.cartao-linha {
+  display: flex;
+  justify-content: space-between;
+  gap: var(--space-3);
+  font-size: var(--text-sm);
   color: var(--ink);
 }
 
-/* Conteúdo */
-
-mat-card-content {
-  padding: 8px 22px 22px;
+.cartao-texto {
+  font-weight: var(--weight-label);
 }
 
-/* Produtos do resumo */
+.cartao-custo {
+  font-variant-numeric: tabular-nums;
+}
 
-.resumo-item {
-  display: flex;
-  justify-content: space-between;
-  align-items: center;
-  gap: 20px;
-
-  padding: 11px 0;
-
+.cartao-morada {
+  font-size: var(--text-xs);
   color: var(--muted);
-  font-size: 14px;
 }
 
-.resumo-item+.resumo-item {
-  border-top: 1px solid var(--rule);
+.sem-metodos,
+.nota-morada,
+.regra {
+  font-size: var(--text-xs);
+  color: var(--muted);
 }
 
-/* Configuração escolhida */
+.nota-morada a {
+  color: var(--primary);
+}
 
-.item-config {
-  margin: 4px 0 0;
+/* Confirmar: what will be ordered */
+
+.revisao {
+  margin-bottom: var(--space-4);
+  background: var(--surface);
+  border: 1px solid var(--rule);
+  border-radius: var(--radius-panel);
+}
+
+.revisao h2 {
+  margin: 0;
+  padding: var(--space-3) var(--space-4);
+  font-size: var(--text-sm);
+  font-weight: var(--weight-label);
+  border-bottom: 1px solid var(--rule-soft);
+}
+
+.revisao ul {
+  margin: 0;
   padding: 0;
   list-style: none;
-  color: var(--muted);
-  font-size: 13px;
 }
 
-/* Subtotal e entrega */
-
-.resumo-linha {
+.revisao li {
   display: flex;
   justify-content: space-between;
-  align-items: center;
+  gap: var(--space-3);
+  padding: var(--space-3) var(--space-4);
+}
 
-  padding: 11px 0;
+.revisao li + li {
+  border-top: 1px solid var(--rule-soft);
+}
 
+.revisao p {
+  margin: 0;
+}
+
+.revisao .nome {
+  font-size: var(--text-sm);
+  font-weight: var(--weight-label);
+}
+
+.revisao .detalhe {
+  margin-top: 2px;
+  font-size: var(--text-xs);
   color: var(--muted);
-  font-size: 14px;
 }
 
-/* Total */
+.revisao .valor {
+  white-space: nowrap;
+  font-size: var(--text-sm);
+  font-weight: var(--weight-title);
+  font-variant-numeric: tabular-nums;
+}
 
-.resumo-linha.total {
-  margin-top: 8px;
-  padding-top: 16px;
+/* Summary */
 
-  border-top: 1px solid var(--rule);
+/* Not sticky: the stepper content clips its overflow, so sticky would only
+   push the panel down */
+.resumo {
+  padding: var(--space-4);
+  background: var(--surface);
+  border: 1px solid var(--rule);
+  border-radius: var(--radius-panel);
+}
 
+.resumo h2 {
+  margin: 0 0 var(--space-3);
+  font-size: var(--text-md);
+  font-weight: var(--weight-title);
+}
+
+.resumo dl {
+  margin: 0;
+}
+
+.linha {
+  display: flex;
+  justify-content: space-between;
+  gap: var(--space-3);
+  padding: var(--space-2) 0;
+  font-size: var(--text-sm);
+  color: var(--ink-2);
+}
+
+.linha dd {
+  margin: 0;
+  text-align: right;
+  font-variant-numeric: tabular-nums;
+}
+
+.linha.total {
+  align-items: baseline;
+  margin-top: var(--space-2);
+  padding-top: var(--space-4);
+  border-top: 1px solid var(--rule-soft);
   color: var(--ink);
-  font-size: 20px;
-  font-weight: 600;
 }
 
-/* Método de entrega */
-
-.full-width {
-  width: 100%;
+.linha.total dt {
+  font-weight: var(--weight-label);
 }
 
-.metodo-card mat-form-field {
-  margin-bottom: 5px;
+.linha.total dd {
+  font-size: var(--text-lg);
+  font-weight: var(--weight-title);
 }
 
-.metodo-card button {
-  height: 46px;
-  margin-top: 8px;
-
-  font-size: 14px;
-  font-weight: 500;
+.iva {
+  margin: 0 0 var(--space-4);
+  font-size: var(--text-xs);
+  color: var(--muted);
 }
-
-/* Erro */
 
 .erro {
-  margin: 4px 0 12px;
-  padding: 9px 11px;
-
-  border-radius: 5px;
-
-  background: var(--error-soft);
+  margin: 0 0 var(--space-3);
+  padding: var(--space-2) var(--space-3);
+  font-size: var(--text-sm);
   color: var(--error);
-
-  font-size: 13px;
+  background: var(--error-soft);
+  border-radius: var(--radius-control);
 }
 
-/* Carrinho vazio */
-
-.checkout-container>div>p {
-  color: var(--muted);
+.acao {
+  width: 100%;
+  height: var(--touch-target);
 }
 
-.checkout-container>div:first-of-type>p {
-  text-align: center;
-  margin-top: 80px;
-  font-size: 16px;
+/* Empty cart and confirmation */
+
+.vazio p {
+  color: var(--ink-2);
 }
 
-/* Desktop */
-
-@media (min-width: 900px) {
-  .metodo-card {
-    position: sticky;
-    top: 20px;
-  }
+.numero {
+  font-family: var(--font-mono);
 }
 
-/* Telemóveis */
-
-@media (max-width: 700px) {
-  .checkout-container {
-    padding: 25px 15px;
-  }
-
-  .checkout-container h1 {
-    font-size: 26px;
-  }
-
-  .checkout-grid {
-    grid-template-columns: 1fr;
-  }
-
-  .resumo-card,
-  .metodo-card {
-    width: 100%;
-  }
-
-  .metodo-card {
-    position: static;
-  }
-}
-/* Order confirmation */
-
-.confirmacao-card {
-  max-width: 1000px;
+.confirmacao {
+  max-width: 640px;
   margin: 0 auto;
-  border-radius: 12px;
+  padding: var(--space-5);
+  background: var(--surface);
   border: 1px solid var(--rule);
-  background: var(--paper);
+  border-radius: var(--radius-panel);
 }
 
-.confirmacao-card p {
-  font-size: 15px;
-  color: var(--ink);
+.confirmacao-topo {
+  display: flex;
+  gap: var(--space-3);
+  align-items: flex-start;
+}
+
+.confirmacao-topo h1 {
+  margin-bottom: var(--space-1);
+}
+
+.confirmacao-topo p {
+  margin: 0;
+  color: var(--ink-2);
+}
+
+.confirmacao-icone {
+  width: 32px;
+  height: 32px;
+  font-size: 32px;
+  color: var(--primary);
+}
+
+.confirmacao-dados {
+  margin: var(--space-5) 0 0;
+}
+
+.prazo {
+  display: flex;
+  gap: var(--space-2);
+  align-items: flex-start;
+  padding: var(--space-3);
+  font-size: var(--text-sm);
+  color: var(--warn);
+  background: var(--warn-soft);
+  border-radius: var(--radius-control);
+}
+
+.prazo mat-icon {
+  flex: none;
+  width: 18px;
+  height: 18px;
+  font-size: 18px;
+}
+
+.confirmacao h2 {
+  margin: var(--space-5) 0 var(--space-2);
+  font-size: var(--text-md);
+  font-weight: var(--weight-title);
+}
+
+.proximos {
+  margin: 0;
+  padding-left: var(--space-5);
+  font-size: var(--text-sm);
+  color: var(--ink-2);
+}
+
+.proximos li + li {
+  margin-top: var(--space-1);
 }
 
 .confirmacao-acoes {
   display: flex;
   flex-wrap: wrap;
-  gap: 12px;
-  margin-top: 16px;
+  gap: var(--space-3);
+  margin-top: var(--space-5);
+}
+
+/* Small screens: one column, the summary under the content */
+
+@media (max-width: 768px) {
+  .checkout {
+    padding: var(--space-4);
+  }
+
+  .passos ::ng-deep .mat-horizontal-stepper-header-container {
+    max-width: none;
+    margin-left: 0;
+  }
+
+  .passo {
+    grid-template-columns: minmax(0, 1fr);
+  }
+
+  .confirmacao {
+    padding: var(--space-4);
+  }
+
+  .confirmacao-topo h1 {
+    font-size: var(--text-lg);
+  }
+
+  .confirmacao-acoes a {
+    flex: 1 1 100%;
+  }
 }

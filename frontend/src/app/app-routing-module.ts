@@ -5,8 +5,8 @@ import { Register } from './auth/register/register';
 import { Home } from './shop/home/home';
 import { authGuard } from './core/auth-guard';
 import { ProductDetail } from './shop/product-detail/product-detail';
-import { CartPage } from './shop/cart-page/cart-page';
 import { Checkout } from './shop/checkout/checkout';
+import { PASSO_ENTREGA } from './shop/checkout-steps';
 import { MyOrders } from './client-area/my-orders/my-orders';
 import { ManageCategories } from './admin/manage-categories/manage-categories';
 import { roleGuard } from './core/role-guard';
@@ -29,8 +29,15 @@ const routes: Routes = [
   { path: 'register', component: Register },
   { path: 'produtos/:id', component: ProductDetail },
   { path: '', component: Home },
-  { path: 'carrinho', component: CartPage },
-  { path: 'checkout', component: Checkout, canActivate: [authGuard] },
+  // Cart and checkout are one flow: /carrinho opens its first step and
+  // /checkout (login required) the delivery step
+  { path: 'carrinho', component: Checkout },
+  {
+    path: 'checkout',
+    component: Checkout,
+    canActivate: [authGuard],
+    data: { passo: PASSO_ENTREGA },
+  },
   { path: 'minhas-encomendas', component: MyOrders, canActivate: [authGuard] },
   {
     path: 'admin/categorias',
