@@ -1,9 +1,10 @@
-import { Component, OnInit, OnDestroy, signal } from '@angular/core';
+import { Component, OnDestroy, OnInit, signal } from '@angular/core';
 import { Subscription } from 'rxjs';
 import { CartService, ItemCarrinho, mensagemLimiteStock } from '../cart';
-import { Router } from '@angular/router';
 import { NotificationService } from '../../core/notification.service';
+import { descricaoOpcoes } from '../checkout-steps';
 
+/** Lines of the cart, shown in the first step of the checkout flow. */
 @Component({
   selector: 'app-cart-page',
   standalone: false,
@@ -12,11 +13,11 @@ import { NotificationService } from '../../core/notification.service';
 })
 export class CartPage implements OnInit, OnDestroy {
   readonly itens = signal<ItemCarrinho[]>([]);
+  readonly descricaoOpcoes = descricaoOpcoes;
   private subscricao!: Subscription;
 
   constructor(
     private cart: CartService,
-    private router: Router,
     private notification: NotificationService,
   ) {}
 
@@ -30,17 +31,13 @@ export class CartPage implements OnInit, OnDestroy {
     this.subscricao.unsubscribe();
   }
 
-  getTotal(): number {
-    return this.cart.getTotal();
-  }
-
   remover(chave: string) {
     this.cart.remover(chave);
   }
 
   aumentar(item: ItemCarrinho) {
     if (!this.cart.atualizarQuantidade(item.chave, item.quantidade + 1)) {
-      this.notification.error(mensagemLimiteStock(item.nome, item.stock));
+      this.notification.error(mensagemLimiteStock(item.nome, item.stock ?? 0));
     }
   }
 

@@ -1,43 +1,30 @@
-<div class="cart-container">
-  <h1>O meu Carrinho</h1>
+<!-- Lines of the cart: the first step of the checkout flow -->
+<ul class="linhas" aria-label="Produtos no carrinho">
+  @for (item of itens(); track item.chave) {
+    <li class="linha">
+      <div class="info">
+        <p class="nome">{{ item.nome }}</p>
+        <p class="opcoes">{{ descricaoOpcoes(item) }}</p>
+        @if (noLimite(item)) {
+          <p class="aviso-stock">Máximo disponível em stock</p>
+        }
+      </div>
 
-  <p *ngIf="itens().length === 0">O teu carrinho está vazio.</p>
-
-  <div *ngIf="itens().length > 0">
-    <mat-card *ngFor="let item of itens()" class="item-card">
-      <mat-card-content class="item-content">
-        <div class="item-info">
-          <h3>{{ item.nome }}</h3>
-          <ul class="item-config" *ngIf="item.configuracaoEscolhida?.length">
-            <li *ngFor="let opcao of item.configuracaoEscolhida">
-              {{ opcao.nome }}: {{ opcao.valorEscolhido }}
-            </li>
-          </ul>
-          <p>{{ item.preco | currency }} / unidade</p>
-          <p class="aviso-stock" *ngIf="noLimite(item)">Máximo disponível em stock</p>
-        </div>
-
-        <div class="item-quantidade">
-          <button mat-icon-button (click)="diminuir(item)">
-            <mat-icon>remove</mat-icon>
-          </button>
-          <span>{{ item.quantidade }}</span>
-          <button mat-icon-button (click)="aumentar(item)">
-            <mat-icon>add</mat-icon>
-          </button>
-        </div>
-
-        <div class="item-subtotal">{{ item.preco * item.quantidade | currency }}</div>
-
-        <button mat-icon-button color="warn" (click)="remover(item.chave)">
-          <mat-icon>delete</mat-icon>
+      <div class="quantidade">
+        <button mat-icon-button type="button" aria-label="Menos uma unidade" (click)="diminuir(item)">
+          <mat-icon>remove</mat-icon>
         </button>
-      </mat-card-content>
-    </mat-card>
+        <span>{{ item.quantidade }}</span>
+        <button mat-icon-button type="button" aria-label="Mais uma unidade" (click)="aumentar(item)">
+          <mat-icon>add</mat-icon>
+        </button>
+      </div>
 
-    <div class="cart-total">
-      <h2>Total: {{ getTotal() | currency }}</h2>
-      <button mat-raised-button color="primary" routerLink="/checkout">Finalizar Compra</button>
-    </div>
-  </div>
-</div>
+      <p class="subtotal">{{ item.preco * item.quantidade | currency }}</p>
+
+      <button mat-icon-button type="button" class="remover" aria-label="Remover" (click)="remover(item.chave)">
+        <mat-icon>delete</mat-icon>
+      </button>
+    </li>
+  }
+</ul>
