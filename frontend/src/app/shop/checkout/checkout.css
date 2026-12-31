@@ -235,9 +235,9 @@ h1 {
 
 /* Summary */
 
+/* Not sticky: the stepper content clips its overflow, so sticky would only
+   push the panel down */
 .resumo {
-  position: sticky;
-  top: var(--space-4);
   padding: var(--space-4);
   background: var(--surface);
   border: 1px solid var(--rule);
@@ -308,8 +308,7 @@ h1 {
 
 /* Empty cart and confirmation */
 
-.vazio p,
-.confirmacao p {
+.vazio p {
   color: var(--ink-2);
 }
 
@@ -317,11 +316,81 @@ h1 {
   font-family: var(--font-mono);
 }
 
+.confirmacao {
+  max-width: 640px;
+  margin: 0 auto;
+  padding: var(--space-5);
+  background: var(--surface);
+  border: 1px solid var(--rule);
+  border-radius: var(--radius-panel);
+}
+
+.confirmacao-topo {
+  display: flex;
+  gap: var(--space-3);
+  align-items: flex-start;
+}
+
+.confirmacao-topo h1 {
+  margin-bottom: var(--space-1);
+}
+
+.confirmacao-topo p {
+  margin: 0;
+  color: var(--ink-2);
+}
+
+.confirmacao-icone {
+  width: 32px;
+  height: 32px;
+  font-size: 32px;
+  color: var(--primary);
+}
+
+.confirmacao-dados {
+  margin: var(--space-5) 0 0;
+}
+
+.prazo {
+  display: flex;
+  gap: var(--space-2);
+  align-items: flex-start;
+  padding: var(--space-3);
+  font-size: var(--text-sm);
+  color: var(--warn);
+  background: var(--warn-soft);
+  border-radius: var(--radius-control);
+}
+
+.prazo mat-icon {
+  flex: none;
+  width: 18px;
+  height: 18px;
+  font-size: 18px;
+}
+
+.confirmacao h2 {
+  margin: var(--space-5) 0 var(--space-2);
+  font-size: var(--text-md);
+  font-weight: var(--weight-title);
+}
+
+.proximos {
+  margin: 0;
+  padding-left: var(--space-5);
+  font-size: var(--text-sm);
+  color: var(--ink-2);
+}
+
+.proximos li + li {
+  margin-top: var(--space-1);
+}
+
 .confirmacao-acoes {
   display: flex;
   flex-wrap: wrap;
   gap: var(--space-3);
-  margin-top: var(--space-4);
+  margin-top: var(--space-5);
 }
 
 /* Small screens: one column, the summary under the content */
@@ -340,7 +409,15 @@ h1 {
     grid-template-columns: minmax(0, 1fr);
   }
 
-  .resumo {
-    position: static;
+  .confirmacao {
+    padding: var(--space-4);
+  }
+
+  .confirmacao-topo h1 {
+    font-size: var(--text-lg);
+  }
+
+  .confirmacao-acoes a {
+    flex: 1 1 100%;
   }
 }

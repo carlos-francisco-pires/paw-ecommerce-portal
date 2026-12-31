@@ -1,14 +1,47 @@
 <div class="checkout">
   @if (encomenda(); as e) {
-    <section class="confirmacao" role="status">
-      <h1>Encomenda confirmada</h1>
-      <p>
-        Obrigado! A tua encomenda <strong class="numero">#{{ numeroCurto(e) }}</strong> foi registada.
-        Podes acompanhar o estado em As minhas encomendas.
+    <section class="confirmacao" aria-labelledby="titulo-confirmacao">
+      <div class="confirmacao-topo" role="status">
+        <mat-icon class="confirmacao-icone" aria-hidden="true">check_circle</mat-icon>
+        <div>
+          <h1 id="titulo-confirmacao">Encomenda registada</h1>
+          <p>
+            Obrigado! A tua encomenda <strong class="numero">#{{ numeroCurto(e._id) }}</strong> foi
+            registada.
+          </p>
+        </div>
+      </div>
+
+      <dl class="confirmacao-dados">
+        @if (entregaConfirmada(); as entrega) {
+          <div class="linha">
+            <dt>Entrega</dt>
+            <dd>{{ entrega.texto }}</dd>
+          </div>
+        }
+        <div class="linha total">
+          <dt>Total</dt>
+          <dd>{{ e.total | currency }}</dd>
+        </div>
+      </dl>
+      <p class="iva">IVA incluído</p>
+
+      <p class="prazo">
+        <mat-icon aria-hidden="true">schedule</mat-icon>
+        Podes cancelar em As minhas encomendas enquanto a loja não a confirmar e até 10 minutos
+        depois de a confirmar.
       </p>
+
+      <h2>O que acontece a seguir</h2>
+      <ol class="proximos">
+        @for (passo of proximosPassos(); track passo) {
+          <li>{{ passo }}</li>
+        }
+      </ol>
+
       <div class="confirmacao-acoes">
         <a mat-flat-button routerLink="/minhas-encomendas">Ver as minhas encomendas</a>
-        <a mat-button routerLink="/">Continuar a comprar</a>
+        <a mat-stroked-button routerLink="/">Continuar a comprar</a>
       </div>
     </section>
   } @else if (itens().length === 0) {
@@ -53,7 +86,9 @@
                 <mat-radio-button class="cartao" [value]="opcao.id">
                   <span class="cartao-linha">
                     <span class="cartao-texto">{{ opcao.texto }}</span>
-                    <strong class="cartao-custo">{{ opcao.custo === 0 ? 'Grátis' : (opcao.custo | currency) }}</strong>
+                    <strong class="cartao-custo">{{
+                      opcao.custo === 0 ? 'Grátis' : (opcao.custo | currency)
+                    }}</strong>
                   </span>
                   @if (opcao.aoDomicilio && morada()) {
                     <span class="cartao-morada">Entrega em: {{ morada() }}</span>
@@ -67,10 +102,15 @@
               A morada é a do teu perfil.
               <a routerLink="/perfil">Alterar no perfil</a>
             </p>
-            <button mat-button type="button" class="voltar" (click)="voltar()">Voltar ao carrinho</button>
+            <button mat-button type="button" class="voltar" (click)="voltar()">
+              Voltar ao carrinho
+            </button>
           </section>
           <ng-container
-            *ngTemplateOutlet="painelResumo; context: { acao: 'Rever encomenda', bloqueado: !entregaPronta() }"
+            *ngTemplateOutlet="
+              painelResumo;
+              context: { acao: 'Rever encomenda', bloqueado: !entregaPronta() }
+            "
           />
         </div>
       </mat-step>
@@ -104,16 +144,25 @@
                         <p class="detalhe">{{ morada() }}</p>
                       }
                     </div>
-                    <span class="valor">{{ opcao.custo === 0 ? 'Grátis' : (opcao.custo | currency) }}</span>
+                    <span class="valor">{{
+                      opcao.custo === 0 ? 'Grátis' : (opcao.custo | currency)
+                    }}</span>
                   </li>
                 </ul>
               </section>
             }
-            <p class="regra">Podes cancelar até 10 minutos depois de a loja confirmar a encomenda.</p>
-            <button mat-button type="button" class="voltar" (click)="voltar()">Voltar à entrega</button>
+            <p class="regra">
+              Podes cancelar até 10 minutos depois de a loja confirmar a encomenda.
+            </p>
+            <button mat-button type="button" class="voltar" (click)="voltar()">
+              Voltar à entrega
+            </button>
           </section>
           <ng-container
-            *ngTemplateOutlet="painelResumo; context: { acao: 'Confirmar encomenda', bloqueado: aEnviar() }"
+            *ngTemplateOutlet="
+              painelResumo;
+              context: { acao: 'Confirmar encomenda', bloqueado: aEnviar() }
+            "
           />
         </div>
       </mat-step>
@@ -134,7 +183,9 @@
         <dt>Entrega</dt>
         <dd>
           @if (resumo().custoEntrega === null) {
-            {{ passoAtual() === passoCarrinho ? 'Escolhes no passo seguinte' : 'Escolhe um método' }}
+            {{
+              passoAtual() === passoCarrinho ? 'Escolhes no passo seguinte' : 'Escolhe um método'
+            }}
           } @else if (resumo().custoEntrega === 0) {
             Grátis
           } @else {

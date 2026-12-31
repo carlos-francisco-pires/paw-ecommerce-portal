@@ -77,3 +77,19 @@ export function opcoesEntrega(metodos: DeliveryMethod[]): OpcaoEntrega[] {
     }))
     .sort((a, b) => a.custo - b.custo);
 }
+
+/** Short order number, the same as in My Orders (last 6 characters of the id). */
+export function numeroCurto(id: string): string {
+  return String(id).slice(-6);
+}
+
+/** What happens after the order is placed, for the confirmation screen. */
+export function proximosPassos(aoDomicilio: boolean): string[] {
+  return [
+    'A loja confirma a encomenda e começa a prepará-la.',
+    aoDomicilio
+      ? 'Quando estiver pronta, segue para a morada indicada.'
+      : 'Quando estiver pronta, podes levantá-la na loja.',
+    'Acompanhas cada mudança de estado em As minhas encomendas.',
+  ];
+}

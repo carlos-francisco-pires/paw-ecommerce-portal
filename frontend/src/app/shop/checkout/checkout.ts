@@ -12,8 +12,11 @@ import {
   PASSO_CARRINHO,
   PASSO_CONFIRMAR,
   PASSO_ENTREGA,
+  OpcaoEntrega,
   descricaoOpcoes,
+  numeroCurto,
   opcoesEntrega,
+  proximosPassos,
   resumoCheckout,
 } from '../checkout-steps';
 
@@ -42,6 +45,10 @@ export class Checkout implements OnInit, OnDestroy {
   readonly aEnviar = signal(false);
   // The order created by the API; once set, the confirmation replaces the steps
   readonly encomenda = signal<Order | null>(null);
+  // Delivery chosen for that order, kept because the cart and choices reset
+  readonly entregaConfirmada = signal<OpcaoEntrega | null>(null);
+  readonly proximosPassos = computed(() => proximosPassos(!!this.entregaConfirmada()?.aoDomicilio));
+  readonly numeroCurto = numeroCurto;
   readonly passoAtual = signal(PASSO_CARRINHO);
 
   readonly autenticado = signal(false);
@@ -147,8 +154,10 @@ export class Checkout implements OnInit, OnDestroy {
           // instead of the "empty cart" message.
           this.erro.set('');
           this.aEnviar.set(false);
+          this.entregaConfirmada.set(this.opcaoEscolhida());
           this.encomenda.set(encomenda);
           this.cart.limpar();
+          window.scrollTo({ top: 0 });
         },
         error: (err) => {
           // The cart is kept, so the customer can fix the problem and try again.
@@ -156,9 +165,5 @@ export class Checkout implements OnInit, OnDestroy {
           this.erro.set(err.error?.message || 'Erro ao criar a encomenda');
         },
       });
-  }
-
-  numeroCurto(encomenda: Order): string {
-    return String(encomenda._id).slice(-6);
   }
 }

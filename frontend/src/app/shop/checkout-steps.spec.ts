@@ -1,6 +1,13 @@
 import { DeliveryMethod } from '../models';
 import { ItemCarrinho } from './cart';
-import { descricaoOpcoes, entregaAoDomicilio, opcoesEntrega, resumoCheckout } from './checkout-steps';
+import {
+  descricaoOpcoes,
+  entregaAoDomicilio,
+  numeroCurto,
+  opcoesEntrega,
+  proximosPassos,
+  resumoCheckout,
+} from './checkout-steps';
 
 function linha(dados: Partial<ItemCarrinho> = {}): ItemCarrinho {
   return {
@@ -21,7 +28,10 @@ function metodo(dados: Partial<DeliveryMethod> = {}): DeliveryMethod {
 describe('resumoCheckout', () => {
   it('counts units, adds the lines and leaves the delivery open before it is chosen', () => {
     const resumo = resumoCheckout(
-      [linha({ preco: 869.99 }), linha({ chave: 'p2|', produtoId: 'p2', preco: 49.9, quantidade: 2 })],
+      [
+        linha({ preco: 869.99 }),
+        linha({ chave: 'p2|', produtoId: 'p2', preco: 49.9, quantidade: 2 }),
+      ],
       null,
     );
     expect(resumo).toEqual({ produtos: 3, subtotal: 969.79, custoEntrega: null, total: 969.79 });
@@ -34,18 +44,29 @@ describe('resumoCheckout', () => {
   });
 
   it('shows a free method as 0 and keeps the total', () => {
-    const resumo = resumoCheckout([linha({ preco: 10 })], metodo({ nome: 'levantamento_loja', custo: 0 }));
+    const resumo = resumoCheckout(
+      [linha({ preco: 10 })],
+      metodo({ nome: 'levantamento_loja', custo: 0 }),
+    );
     expect(resumo.custoEntrega).toBe(0);
     expect(resumo.total).toBe(10);
   });
 
   it('rounds to cents', () => {
-    const resumo = resumoCheckout([linha({ preco: 0.1 }), linha({ chave: 'p2|', preco: 0.2 })], null);
+    const resumo = resumoCheckout(
+      [linha({ preco: 0.1 }), linha({ chave: 'p2|', preco: 0.2 })],
+      null,
+    );
     expect(resumo.subtotal).toBe(0.3);
   });
 
   it('gives zeros for an empty cart', () => {
-    expect(resumoCheckout([], null)).toEqual({ produtos: 0, subtotal: 0, custoEntrega: null, total: 0 });
+    expect(resumoCheckout([], null)).toEqual({
+      produtos: 0,
+      subtotal: 0,
+      custoEntrega: null,
+      total: 0,
+    });
   });
 });
 
@@ -86,5 +107,19 @@ describe('entregaAoDomicilio', () => {
     expect(entregaAoDomicilio('estafeta')).toBe(true);
     expect(entregaAoDomicilio('transportadora')).toBe(true);
     expect(entregaAoDomicilio('levantamento_loja')).toBe(false);
+  });
+});
+
+describe('numeroCurto', () => {
+  it('keeps the last 6 characters of the id, as My Orders does', () => {
+    expect(numeroCurto('6b3662cffb1832e32153a5b9')).toBe('53a5b9');
+  });
+});
+
+describe('proximosPassos', () => {
+  it('says where the order goes for home delivery and for store pickup', () => {
+    expect(proximosPassos(true)[1]).toContain('morada');
+    expect(proximosPassos(false)[1]).toContain('levantá-la na loja');
+    expect(proximosPassos(true)).toHaveLength(3);
   });
 });

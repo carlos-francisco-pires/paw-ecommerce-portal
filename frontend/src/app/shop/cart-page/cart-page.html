@@ -37,7 +37,12 @@
         }
       </div>
 
-      <button type="button" class="remover" [attr.aria-label]="'Remover ' + item.nome" (click)="remover(item)">
+      <button
+        type="button"
+        class="remover"
+        [attr.aria-label]="'Remover ' + item.nome"
+        (click)="remover(item)"
+      >
         Remover
       </button>
     </li>

@@ -32,7 +32,12 @@ const routes: Routes = [
   // Cart and checkout are one flow: /carrinho opens its first step and
   // /checkout (login required) the delivery step
   { path: 'carrinho', component: Checkout },
-  { path: 'checkout', component: Checkout, canActivate: [authGuard], data: { passo: PASSO_ENTREGA } },
+  {
+    path: 'checkout',
+    component: Checkout,
+    canActivate: [authGuard],
+    data: { passo: PASSO_ENTREGA },
+  },
   { path: 'minhas-encomendas', component: MyOrders, canActivate: [authGuard] },
   {
     path: 'admin/categorias',
