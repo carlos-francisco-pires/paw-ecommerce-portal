@@ -1,8 +1,16 @@
-import { Component, OnInit, signal } from '@angular/core';
+import { Component, ElementRef, OnInit, computed, signal, viewChild } from '@angular/core';
 import { OrderService } from '../../shop/order';
 import { NotificationService } from '../../core/notification.service';
 import { ConfirmDialogService } from '../../shared/confirm-dialog/confirm-dialog.service';
 import { Order } from '../../models';
+import { descricaoOpcoes, numeroCurto } from '../../shop/checkout-steps';
+import {
+  classeEstado,
+  levantamentoNaLoja,
+  ordenarEncomendas,
+  resumoEncomendas,
+  textoEntrega,
+} from './my-orders-view';
 
 @Component({
   selector: 'app-my-orders',
@@ -13,6 +21,23 @@ import { Order } from '../../models';
 export class MyOrders implements OnInit {
   readonly encomendas = signal<Order[]>([]);
   readonly carregando = signal(true);
+  // Id of the order open in the detail panel (the newest one by default)
+  readonly selecionadaId = signal<string | null>(null);
+
+  // Detail panel, scrolled into view on phones where it sits below the list
+  private readonly detalhe = viewChild<ElementRef<HTMLElement>>('detalhe');
+
+  readonly resumo = computed(() => resumoEncomendas(this.encomendas()));
+  readonly selecionada = computed(() => {
+    const lista = this.encomendas();
+    return lista.find((e) => e._id === this.selecionadaId()) ?? lista[0] ?? null;
+  });
+
+  readonly numeroCurto = numeroCurto;
+  readonly descricaoOpcoes = descricaoOpcoes;
+  readonly classeEstado = classeEstado;
+  readonly textoEntrega = textoEntrega;
+  readonly levantamentoNaLoja = levantamentoNaLoja;
 
   constructor(
     private order: OrderService,
@@ -28,7 +53,7 @@ export class MyOrders implements OnInit {
     this.carregando.set(true);
     this.order.listarMinhas().subscribe({
       next: (resposta) => {
-        this.encomendas.set(resposta);
+        this.encomendas.set(ordenarEncomendas(resposta));
         this.carregando.set(false);
       },
       error: (err) => {
@@ -38,6 +63,13 @@ export class MyOrders implements OnInit {
     });
   }
 
+  selecionar(encomenda: Order) {
+    this.selecionadaId.set(encomenda._id);
+    if (window.matchMedia('(max-width: 767px)').matches) {
+      this.detalhe()?.nativeElement.scrollIntoView({ behavior: 'smooth', block: 'start' });
+    }
+  }
+
   podeCancel(encomenda: Order): boolean {
     if (encomenda.estado === 'pendente') {
       return true;
@@ -45,7 +77,7 @@ export class MyOrders implements OnInit {
 
     if (encomenda.estado === 'confirmada') {
       const dezMinutosEmMs = 10 * 60 * 1000;
-      const tempoPassado = Date.now() - new Date(encomenda.dataConfirmacao).getTime();
+      const tempoPassado = Date.now() - new Date(encomenda.dataConfirmacao ?? 0).getTime();
       return tempoPassado <= dezMinutosEmMs;
     }
 
