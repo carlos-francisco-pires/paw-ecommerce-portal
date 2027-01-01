@@ -2,11 +2,13 @@ import { DeliveryMethod, Order, Product } from '../../models';
 import {
   classeEstado,
   emCurso,
+  janelaCancelamento,
   levantamentoNaLoja,
   ordenarEncomendas,
   passosEncomenda,
   resumoEncomendas,
   textoEntrega,
+  textoMinutosRestantes,
 } from './my-orders-view';
 
 function produto(id: string, nome: string): Product {
@@ -168,5 +170,56 @@ describe('passosEncomenda', () => {
     const depois = passosEncomenda(encomenda({ estado: 'cancelada', dataConfirmacao: confirmada }));
     expect(antes.filter((p) => p.feito).length).toBe(1);
     expect(depois.filter((p) => p.feito).length).toBe(2);
+  });
+});
+
+describe('janelaCancelamento', () => {
+  const confirmada = '2026-12-19T14:32:00.000Z';
+  const em = (iso: string) => new Date(iso).getTime();
+
+  it('lets a pending order be cancelled with no deadline', () => {
+    expect(janelaCancelamento({ estado: 'pendente' }, Date.now())).toEqual({ tipo: 'pendente' });
+  });
+
+  it('gives the deadline 10 minutes after the confirmation and the minutes left', () => {
+    const janela = janelaCancelamento(
+      { estado: 'confirmada', dataConfirmacao: confirmada },
+      em('2026-12-19T14:35:00.000Z'),
+    );
+    expect(janela?.tipo).toBe('confirmada');
+    if (janela?.tipo !== 'confirmada') return;
+    expect(janela.prazo.toISOString()).toBe('2026-12-19T14:42:00.000Z');
+    expect(janela.minutosRestantes).toBe(7);
+  });
+
+  it('rounds the minutes up until the deadline', () => {
+    const janela = janelaCancelamento(
+      { estado: 'confirmada', dataConfirmacao: confirmada },
+      em('2026-12-19T14:41:50.000Z'),
+    );
+    expect(janela?.tipo === 'confirmada' && janela.minutosRestantes).toBe(1);
+  });
+
+  it('closes after the deadline and for later states', () => {
+    expect(
+      janelaCancelamento(
+        { estado: 'confirmada', dataConfirmacao: confirmada },
+        em('2026-12-19T14:42:01.000Z'),
+      ),
+    ).toBeNull();
+    expect(
+      janelaCancelamento(
+        { estado: 'em_preparacao', dataConfirmacao: confirmada },
+        em('2026-12-19T14:33:00.000Z'),
+      ),
+    ).toBeNull();
+    expect(janelaCancelamento({ estado: 'cancelada' }, Date.now())).toBeNull();
+  });
+});
+
+describe('textoMinutosRestantes', () => {
+  it('uses the singular for one minute', () => {
+    expect(textoMinutosRestantes(7)).toBe('(faltam 7 min)');
+    expect(textoMinutosRestantes(1)).toBe('(falta 1 min)');
   });
 });

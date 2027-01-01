@@ -66,7 +66,17 @@
         </li>
       </ol>
 
-      <div class="acoes" *ngIf="podeCancel(atual)">
+      <!-- Cancellation window: the deadline and the minutes left, then the button goes away -->
+      <div class="banner-cancelar" *ngIf="janela() as janela" role="status">
+        <p *ngIf="janela.tipo === 'confirmada'">
+          A loja confirmou às {{ janela.confirmadaEm | date: 'HH:mm' }}. Podes cancelar até às
+          {{ janela.prazo | date: 'HH:mm' }}
+          <strong>{{ textoMinutosRestantes(janela.minutosRestantes) }}</strong
+          >.
+        </p>
+        <p *ngIf="janela.tipo === 'pendente'">
+          A loja ainda não confirmou a encomenda. Podes cancelá-la até a loja a confirmar.
+        </p>
         <button mat-stroked-button class="botao-cancelar" (click)="cancelar(atual._id)">
           Cancelar encomenda
         </button>

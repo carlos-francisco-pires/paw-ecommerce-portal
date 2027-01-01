@@ -30,7 +30,8 @@ The application supports four user roles (customer, store staff, delivery courie
 - Cart and checkout as one flow in three steps (*Carrinho → Entrega → Confirmar*), with a summary of products, delivery and the total with VAT on every step; going back keeps the choices
 - Cart that keeps each product configuration on its own line (with its options and price), with a quantity control that never goes above the available stock and *Remover* with *Desfazer*
 - Delivery step with every active method and its cost (home delivery shows the address saved in the profile; login required, and after logging in you return to this step), a review step before confirming, and a confirmation with the order number, the total, the cancellation deadline, what happens next and a link to My Orders
-- Follow the status and delivery method of their orders (prices in euros, plain-word labels such as "Em preparação") and cancel an order (after confirming in a dialog) while it is pending, or up to 10 minutes after the store confirms it (as long as its preparation has not started)
+- Follow their orders in *My Orders*: a list (number, date, total and status chip, newest first) with a detail panel that shows a status track (*Registada*, *Confirmada*, *Em preparação*, *Em entrega*, *Entregue*, with the times of registration and confirmation; store pickup skips *Em entrega*), the products, the delivery and the total; on phones the detail goes below the list
+- Cancel an order (after confirming in a dialog) while it is pending, or up to 10 minutes after the store confirms it (as long as its preparation has not started); a banner shows the deadline and the minutes left, and the button disappears when the time is up
 - View and edit their profile (name, phone and address; the email and account type cannot be changed there) and change their password
 - Personal dashboard: number of orders and most purchased products
 
@@ -167,7 +168,7 @@ cd frontend
 npm test -- --watch=false
 ```
 
-The unit tests run with [Vitest](https://vitest.dev/) (already configured by the Angular CLI) in a simulated browser, so they need neither the API nor a real browser. They cover the cart (adding, merging equal configurations, stock limits shared between configurations, removing and undoing a removal, totals and the cart saved in `localStorage`), the checkout rules (summary totals, delivery options and the confirmation texts), the route guards (visitors go to login, wrong roles are blocked, allowed roles get in) and the HTTP interceptor (the token is sent and a `401` logs the user out). Without `--watch=false` the tests rerun on every change.
+The unit tests run with [Vitest](https://vitest.dev/) (already configured by the Angular CLI) in a simulated browser, so they need neither the API nor a real browser. They cover the cart (adding, merging equal configurations, stock limits shared between configurations, removing and undoing a removal, totals and the cart saved in `localStorage`), the checkout rules (summary totals, delivery options and the confirmation texts), the My Orders rules (summary line, status track and cancellation window), the route guards (visitors go to login, wrong roles are blocked, allowed roles get in) and the HTTP interceptor (the token is sent and a `401` logs the user out). Without `--watch=false` the tests rerun on every change.
 
 ### Continuous integration
 
@@ -210,7 +211,7 @@ The production `apiUrl` is relative: the host that serves the frontend must forw
 
 - [ ] Automated tests for the remaining API routes (products, store, deliveries) and for the frontend components
 - [ ] Online demo deployment
-- [ ] Redesign each screen with the new visual identity (orders, sign in, management and courier screens: stories US29–US34), including editing the product specifications in the store screens (US32)
+- [ ] Redesign each screen with the new visual identity (sign in, store orders, management and courier screens: stories US30–US34), including editing the product specifications in the store screens (US32)
 - [ ] Filter, count and paginate the catalogue on the server once it grows past a few hundred products (today the page loads up to 500 products that match the search and filters them in the browser)
 - [ ] Deactivate a product (hide it from the shop) instead of only setting its stock to 0 when it is part of orders
 

@@ -143,3 +143,43 @@ export function passosEncomenda(
     data: indice <= ultimoFeito ? (datas[passo.estado] ?? null) : null,
   }));
 }
+
+/** The customer may cancel a confirmed order up to 10 minutes after the store confirms it. */
+export const JANELA_CANCELAMENTO_MS = 10 * 60 * 1000;
+
+/** Whether the order can still be cancelled and, for a confirmed one, until when. */
+export type JanelaCancelamento =
+  | { tipo: 'pendente' }
+  | { tipo: 'confirmada'; confirmadaEm: Date; prazo: Date; minutosRestantes: number };
+
+/**
+ * The cancellation window at the moment `agora` (ms), or null when the order can no
+ * longer be cancelled. Mirrors the rule of PATCH /api/orders/:id/cancelar:
+ * a pending order any time, a confirmed one until dataConfirmacao + 10 min.
+ */
+export function janelaCancelamento(
+  encomenda: Pick<Order, 'estado' | 'dataConfirmacao'>,
+  agora: number,
+): JanelaCancelamento | null {
+  if (encomenda.estado === 'pendente') {
+    return { tipo: 'pendente' };
+  }
+  if (encomenda.estado !== 'confirmada' || !encomenda.dataConfirmacao) {
+    return null;
+  }
+
+  const confirmadaEm = new Date(encomenda.dataConfirmacao);
+  const prazo = new Date(confirmadaEm.getTime() + JANELA_CANCELAMENTO_MS);
+  const restante = prazo.getTime() - agora;
+  if (restante < 0) {
+    return null;
+  }
+  // Rounded up, so the banner says "falta 1 min" until the very end
+  const minutosRestantes = Math.max(1, Math.ceil(restante / 60000));
+  return { tipo: 'confirmada', confirmadaEm, prazo, minutosRestantes };
+}
+
+/** "(faltam 7 min)" or "(falta 1 min)". */
+export function textoMinutosRestantes(minutos: number): string {
+  return minutos === 1 ? '(falta 1 min)' : `(faltam ${minutos} min)`;
+}
