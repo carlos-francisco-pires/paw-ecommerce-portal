@@ -8,6 +8,7 @@ import {
   classeEstado,
   levantamentoNaLoja,
   ordenarEncomendas,
+  passosEncomenda,
   resumoEncomendas,
   textoEntrega,
 } from './my-orders-view';
@@ -31,6 +32,10 @@ export class MyOrders implements OnInit {
   readonly selecionada = computed(() => {
     const lista = this.encomendas();
     return lista.find((e) => e._id === this.selecionadaId()) ?? lista[0] ?? null;
+  });
+  readonly passos = computed(() => {
+    const atual = this.selecionada();
+    return atual ? passosEncomenda(atual) : [];
   });
 
   readonly numeroCurto = numeroCurto;

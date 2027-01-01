@@ -93,3 +93,53 @@ export function textoEntrega(metodo: DeliveryMethod | null): string {
       return 'método de entrega indisponível';
   }
 }
+
+/** One step of the status track. */
+export interface PassoEncomenda {
+  texto: string;
+  feito: boolean;
+  // The last step done, shown in bold
+  atual: boolean;
+  // When the step happened, when the app knows it (created and confirmed)
+  data: string | null;
+}
+
+// Position of each status in the five-step track; em_entrega is left out for store pickup
+const PASSOS: { estado: OrderStatus; texto: string }[] = [
+  { estado: 'pendente', texto: 'Registada' },
+  { estado: 'confirmada', texto: 'Confirmada' },
+  { estado: 'em_preparacao', texto: 'Em preparação' },
+  { estado: 'em_entrega', texto: 'Em entrega' },
+  { estado: 'entregue', texto: 'Entregue' },
+];
+
+/**
+ * Steps of the track with the ones already done. A cancelled order keeps the steps
+ * it reached before the cancellation (registered, and confirmed if it has a date).
+ */
+export function passosEncomenda(
+  encomenda: Pick<Order, 'estado' | 'metodoEntrega' | 'createdAt' | 'dataConfirmacao'>,
+): PassoEncomenda[] {
+  const passos = levantamentoNaLoja(encomenda.metodoEntrega)
+    ? PASSOS.filter((passo) => passo.estado !== 'em_entrega')
+    : PASSOS;
+
+  let ultimoFeito: number;
+  if (encomenda.estado === 'cancelada') {
+    ultimoFeito = encomenda.dataConfirmacao ? 1 : 0;
+  } else {
+    ultimoFeito = passos.findIndex((passo) => passo.estado === encomenda.estado);
+  }
+
+  const datas: Partial<Record<OrderStatus, string | null | undefined>> = {
+    pendente: encomenda.createdAt,
+    confirmada: encomenda.dataConfirmacao,
+  };
+
+  return passos.map((passo, indice) => ({
+    texto: passo.texto,
+    feito: indice <= ultimoFeito,
+    atual: indice === ultimoFeito,
+    data: indice <= ultimoFeito ? (datas[passo.estado] ?? null) : null,
+  }));
+}

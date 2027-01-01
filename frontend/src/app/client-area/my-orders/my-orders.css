@@ -172,6 +172,58 @@
   background: var(--rule-soft);
 }
 
+/* Status track */
+.track {
+  display: grid;
+  grid-auto-columns: 1fr;
+  grid-auto-flow: column;
+  gap: var(--space-1);
+  margin: var(--space-5) 0 0;
+  padding: 0;
+  list-style: none;
+}
+
+.passo {
+  display: flex;
+  flex-direction: column;
+  gap: 2px;
+  min-width: 0;
+}
+
+.barra {
+  height: 3px;
+  margin-bottom: var(--space-2);
+  border-radius: 2px;
+  background: var(--rule-soft);
+}
+
+.passo.feito .barra {
+  background: var(--primary);
+}
+
+/* A cancelled order keeps the steps it reached, greyed out */
+.track.cancelada .passo.feito .barra {
+  background: var(--muted);
+}
+
+.passo-texto {
+  font-size: var(--text-xs);
+  color: var(--muted);
+}
+
+.passo.feito .passo-texto {
+  color: var(--ink);
+}
+
+.passo.atual .passo-texto {
+  font-weight: var(--weight-label);
+}
+
+.passo-hora {
+  font-size: var(--text-xs);
+  color: var(--muted);
+}
+
 .acoes {
   display: flex;
   justify-content: flex-end;
@@ -245,5 +297,11 @@
 
   .detalhe {
     padding: var(--space-4);
+  }
+
+  /* Narrow steps: the labels wrap instead of overflowing */
+  .passo-texto {
+    overflow-wrap: anywhere;
+    line-height: 1.25;
   }
 }

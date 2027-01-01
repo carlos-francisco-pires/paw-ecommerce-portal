@@ -4,6 +4,7 @@ import {
   emCurso,
   levantamentoNaLoja,
   ordenarEncomendas,
+  passosEncomenda,
   resumoEncomendas,
   textoEntrega,
 } from './my-orders-view';
@@ -115,5 +116,57 @@ describe('delivery texts', () => {
     expect(levantamentoNaLoja(metodo('levantamento_loja', 0))).toBe(true);
     expect(levantamentoNaLoja(metodo('estafeta'))).toBe(false);
     expect(levantamentoNaLoja(null)).toBe(false);
+  });
+});
+
+describe('passosEncomenda', () => {
+  const criada = '2026-12-19T14:20:00.000Z';
+  const confirmada = '2026-12-19T14:32:00.000Z';
+
+  it('has five steps for home delivery and marks the ones done with their times', () => {
+    const passos = passosEncomenda(
+      encomenda({ estado: 'confirmada', createdAt: criada, dataConfirmacao: confirmada }),
+    );
+
+    expect(passos.map((p) => p.texto)).toEqual([
+      'Registada',
+      'Confirmada',
+      'Em preparação',
+      'Em entrega',
+      'Entregue',
+    ]);
+    expect(passos.map((p) => p.feito)).toEqual([true, true, false, false, false]);
+    expect(passos.map((p) => p.atual)).toEqual([false, true, false, false, false]);
+    expect(passos[0].data).toBe(criada);
+    expect(passos[1].data).toBe(confirmada);
+    expect(passos[2].data).toBeNull();
+  });
+
+  it('skips Em entrega for store pickup', () => {
+    const passos = passosEncomenda(
+      encomenda({ estado: 'entregue', metodoEntrega: metodo('levantamento_loja', 0) }),
+    );
+
+    expect(passos.map((p) => p.texto)).toEqual([
+      'Registada',
+      'Confirmada',
+      'Em preparação',
+      'Entregue',
+    ]);
+    expect(passos.every((p) => p.feito)).toBe(true);
+    expect(passos[3].atual).toBe(true);
+  });
+
+  it('shows only the first step for a pending order', () => {
+    const passos = passosEncomenda(encomenda({ estado: 'pendente', createdAt: criada }));
+    expect(passos.map((p) => p.feito)).toEqual([true, false, false, false, false]);
+    expect(passos[1].data).toBeNull();
+  });
+
+  it('keeps the steps reached before a cancellation', () => {
+    const antes = passosEncomenda(encomenda({ estado: 'cancelada', dataConfirmacao: null }));
+    const depois = passosEncomenda(encomenda({ estado: 'cancelada', dataConfirmacao: confirmada }));
+    expect(antes.filter((p) => p.feito).length).toBe(1);
+    expect(depois.filter((p) => p.feito).length).toBe(2);
   });
 });

@@ -47,6 +47,25 @@
         </span>
       </div>
 
+      <!-- Status track: five steps, or four for store pickup -->
+      <ol
+        class="track"
+        [class.cancelada]="atual.estado === 'cancelada'"
+        aria-label="Estado da encomenda"
+      >
+        <li
+          *ngFor="let passo of passos()"
+          class="passo"
+          [class.feito]="passo.feito"
+          [class.atual]="passo.atual"
+          [attr.aria-current]="passo.atual ? 'step' : null"
+        >
+          <span class="barra" aria-hidden="true"></span>
+          <span class="passo-texto">{{ passo.texto }}</span>
+          <span class="passo-hora" *ngIf="passo.data">{{ passo.data | date: 'HH:mm' }}</span>
+        </li>
+      </ol>
+
       <div class="acoes" *ngIf="podeCancel(atual)">
         <button mat-stroked-button class="botao-cancelar" (click)="cancelar(atual._id)">
           Cancelar encomenda
