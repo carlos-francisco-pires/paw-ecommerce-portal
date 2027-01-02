@@ -126,4 +126,20 @@
       </table>
     </div>
   }
+
+  <section class="mais-vendidos" aria-labelledby="titulo-mais-vendidos">
+    <h2 id="titulo-mais-vendidos">Mais vendidos</h2>
+    @if (maisVendidos().length > 0) {
+      <ol class="lista-vendidos">
+        @for (produto of maisVendidos(); track produto.nome) {
+          <li>
+            <span>{{ produto.nome }}</span>
+            <span class="vendidos">{{ textoVendidos(produto.totalVendido) }}</span>
+          </li>
+        }
+      </ol>
+    } @else {
+      <p class="sem-vendas">Ainda não há vendas.</p>
+    }
+  </section>
 </div>

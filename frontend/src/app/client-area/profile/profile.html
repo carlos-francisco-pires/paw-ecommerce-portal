@@ -106,9 +106,9 @@
 
     <!-- Loja -->
     <ng-container *ngIf="utilizador()?.role === 'loja' || utilizador()?.role === 'admin'">
-      <a mat-raised-button color="primary" routerLink="/admin/dashboard-loja">
-        <mat-icon>bar_chart</mat-icon>
-        Dashboard Loja
+      <a mat-raised-button color="primary" routerLink="/admin/encomendas">
+        <mat-icon>receipt_long</mat-icon>
+        Painel de Encomendas
       </a>
       <a mat-raised-button color="primary" routerLink="/admin/loja">
         <mat-icon>store</mat-icon>

@@ -77,7 +77,6 @@ export function gruposGestao(role: string | null): NavGroup[] {
       titulo: null,
       links: [
         { rota: '/admin/encomendas', texto: 'Encomendas' },
-        { rota: '/admin/dashboard-loja', texto: 'Resumo da loja' },
         { rota: '/admin/produtos', texto: 'Produtos' },
         { rota: '/admin/categorias', texto: 'Categorias' },
         { rota: '/admin/entregas', texto: 'Métodos de entrega' },

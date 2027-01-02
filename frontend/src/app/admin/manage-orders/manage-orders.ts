@@ -3,7 +3,7 @@ import { OrderService } from '../../shop/order';
 import { DashboardService } from '../../shared/dashboard';
 import { NotificationService } from '../../core/notification.service';
 import { ConfirmDialogService } from '../../shared/confirm-dialog/confirm-dialog.service';
-import { LowStockProduct, Order } from '../../models';
+import { BestSeller, LowStockProduct, Order } from '../../models';
 import {
   FILTROS,
   FiltroEstado,
@@ -19,6 +19,8 @@ import {
   proximaAcao,
   resumoItens,
   textoEstado,
+  textoVendidos,
+  tresMaisVendidos,
 } from './store-panel';
 
 // Feedback shown after each next-step button
@@ -39,6 +41,7 @@ export class ManageOrders implements OnInit {
   readonly encomendas = signal<Order[]>([]);
   readonly carregando = signal(true);
   readonly stockBaixo = signal<LowStockProduct[]>([]);
+  readonly maisVendidos = signal<BestSeller[]>([]);
 
   readonly filtros = FILTROS;
   readonly filtro = signal<FiltroEstado>('todas');
@@ -64,6 +67,7 @@ export class ManageOrders implements OnInit {
   readonly textoEstado = textoEstado;
   readonly classeEstado = classeEstado;
   readonly proximaAcao = proximaAcao;
+  readonly textoVendidos = textoVendidos;
 
   constructor(
     private order: OrderService,
@@ -93,10 +97,13 @@ export class ManageOrders implements OnInit {
     });
   }
 
-  // Low-stock products come from the store dashboard endpoint
+  // Low-stock products and best sellers come from the store dashboard endpoint
   carregarResumo() {
     this.dashboard.verLoja().subscribe({
-      next: (resposta) => this.stockBaixo.set(resposta.stockBaixo ?? []),
+      next: (resposta) => {
+        this.stockBaixo.set(resposta.stockBaixo ?? []);
+        this.maisVendidos.set(tresMaisVendidos(resposta.produtosMaisVendidos ?? []));
+      },
       error: (err) => console.error('Erro ao carregar o resumo da loja', err),
     });
   }

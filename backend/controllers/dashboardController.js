@@ -22,6 +22,8 @@ exports.dashboardLoja = async (req, res, next) => {
     const numEncomendas = await Order.countDocuments();
 
     const produtosMaisVendidos = await Order.aggregate([
+      // A cancelled order gave its stock back, so it is not a sale
+      { $match: { estado: { $ne: "cancelada" } } },
       { $unwind: "$itens" },
       {
         $group: {

@@ -12,6 +12,8 @@ import {
   proximaAcao,
   resumoItens,
   textoEstado,
+  textoVendidos,
+  tresMaisVendidos,
 } from './store-panel';
 
 function metodo(nome: DeliveryMethod['nome']): DeliveryMethod {
@@ -174,5 +176,22 @@ describe('row texts', () => {
     expect(classeEstado(encomenda({ estado: 'confirmada' }))).toBe('chip-ativo');
     expect(classeEstado(encomenda({ estado: 'cancelada' }))).toBe('chip-cancelada');
     expect(classeEstado(encomenda({ estado: 'entregue' }))).toBe('chip-neutro');
+  });
+});
+
+describe('best sellers', () => {
+  it('keeps the three products with the most units sold', () => {
+    const lista = [
+      { nome: 'Rato', totalVendido: 6 },
+      { nome: 'SSD', totalVendido: 14 },
+      { nome: 'Teclado', totalVendido: 2 },
+      { nome: 'RAM', totalVendido: 9 },
+    ];
+    expect(tresMaisVendidos(lista).map((p) => p.nome)).toEqual(['SSD', 'RAM', 'Rato']);
+  });
+
+  it('writes the units sold', () => {
+    expect(textoVendidos(14)).toBe('14 vendidos');
+    expect(textoVendidos(1)).toBe('1 vendido');
   });
 });

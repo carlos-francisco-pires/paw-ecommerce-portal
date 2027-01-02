@@ -36,7 +36,7 @@ router.get(
  *       - bearerAuth: []
  *     responses:
  *       200:
- *         description: Estatísticas da loja, incluindo top 5 produtos mais vendidos e os produtos com 5 ou menos unidades
+ *         description: Estatísticas da loja, incluindo top 5 produtos mais vendidos (sem encomendas canceladas) e os produtos com 5 ou menos unidades
  *         content:
  *           application/json:
  *             schema:

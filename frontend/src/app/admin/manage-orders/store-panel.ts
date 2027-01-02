@@ -1,6 +1,6 @@
 // Pure rules of the store orders panel (docs/design/06-store-orders.png),
 // kept out of the component so they can be unit tested.
-import { DeliveryMethod, Order, OrderStatus } from '../../models';
+import { BestSeller, DeliveryMethod, Order, OrderStatus } from '../../models';
 import { ORDER_STATUS_LABELS } from '../../shared/labels';
 
 // Delivery methods that take the order to the customer's address (the API has the same list)
@@ -163,4 +163,14 @@ export function classeEstado(encomenda: Order): string {
   if (estado === 'cancelada') return 'chip-cancelada';
   if (estado === 'entregue') return 'chip-neutro';
   return 'chip-ativo';
+}
+
+/** The three best sellers, most units first (the API sends up to five). */
+export function tresMaisVendidos(produtos: BestSeller[]): BestSeller[] {
+  return [...produtos].sort((a, b) => b.totalVendido - a.totalVendido).slice(0, 3);
+}
+
+/** "14 vendidos", or "1 vendido". */
+export function textoVendidos(unidades: number): string {
+  return `${unidades} ${unidades === 1 ? 'vendido' : 'vendidos'}`;
 }

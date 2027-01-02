@@ -47,7 +47,6 @@ import { ManageDeliveries } from './admin/manage-deliveries/manage-deliveries';
 import { StoreSettings } from './admin/store-settings/store-settings';
 import { ChangePassword } from './client-area/change-password/change-password';
 import { DashboardAdmin } from './admin/dashboard-admin/dashboard-admin';
-import { DashboardLoja } from './admin/dashboard-loja/dashboard-loja';
 import { DashboardEstafeta } from './delivery/dashboard-estafeta/dashboard-estafeta';
 import { DashboardCliente } from './client-area/dashboard-cliente/dashboard-cliente';
 import { CompareProducts } from './shop/compare-products/compare-products';
@@ -81,7 +80,6 @@ registerLocaleData(localePt);
     StoreSettings,
     ChangePassword,
     DashboardAdmin,
-    DashboardLoja,
     DashboardEstafeta,
     DashboardCliente,
     CompareProducts,
