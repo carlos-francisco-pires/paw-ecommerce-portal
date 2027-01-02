@@ -152,3 +152,77 @@
   font-size: 12px;
   color: var(--muted);
 }
+
+/* Counters and low-stock warning (06-store-orders.png) */
+
+.kpis {
+  display: grid;
+  grid-template-columns: repeat(3, minmax(0, 1fr)) minmax(0, 1.6fr);
+  max-width: 1100px;
+  margin: 0 auto 24px;
+  background: var(--surface);
+  border: 1px solid var(--rule);
+  border-radius: 8px;
+}
+
+.kpi {
+  display: flex;
+  flex-direction: column;
+  gap: 4px;
+  min-width: 0;
+  padding: 16px;
+  border-right: 1px solid var(--rule-soft);
+}
+
+.kpi:last-child {
+  border-right: none;
+}
+
+.kpi-label {
+  font-size: 13px;
+  color: var(--muted);
+}
+
+.kpi-valor {
+  font-size: 20px;
+  font-weight: 700;
+  color: var(--ink);
+  font-variant-numeric: tabular-nums;
+}
+
+.stock-lista {
+  font-size: 13px;
+  font-weight: 600;
+  line-height: 1.5;
+  color: var(--warn);
+}
+
+.stock-link {
+  color: var(--warn);
+  text-decoration: underline;
+}
+
+.stock-link:hover,
+.stock-link:focus-visible {
+  color: var(--ink);
+}
+
+.stock-ok {
+  font-size: 13px;
+  color: var(--muted);
+}
+
+@media (max-width: 750px) {
+  .kpis {
+    grid-template-columns: repeat(3, minmax(0, 1fr));
+  }
+
+  .kpi:nth-child(3) {
+    border-right: none;
+  }
+
+  .kpi-stock {
+    grid-column: 1 / -1;
+    border-top: 1px solid var(--rule-soft);
+  }
+}

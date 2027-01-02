@@ -1,6 +1,10 @@
 const mongoose = require("mongoose");
 const Order = require("../models/Order");
 const User = require("../models/User");
+const Product = require("../models/Product");
+
+// Products with this many units or fewer show in the store's low-stock warning
+const LIMITE_STOCK_BAIXO = 5;
 
 exports.dashboardAdmin = async (req, res, next) => {
   try {
@@ -45,7 +49,12 @@ exports.dashboardLoja = async (req, res, next) => {
       },
     ]);
 
-    res.json({ numEncomendas, produtosMaisVendidos });
+    // Only the fields the warning needs, lowest stock first
+    const stockBaixo = await Product.find({ stock: { $lte: LIMITE_STOCK_BAIXO } })
+      .select("nome stock")
+      .sort({ stock: 1, nome: 1 });
+
+    res.json({ numEncomendas, produtosMaisVendidos, stockBaixo });
   } catch (err) {
     next(err);
   }

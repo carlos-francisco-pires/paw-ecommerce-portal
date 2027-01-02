@@ -1,5 +1,38 @@
 <div class="manage-container">
-  <h1>Gerir Encomendas</h1>
+  <h1>Encomendas</h1>
+
+  <!-- What needs attention now: counters and the low-stock warning -->
+  <section class="kpis" aria-label="Resumo das encomendas">
+    <div class="kpi">
+      <span class="kpi-label">Por confirmar</span>
+      <span class="kpi-valor">{{ contadores().porConfirmar }}</span>
+    </div>
+    <div class="kpi">
+      <span class="kpi-label">À espera de estafeta</span>
+      <span class="kpi-valor">{{ contadores().aEsperaDeEstafeta }}</span>
+    </div>
+    <div class="kpi">
+      <span class="kpi-label">Em entrega</span>
+      <span class="kpi-valor">{{ contadores().emEntrega }}</span>
+    </div>
+    <div class="kpi kpi-stock">
+      <span class="kpi-label">Stock baixo</span>
+      @if (stockBaixo().length > 0) {
+        <span class="stock-lista">
+          @for (produto of stockBaixo(); track produto._id; let ultimo = $last) {
+            <a
+              [routerLink]="['/admin/produtos']"
+              [queryParams]="{ editar: produto._id }"
+              class="stock-link"
+              >{{ produto.nome }} ({{ produto.stock }})</a
+            >{{ ultimo ? '' : ', ' }}
+          }
+        </span>
+      } @else {
+        <span class="stock-ok">Sem produtos com 5 ou menos unidades</span>
+      }
+    </div>
+  </section>
 
   <p *ngIf="carregando()">A carregar encomendas...</p>
 

@@ -30,13 +30,36 @@ router.get(
  * @swagger
  * /api/dashboard/loja:
  *   get:
- *     summary: Dashboard da loja - número de encomendas e produtos mais vendidos
+ *     summary: Dashboard da loja - número de encomendas, produtos mais vendidos e stock baixo
  *     tags: [Dashboard]
  *     security:
  *       - bearerAuth: []
  *     responses:
  *       200:
- *         description: Estatísticas da loja, incluindo top 5 produtos mais vendidos
+ *         description: Estatísticas da loja, incluindo top 5 produtos mais vendidos e os produtos com 5 ou menos unidades
+ *         content:
+ *           application/json:
+ *             schema:
+ *               type: object
+ *               properties:
+ *                 numEncomendas:
+ *                   type: integer
+ *                 produtosMaisVendidos:
+ *                   type: array
+ *                   items:
+ *                     type: object
+ *                     properties:
+ *                       nome: { type: string }
+ *                       totalVendido: { type: integer }
+ *                 stockBaixo:
+ *                   type: array
+ *                   description: Produtos com 5 ou menos unidades, do menor stock para o maior
+ *                   items:
+ *                     type: object
+ *                     properties:
+ *                       _id: { type: string }
+ *                       nome: { type: string }
+ *                       stock: { type: integer }
  *       403:
  *         description: Sem permissão (não é loja/admin)
  */

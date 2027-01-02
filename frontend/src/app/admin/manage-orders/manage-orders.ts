@@ -1,8 +1,10 @@
-import { Component, OnInit, signal } from '@angular/core';
+import { Component, OnInit, computed, signal } from '@angular/core';
 import { OrderService } from '../../shop/order';
+import { DashboardService } from '../../shared/dashboard';
 import { NotificationService } from '../../core/notification.service';
 import { ConfirmDialogService } from '../../shared/confirm-dialog/confirm-dialog.service';
-import { Order } from '../../models';
+import { LowStockProduct, Order } from '../../models';
+import { contarEncomendas } from './store-panel';
 
 @Component({
   selector: 'app-manage-orders',
@@ -13,15 +15,29 @@ import { Order } from '../../models';
 export class ManageOrders implements OnInit {
   readonly encomendas = signal<Order[]>([]);
   readonly carregando = signal(true);
+  readonly stockBaixo = signal<LowStockProduct[]>([]);
+
+  // Counters at the top of the panel, always in step with the table
+  readonly contadores = computed(() => contarEncomendas(this.encomendas()));
 
   constructor(
     private order: OrderService,
+    private dashboard: DashboardService,
     private notification: NotificationService,
     private confirmDialog: ConfirmDialogService,
   ) {}
 
   ngOnInit() {
     this.carregar();
+    this.carregarResumo();
+  }
+
+  // Low-stock products come from the store dashboard endpoint
+  carregarResumo() {
+    this.dashboard.verLoja().subscribe({
+      next: (resposta) => this.stockBaixo.set(resposta.stockBaixo ?? []),
+      error: (err) => console.error('Erro ao carregar o resumo da loja', err),
+    });
   }
 
   carregar() {
