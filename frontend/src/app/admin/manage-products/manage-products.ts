@@ -1,5 +1,6 @@
 import { Component, OnInit, ElementRef, ViewChild, signal } from '@angular/core';
 import { FormGroup, FormControl, Validators } from '@angular/forms';
+import { ActivatedRoute } from '@angular/router';
 import { MatPaginatorIntl, PageEvent } from '@angular/material/paginator';
 import { ProductService } from '../../shop/product';
 import { CategoryService } from '../category';
@@ -65,11 +66,24 @@ export class ManageProducts implements OnInit {
     private categoryService: CategoryService,
     private notification: NotificationService,
     private confirmDialog: ConfirmDialogService,
+    private route: ActivatedRoute,
   ) {}
 
   ngOnInit() {
     this.carregarProdutos();
     this.carregarCategorias();
+    this.abrirEdicaoDoLink();
+  }
+
+  // /admin/produtos?editar=<id> (e.g. from the low-stock warning) opens that product's edit form
+  private abrirEdicaoDoLink() {
+    const id = this.route.snapshot.queryParamMap.get('editar');
+    if (!id) return;
+
+    this.productService.verUm(id).subscribe({
+      next: (produto) => this.editar(produto),
+      error: () => this.notification.error('Produto não encontrado'),
+    });
   }
 
   carregarProdutos() {

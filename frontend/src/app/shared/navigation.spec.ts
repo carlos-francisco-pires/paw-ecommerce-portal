@@ -12,6 +12,8 @@ describe('navigation', () => {
 
       expect(rotas).toContain('/admin/encomendas');
       expect(rotas).toContain('/admin/produtos');
+      // The store summary is part of the orders panel since US31
+      expect(rotas).not.toContain('/admin/dashboard-loja');
       expect(rotas).not.toContain('/admin/utilizadores');
       expect(rotas).not.toContain('/admin/loja');
       expect(gruposGestao('loja')).toHaveLength(1);

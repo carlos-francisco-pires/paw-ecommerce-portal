@@ -39,8 +39,8 @@ The application supports four user roles (customer, store staff, delivery courie
 - Manage products (with a featured image and up to 3 extra images, plus configurable options and optional specifications through the API), categories and delivery methods
 - Search and page through all products; replace a product's images when editing it (the old files are deleted)
 - Categories, delivery methods and products still in use cannot be deleted (the API returns 409); delivery methods can be deactivated instead, which hides them from the checkout
-- See all orders, with the customer's name and email; confirm pending ones, start the preparation of confirmed ones (*Iniciar preparação*) and mark store-pickup orders as delivered when the customer collects them (*Marcar como entregue*, after a confirmation dialog)
-- Store dashboard: total orders and best-selling products
+- Start on the orders panel (*Encomendas*): counters for orders to confirm, waiting for a courier and in delivery, a low-stock warning (products with 5 or fewer units, each linking to its edit form), and the three best sellers (cancelled orders do not count)
+- Filter the orders by status with chips that show their count; each row shows the number, customer, items, date, total, delivery method and a status chip, plus one button for the next step (*Confirmar*, *Preparar*, or *Marcar entregue* for store pickups, after a confirmation dialog); after the click the row shows the new state and its time
 
 **Delivery couriers**
 - New courier accounts must be approved by an administrator before they can log in or use any courier endpoint
@@ -64,15 +64,15 @@ The application supports four user roles (customer, store staff, delivery courie
 
 ## Screenshots
 
-Taken with the demo data from `npm run seed` (see [Getting started](#getting-started)).
+Taken with the demo data from `npm run seed` (see [Getting started](#getting-started)); the store orders panel also has a few test orders.
 
 | Catalogue | Product page |
 |---|---|
 | ![Catalogue with delivery costs, category chips, filters and stock messages](docs/screenshots/01-catalogue.png) | ![Product page with gallery, option cards, delivery costs and specifications](docs/screenshots/02-product.png) |
 | **Cart** | **Checkout** |
 | ![Cart step with the summary](docs/screenshots/03-cart.png) | ![Delivery step with the methods and their costs](docs/screenshots/04-checkout.png) |
-| **Customer dashboard** | **Store staff dashboard** |
-| ![Customer dashboard](docs/screenshots/05-customer-dashboard.png) | ![Store staff dashboard](docs/screenshots/06-store-dashboard.png) |
+| **Customer dashboard** | **Store orders panel** |
+| ![Customer dashboard](docs/screenshots/05-customer-dashboard.png) | ![Store orders panel with counters, low stock, status chips, the next action and best sellers](docs/screenshots/06-store-orders.png) |
 | **Courier dashboard** | **Administrator dashboard** |
 | ![Courier dashboard](docs/screenshots/07-courier-dashboard.png) | ![Administrator dashboard](docs/screenshots/08-admin-dashboard.png) |
 
@@ -201,7 +201,7 @@ The production `apiUrl` is relative: the host that serves the frontend must forw
 | Role | Email | Password | Where to start |
 |---|---|---|---|
 | Customer | `cliente@example.com` | `demo1234` | Browse the catalogue and place an order; *Profile → Dashboard* |
-| Store staff | `loja@example.com` | `demo1234` | Manage products and orders; *Profile → Dashboard Loja* |
+| Store staff | `loja@example.com` | `demo1234` | Manage products and orders; *Profile → Painel de Encomendas* |
 | Courier (already approved) | `estafeta@example.com` | `demo1234` | Deliveries assigned to you; *Profile → Dashboard* |
 | Administrator | `admin@example.com` | `demo1234` | Users and store settings; *Profile → Dashboard Admin* |
 
@@ -211,7 +211,7 @@ The production `apiUrl` is relative: the host that serves the frontend must forw
 
 - [ ] Automated tests for the remaining API routes (products, store, deliveries) and for the frontend components
 - [ ] Online demo deployment
-- [ ] Redesign each screen with the new visual identity (sign in, store orders, management and courier screens: stories US30–US34), including editing the product specifications in the store screens (US32)
+- [ ] Redesign each screen with the new visual identity (sign in, management and courier screens: stories US30 and US32–US34), including editing the product specifications in the store screens (US32)
 - [ ] Filter, count and paginate the catalogue on the server once it grows past a few hundred products (today the page loads up to 500 products that match the search and filters them in the browser)
 - [ ] Deactivate a product (hide it from the shop) instead of only setting its stock to 0 when it is part of orders
 

@@ -36,7 +36,7 @@ export class OrderService {
   }
 
   // Store Staff / Administrator: move an order to another status (allowed changes are checked by the API)
-  atualizarEstado(id: string, estado: 'em_preparacao' | 'entregue') {
+  atualizarEstado(id: string, estado: 'confirmada' | 'em_preparacao' | 'entregue') {
     return this.http.patch<Order>(`${this.apiUrl}/${id}/estado`, { estado });
   }
 }

@@ -18,7 +18,6 @@ import { ManageDeliveries } from './admin/manage-deliveries/manage-deliveries';
 import { StoreSettings } from './admin/store-settings/store-settings';
 import { ChangePassword } from './client-area/change-password/change-password';
 import { DashboardAdmin } from './admin/dashboard-admin/dashboard-admin';
-import { DashboardLoja } from './admin/dashboard-loja/dashboard-loja';
 import { DashboardEstafeta } from './delivery/dashboard-estafeta/dashboard-estafeta';
 import { DashboardCliente } from './client-area/dashboard-cliente/dashboard-cliente';
 import { CompareProducts } from './shop/compare-products/compare-products';
@@ -88,12 +87,8 @@ const routes: Routes = [
     canActivate: [roleGuard],
     data: { roles: ['admin'] },
   },
-  {
-    path: 'admin/dashboard-loja',
-    component: DashboardLoja,
-    canActivate: [roleGuard],
-    data: { roles: ['loja', 'admin'] },
-  },
+  // The store summary is now part of the orders panel (US31); old links still work
+  { path: 'admin/dashboard-loja', redirectTo: 'admin/encomendas', pathMatch: 'full' },
   {
     path: 'dashboard-entregas',
     component: DashboardEstafeta,
