@@ -1,156 +1,203 @@
+/* Store orders panel (docs/design/06-store-orders.png) */
+
 .manage-container {
-  min-height: calc(100vh - 64px);
-  padding: 35px 40px 60px;
+  min-height: 100vh;
+  padding: 32px;
   background: var(--paper);
+  box-sizing: border-box;
 }
 
-/* Título */
+.manage-container > * {
+  max-width: 1100px;
+  margin-left: auto;
+  margin-right: auto;
+}
 
 .manage-container h1 {
-  max-width: 1100px;
-  margin: 0 auto 28px;
-
-  font-size: 30px;
-  font-weight: 600;
+  margin-top: 0;
+  margin-bottom: 24px;
+  font-size: 28px;
+  font-weight: 700;
   color: var(--ink);
 }
 
-
-/* Mensagens */
-
-.manage-container>p {
-  max-width: 1100px;
-  margin: 20px auto;
-
-  color: var(--muted);
-  font-size: 15px;
-}
-
-.manage-container>p:not(:first-of-type) {
+.mensagem {
+  margin-top: 32px;
   text-align: center;
-  margin-top: 60px;
+  color: var(--muted);
+  font-size: 14px;
 }
 
+/* Status chips */
 
-/* Tabela */
+.chips {
+  display: block;
+  margin-bottom: 12px;
+  --mat-chip-outline-color: var(--rule);
+  --mat-chip-elevated-container-color: var(--surface);
+  --mat-chip-elevated-selected-container-color: var(--primary-soft);
+  --mat-chip-label-text-color: var(--ink);
+  --mat-chip-selected-label-text-color: var(--primary-hover);
+  --mat-chip-container-shape-radius: 16px;
+  --mat-chip-label-text-size: 13px;
+  --mat-chip-container-height: 32px;
+}
+
+.chips .mat-mdc-chip-option.mat-mdc-chip-selected {
+  --mat-chip-outline-color: var(--primary);
+}
+
+.chip-contagem {
+  margin-left: 4px;
+  color: var(--muted);
+}
+
+/* Orders table */
+
+.tabela-scroll {
+  /* Keeps the screen-reader-only header inside the scroll area */
+  position: relative;
+  background: var(--surface);
+  border: 1px solid var(--rule);
+  border-radius: 8px;
+}
 
 .tabela-encomendas {
   width: 100%;
-  max-width: 1100px;
-  margin: 0 auto;
-
-  border: 1px solid var(--rule);
-  border-radius: 8px;
-  overflow: hidden;
-
-  background: var(--paper);
-
+  background: transparent;
   box-shadow: none;
 }
 
-
-/* Cabeçalho */
-
 .tabela-encomendas th {
-  padding: 15px 18px;
-
+  height: 44px;
+  padding: 0 12px;
   background: var(--paper);
   color: var(--ink-2);
-
   font-size: 13px;
   font-weight: 600;
+  border-bottom: 1px solid var(--rule-soft);
 }
-
-
-/* Células */
 
 .tabela-encomendas td {
-  padding: 14px 18px;
-
-  color: var(--muted);
-  font-size: 14px;
-
-  border-bottom: 1px solid var(--rule);
+  padding: 12px;
+  color: var(--ink);
+  font-size: 13px;
+  font-variant-numeric: tabular-nums;
+  border-bottom: 1px solid var(--rule-soft);
 }
-
-
-/* Última linha */
 
 .tabela-encomendas tr:last-child td {
   border-bottom: none;
 }
 
-
-/* Hover */
-
-.tabela-encomendas tbody tr:hover {
-  background: var(--paper);
-}
-
-
-/* ID da encomenda */
-
+.tabela-encomendas th:first-child,
 .tabela-encomendas td:first-child {
-  color: var(--ink);
-  font-weight: 600;
+  padding-left: 16px;
 }
 
-
-/* Total */
-
-.tabela-encomendas td:nth-child(3) {
-  color: var(--ink);
-  font-weight: 600;
+.tabela-encomendas th:last-child,
+.tabela-encomendas td:last-child {
+  padding-right: 16px;
 }
 
-
-/* Estado */
-
-.tabela-encomendas td:nth-child(4) {
-  font-weight: 500;
+.direita {
+  text-align: right;
 }
 
-
-/* Botão */
-
-.tabela-encomendas button {
-  min-width: 90px;
-  height: 36px;
-
-  font-size: 13px;
-  font-weight: 500;
+.numero {
+  font-family: 'IBM Plex Mono', monospace;
+  white-space: nowrap;
 }
 
-
-/* Telemóveis */
-
-@media (max-width: 750px) {
-
-  .manage-container {
-    padding: 25px 15px 40px;
-  }
-
-  .manage-container h1 {
-    font-size: 26px;
-  }
+.cliente {
+  min-width: 180px;
 }
-
-/* Cliente */
 
 .cliente-nome {
   font-weight: 500;
 }
 
-.cliente-email {
+.itens {
+  margin-top: 2px;
   font-size: 12px;
   color: var(--muted);
 }
 
-/* Estado sem ação da loja (à espera de estafeta) */
+.data {
+  white-space: nowrap;
+}
 
-.sem-acoes {
+.total {
+  font-weight: 700;
+  white-space: nowrap;
+}
+
+/* Status chip of the row */
+
+.chip-estado {
+  display: inline-block;
+  padding: 3px 10px;
+  border-radius: var(--radius-chip);
+  font-size: 12px;
+  font-weight: 600;
+  white-space: nowrap;
+}
+
+.chip-espera {
+  color: var(--warn);
+  background: var(--warn-soft);
+}
+
+.chip-ativo {
+  color: var(--primary-hover);
+  background: var(--primary-soft);
+}
+
+.chip-cancelada {
+  color: var(--error);
+  background: var(--error-soft);
+}
+
+.chip-neutro {
+  color: var(--ink-2);
+  background: var(--rule-soft);
+}
+
+.hora-alteracao {
+  display: block;
+  margin-top: 4px;
   font-size: 12px;
   color: var(--muted);
+}
+
+.botao-acao {
+  min-width: 96px;
+  height: 36px;
+  font-size: 13px;
+  font-weight: 600;
+  white-space: nowrap;
+}
+
+@media (max-width: 750px) {
+  .manage-container {
+    padding: 24px 16px;
+  }
+
+  .manage-container h1 {
+    font-size: 20px;
+  }
+
+  .chips {
+    overflow-x: auto;
+  }
+
+  .tabela-scroll > table {
+    min-width: 760px;
+  }
+
+  .botao-acao {
+    min-height: 44px;
+  }
 }
 
 /* Counters and low-stock warning (06-store-orders.png) */

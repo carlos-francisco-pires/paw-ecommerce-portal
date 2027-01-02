@@ -34,83 +34,96 @@
     </div>
   </section>
 
-  <p *ngIf="carregando()">A carregar encomendas...</p>
+  <mat-chip-listbox
+    class="chips"
+    aria-label="Filtrar por estado"
+    hideSingleSelectionIndicator
+    [value]="filtro()"
+    (change)="escolherFiltro($event.value)"
+  >
+    @for (f of filtros; track f.valor) {
+      <mat-chip-option [value]="f.valor" [selectable]="filtro() !== f.valor">
+        {{ f.texto }} <span class="chip-contagem">{{ contagemFiltros()[f.valor] }}</span>
+      </mat-chip-option>
+    }
+  </mat-chip-listbox>
 
-  <p *ngIf="!carregando() && encomendas().length === 0">Ainda não há encomendas.</p>
+  @if (carregando() && encomendas().length === 0) {
+    <p class="mensagem">A carregar encomendas...</p>
+  } @else if (encomendas().length === 0) {
+    <p class="mensagem">Ainda não há encomendas.</p>
+  } @else if (visiveis().length === 0) {
+    <p class="mensagem">Não há encomendas neste estado.</p>
+  } @else {
+    <!-- Wide table: scrolls sideways inside this container on small screens -->
+    <div class="tabela-scroll">
+      <table mat-table [dataSource]="visiveis()" class="tabela-encomendas">
+        <ng-container matColumnDef="numero">
+          <th mat-header-cell *matHeaderCellDef>N.º</th>
+          <td mat-cell *matCellDef="let encomenda" class="numero">
+            {{ numeroEncomenda(encomenda._id) }}
+          </td>
+        </ng-container>
 
-  <!-- Wide table: scrolls sideways inside this container on small screens -->
-  <div class="tabela-scroll">
-    <table
-      mat-table
-      [dataSource]="encomendas()"
-      *ngIf="!carregando() && encomendas().length > 0"
-      class="tabela-encomendas"
-    >
-      <ng-container matColumnDef="id">
-        <th mat-header-cell *matHeaderCellDef>Encomenda</th>
-        <td mat-cell *matCellDef="let encomenda">#{{ encomenda._id.slice(-6) }}</td>
-      </ng-container>
+        <ng-container matColumnDef="cliente">
+          <th mat-header-cell *matHeaderCellDef>Cliente</th>
+          <td mat-cell *matCellDef="let encomenda" class="cliente">
+            <div class="cliente-nome">{{ nomeCliente(encomenda) }}</div>
+            <div class="itens">{{ resumoItens(encomenda) }}</div>
+          </td>
+        </ng-container>
 
-      <ng-container matColumnDef="cliente">
-        <th mat-header-cell *matHeaderCellDef>Cliente</th>
-        <td mat-cell *matCellDef="let encomenda">
-          <div class="cliente-nome">{{ encomenda.cliente?.nome || 'Cliente removido' }}</div>
-          <div class="cliente-email" *ngIf="encomenda.cliente?.email">{{ encomenda.cliente.email }}</div>
-        </td>
-      </ng-container>
+        <ng-container matColumnDef="data">
+          <th mat-header-cell *matHeaderCellDef>Data</th>
+          <td mat-cell *matCellDef="let encomenda" class="data">
+            {{ encomenda.createdAt | date: 'dd/MM HH:mm' }}
+          </td>
+        </ng-container>
 
-      <ng-container matColumnDef="total">
-        <th mat-header-cell *matHeaderCellDef>Total</th>
-        <td mat-cell *matCellDef="let encomenda">{{ encomenda.total | currency }}</td>
-      </ng-container>
+        <ng-container matColumnDef="total">
+          <th mat-header-cell *matHeaderCellDef class="direita">Total</th>
+          <td mat-cell *matCellDef="let encomenda" class="total direita">
+            {{ encomenda.total | currency }}
+          </td>
+        </ng-container>
 
-      <ng-container matColumnDef="entrega">
-        <th mat-header-cell *matHeaderCellDef>Entrega</th>
-        <td mat-cell *matCellDef="let encomenda">
-          {{ encomenda.metodoEntrega?.nome | label: 'deliveryMethod' }}
-        </td>
-      </ng-container>
+        <ng-container matColumnDef="entrega">
+          <th mat-header-cell *matHeaderCellDef>Entrega</th>
+          <td mat-cell *matCellDef="let encomenda">{{ entregaCurta(encomenda.metodoEntrega) }}</td>
+        </ng-container>
 
-      <ng-container matColumnDef="estado">
-        <th mat-header-cell *matHeaderCellDef>Estado</th>
-        <td mat-cell *matCellDef="let encomenda">{{ encomenda.estado | label: 'orderStatus' }}</td>
-      </ng-container>
+        <ng-container matColumnDef="estado">
+          <th mat-header-cell *matHeaderCellDef>Estado</th>
+          <td mat-cell *matCellDef="let encomenda">
+            <span class="chip-estado" [class]="classeEstado(encomenda)">{{
+              textoEstado(encomenda)
+            }}</span>
+            @if (alteradas()[encomenda._id]; as hora) {
+              <span class="hora-alteracao">às {{ hora | date: 'HH:mm' }}</span>
+            }
+          </td>
+        </ng-container>
 
-      <ng-container matColumnDef="acoes">
-        <th mat-header-cell *matHeaderCellDef>Ações</th>
-        <td mat-cell *matCellDef="let encomenda">
-          <button
-            mat-raised-button
-            color="primary"
-            *ngIf="encomenda.estado === 'pendente'"
-            (click)="confirmar(encomenda._id)"
-          >
-            Confirmar
-          </button>
-          <button
-            mat-raised-button
-            color="primary"
-            *ngIf="podeIniciarPreparacao(encomenda)"
-            (click)="iniciarPreparacao(encomenda)"
-          >
-            Iniciar preparação
-          </button>
-          <button
-            mat-raised-button
-            color="primary"
-            *ngIf="podeMarcarEntregue(encomenda)"
-            (click)="marcarEntregue(encomenda)"
-          >
-            Marcar como entregue
-          </button>
-          <span class="sem-acoes" *ngIf="encomenda.estado === 'em_preparacao' && !podeMarcarEntregue(encomenda)">
-            À espera de estafeta
-          </span>
-        </td>
-      </ng-container>
+        <ng-container matColumnDef="acao">
+          <th mat-header-cell *matHeaderCellDef><span class="sr-only">Ação</span></th>
+          <td mat-cell *matCellDef="let encomenda" class="direita">
+            @if (proximaAcao(encomenda); as acao) {
+              <button
+                mat-flat-button
+                color="primary"
+                class="botao-acao"
+                [disabled]="emCurso() === encomenda._id"
+                (click)="executar(encomenda, acao)"
+              >
+                {{ acao.texto }}
+              </button>
+            }
+          </td>
+        </ng-container>
 
-      <tr mat-header-row *matHeaderRowDef="['id', 'cliente', 'total', 'entrega', 'estado', 'acoes']"></tr>
-      <tr mat-row *matRowDef="let row; columns: ['id', 'cliente', 'total', 'entrega', 'estado', 'acoes']"></tr>
-    </table>
-  </div>
+        <tr mat-header-row *matHeaderRowDef="colunas"></tr>
+        <tr mat-row *matRowDef="let row; columns: colunas"></tr>
+      </table>
+    </div>
+  }
 </div>
